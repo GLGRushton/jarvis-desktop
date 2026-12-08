@@ -1,0 +1,7 @@
+target/
+node_modules/
+*.p12
+*.pfx
+*.pem
+*.key
+.env

@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/assist", "crates/audio", "crates/wake", "app/src-tauri"]
+# The Tauri shell needs WebView2 or WebKitGTK; the logic crates build anywhere.
+default-members = ["crates/assist", "crates/audio", "crates/wake"]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

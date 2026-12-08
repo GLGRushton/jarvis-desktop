@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Jarvis Desk",
+  "mainBinaryName": "jarvis-desk",
+  "identifier": "com.jarvis.desk",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Jarvis Desk",
+        "width": 420,
+        "height": 560,
+        "minWidth": 360,
+        "minHeight": 420,
+        "resizable": true,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "createUpdaterArtifacts": false,
+    "publisher": "Jarvis",
+    "shortDescription": "Jarvis Desk",
+    "longDescription": "A small tray client of Home Assistant's Assist.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/GLGRushton/jarvis-desktop/releases/latest/download/desk-latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZFQTM4QUEyRjNFNDQwRDAKUldUUVFPVHpvb3FqL2haN2t0OEtMMFRUL3pxYkdVUWVxMzl3OFMxU0s2RVB0MlkwcmR5U0UyNEIK",
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+name: release
+
+# Cut a release: set `version` in app/src-tauri/Cargo.toml, merge, then push a matching tag:
+#   git tag desk-v0.1.1 && git push origin desk-v0.1.1
+# The Windows runner builds the NSIS installer, signs the updater artefact with the minisign key,
+# and publishes a GitHub release holding the installer, its .sig and desk-latest.json, which
+# installed copies of Jarvis Desk read to update themselves. The installer itself is not
+# Authenticode-signed (decision R39), so Windows SmartScreen warns on a first install.
+#
+# Secrets (repository Actions secrets, never in the repository):
+#   TAURI_SIGNING_PRIVATE_KEY           the updater's minisign private key
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password (may be empty)
+
+on:
+  push:
+    tags: ["desk-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Check the tag, the version and the updater key
+        id: version
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          tag_version="${GITHUB_REF_NAME#desk-v}"
+          app_version="$(cargo metadata --no-deps --format-version 1 --locked \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).packages.find(p=>p.name==="jarvis-desk");console.log(p.version)})')"
+          if [ "$tag_version" != "$app_version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match jarvis-desk version $app_version"
+            exit 1
+          fi
+          if grep -q REPLACE_WITH_PUBKEY app/src-tauri/tauri.conf.json; then
+            echo "::error::the updater pubkey in tauri.conf.json is still the placeholder"
+            exit 1
+          fi
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::the TAURI_SIGNING_PRIVATE_KEY secret is not set"
+            exit 1
+          fi
+          echo "version=$app_version" >> "$GITHUB_OUTPUT"
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: windows
+          save-if: false
+
+      # createUpdaterArtifacts is switched on here only, so CI builds need no key.
+      - name: Build and sign the updater artefact
+        working-directory: app/src-tauri
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: >-
+          npx --yes @tauri-apps/cli@2.13.0 build --ci --bundles nsis
+          --config '{"bundle":{"createUpdaterArtifacts":true}}'
+
+      - name: Collect the assets and write desk-latest.json
+        run: >-
+          node scripts/release-assets.mjs "${{ steps.version.outputs.version }}"
+          target/release/bundle/nsis dist "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+
+      # --latest matters: installed apps read releases/latest/download/desk-latest.json.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Jarvis Desk $VERSION" \
+            --notes "Jarvis Desk $VERSION. Install with JarvisDesk_${VERSION}_x64-setup.exe; installed copies update themselves." \
+            --latest \
+            --verify-tag

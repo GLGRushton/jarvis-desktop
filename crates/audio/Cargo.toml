@@ -1,0 +1,20 @@
+[package]
+name = "jarvis-audio"
+version = "0.1.0"
+description = "Jarvis Desk's audio devices: the microphone as 16 kHz frames, and progressive MP3 playback"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bytes = "1"
+cpal = "0.18"
+symphonia = { version = "0.6", default-features = false, features = ["mp3"] }
+tokio = { version = "1", features = ["sync"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time"] }

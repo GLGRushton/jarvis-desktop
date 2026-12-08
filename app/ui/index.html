@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jarvis Desk</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <span id="status-dot" class="dot" aria-hidden="true"></span>
+      <p id="status" role="status" aria-live="polite">Starting…</p>
+    </header>
+
+    <section id="update" hidden>
+      <p id="update-text"></p>
+      <button id="update-install" type="button" hidden>Install and restart</button>
+    </section>
+
+    <main>
+      <div id="reply" aria-live="polite" aria-label="Reply"></div>
+    </main>
+
+    <form id="ask" autocomplete="off">
+      <label for="text" class="visually-hidden">Ask Jarvis</label>
+      <input id="text" name="text" type="text" placeholder="Ask Jarvis" enterkeyhint="send" />
+      <button type="submit">Send</button>
+    </form>
+
+    <footer>
+      <span id="hotkey"></span>
+      <span id="version"></span>
+    </footer>
+  </body>
+</html>

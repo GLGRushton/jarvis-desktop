@@ -4,7 +4,7 @@ use tauri::{AppHandle, State};
 
 use crate::events::{CurrentStatus, Status};
 use crate::settings::Settings;
-use crate::{hotkey, house, settings, update, voice, wake};
+use crate::{core_data, hotkey, house, settings, update, voice, wake};
 
 /// The connection status now; the `status` event carries changes after this.
 #[tauri::command]
@@ -92,4 +92,21 @@ pub fn check_for_update(app: AppHandle) {
 #[tauri::command]
 pub async fn install_update(app: AppHandle) -> Result<(), String> {
     update::install(app).await
+}
+
+/// One of the core's read-only routes as JSON (card D-6): `{data, fetched_at_ms, stale,
+/// stale_reason}`. Errors: `signed_out`, `not_allowed`, `core_unavailable`, `unreachable`,
+/// `route_refused`, `not_found`, `core_error`. Changes arrive as `core_changed` events.
+#[tauri::command]
+pub async fn core_get(
+    app: AppHandle,
+    route: String,
+) -> Result<jarvis_core_client::Fetched, String> {
+    core_data::get(&app, &route).await
+}
+
+/// Open one of the core's own pages (such as `/approvals/<id>`) in a window of its own.
+#[tauri::command]
+pub async fn open_house_page(app: AppHandle, path: String) -> Result<(), String> {
+    core_data::open_page(&app, &path).await
 }

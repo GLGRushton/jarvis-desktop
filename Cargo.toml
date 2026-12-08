@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["crates/assist", "crates/audio", "crates/wake", "app/src-tauri"]
+members = ["crates/assist", "crates/audio", "crates/wake", "crates/core", "app/src-tauri"]
 # The Tauri shell needs WebView2 or WebKitGTK; the logic crates build anywhere.
-default-members = ["crates/assist", "crates/audio", "crates/wake"]
+default-members = ["crates/assist", "crates/audio", "crates/wake", "crates/core"]
 
 [workspace.package]
 edition = "2021"

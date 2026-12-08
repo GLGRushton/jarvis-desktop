@@ -184,7 +184,7 @@ pub async fn run(
                     Received::Closed => return lost(events).await,
                 };
                 match msg {
-                    Incoming::Result { id: rid, success: false, error } if rid == id => {
+                    Incoming::Result { id: rid, success: false, error, .. } if rid == id => {
                         let e = error.unwrap_or(HaError { code: "unknown".into(), message: String::new() });
                         emit(events, TurnEvent::Failed { code: e.code, message: e.message }).await;
                         break;

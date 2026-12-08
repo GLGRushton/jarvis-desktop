@@ -19,11 +19,43 @@ env:
 
 jobs:
   linux:
-    name: Linux (fmt, clippy, tests)
+    name: Linux (UI, fmt, clippy, tests)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The window's front end (app/ui) is built first: tauri::generate_context! embeds app/ui/dist,
+      # so the Rust steps below need it.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: app/ui/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/ui/pnpm-lock.yaml
+
+      - name: Install UI packages
+        working-directory: app/ui
+        run: pnpm install --frozen-lockfile
+
+      - name: UI typecheck
+        working-directory: app/ui
+        run: pnpm typecheck
+
+      - name: UI lint
+        working-directory: app/ui
+        run: pnpm lint
+
+      - name: UI tests
+        working-directory: app/ui
+        run: pnpm test
+
+      - name: UI build
+        working-directory: app/ui
+        run: pnpm build
 
       # WebKitGTK and friends, so the Tauri shell type-checks and its tests link on Linux.
       # libasound2-dev is for cpal (audio, D-3).
@@ -48,7 +80,7 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Tests
-        run: cargo test --locked -p jarvis-assist -p jarvis-audio -p jarvis-wake -p jarvis-desk
+        run: cargo test --locked -p jarvis-assist -p jarvis-audio -p jarvis-wake -p jarvis-core-client -p jarvis-desk
 
   windows:
     name: Windows installer (unsigned)
@@ -65,6 +97,26 @@ jobs:
           shared-key: windows
           # Pull requests read the cache that main writes; only main saves, to keep it small.
           save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # The window's front end (app/ui) is built first: tauri::generate_context! embeds app/ui/dist,
+      # so the Rust steps below need it.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: app/ui/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/ui/pnpm-lock.yaml
+
+      - name: Install UI packages
+        working-directory: app/ui
+        run: pnpm install --frozen-lockfile
+
+      - name: UI build
+        working-directory: app/ui
+        run: pnpm build
 
       # No signing secrets here: tauri.conf.json leaves createUpdaterArtifacts off, so the build
       # needs no TAURI_SIGNING_PRIVATE_KEY. Only release.yml turns it on.

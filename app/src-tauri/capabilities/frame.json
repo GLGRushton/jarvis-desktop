@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "frame",
+  "description": "The main window is frameless (card D-9): its page draws the title bar, so it may start a drag from it (data-tauri-drag-region) and double-click it to maximise. Minimise, maximise and close are the app's window_* commands.",
+  "windows": ["main"],
+  "permissions": ["core:window:allow-start-dragging", "core:window:allow-internal-toggle-maximize"]
+}

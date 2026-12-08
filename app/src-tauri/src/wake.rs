@@ -75,6 +75,11 @@ pub fn set_paused<R: Runtime>(app: &AppHandle<R>, paused: bool) {
 pub fn start_if_enabled<R: Runtime>(app: &AppHandle<R>) {
     let s = settings::load(app);
     let Some(dir) = model_dir(app) else { return };
+    // Muted: the microphone stays closed; unmuting starts it again (`surface_cmds`).
+    if crate::surface_cmds::muted(app) {
+        stop(app);
+        return;
+    }
     if !s.wake_word || !models::missing_or_wrong(&dir).is_empty() {
         let _ = app.emit(WAKE, Indicator::Off);
         return;
@@ -91,7 +96,10 @@ pub fn start_if_enabled<R: Runtime>(app: &AppHandle<R>) {
         if let Err(e) = listen(&app, &dir, &s, &paused, &halt) {
             eprintln!("wake word stopped: {e}");
         }
-        let _ = app.emit(WAKE, Indicator::Off);
+        // Stopped by a mute, the wake word is still on: the window says it is paused.
+        if !crate::surface_cmds::muted(&app) {
+            let _ = app.emit(WAKE, Indicator::Off);
+        }
     });
 }
 

@@ -80,6 +80,10 @@ fn stop_mic(mic: &Arc<Mutex<Microphone>>) {
 pub fn on_press<R: Runtime>(app: &AppHandle<R>) {
     let current = std::mem::take(&mut *lock(&app.state::<Voice>()));
     match current {
+        // Muted: nothing is captured until the person unmutes (`surface_cmds`).
+        State::Idle if crate::surface_cmds::muted(app) => {
+            failed(app, "muted");
+        }
         State::Idle => {
             let app = app.clone();
             tauri::async_runtime::spawn(async move { start_listening(&app).await });
@@ -93,6 +97,23 @@ pub fn on_press<R: Runtime>(app: &AppHandle<R>) {
             p.stop();
             set(app, State::Speaking(p));
         }
+    }
+}
+
+/// Mute: end any listening (what was heard so far still goes to the turn) and stop any reply
+/// that is playing. Later replies are not played while muted.
+pub fn silence<R: Runtime>(app: &AppHandle<R>) {
+    let current = std::mem::take(&mut *lock(&app.state::<Voice>()));
+    match current {
+        State::Listening(mic) => {
+            stop_mic(&mic);
+            set(app, State::Thinking);
+        }
+        State::Speaking(p) => {
+            p.stop();
+            set(app, State::Speaking(p));
+        }
+        other => *lock(&app.state::<Voice>()) = other,
     }
 }
 
@@ -137,6 +158,9 @@ pub async fn start_from_wake<R: Runtime>(
     app: &AppHandle<R>,
     audio: mpsc::Receiver<Vec<i16>>,
 ) -> bool {
+    if crate::surface_cmds::muted(app) {
+        return false;
+    }
     let Some(handle) = app.state::<House>().handle().await else {
         return false;
     };
@@ -205,6 +229,10 @@ pub fn follow_turn<R: Runtime>(
 }
 
 async fn play<R: Runtime>(app: &AppHandle<R>, url: url::Url) {
+    // Muted: the reply is shown, not spoken.
+    if crate::surface_cmds::muted(app) {
+        return;
+    }
     let Some(http) = app.state::<House>().http().await else {
         return;
     };

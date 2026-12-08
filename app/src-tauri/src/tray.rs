@@ -42,13 +42,15 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
+            // A left click opens the flyout (card D-9); the right click shows the menu.
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
+                rect,
                 ..
             } = event
             {
-                window::show_main(tray.app_handle());
+                crate::flyout::on_tray_click(tray.app_handle(), rect);
             }
         });
     if let Some(icon) = app.default_window_icon() {

@@ -136,7 +136,7 @@ function Selected({ a, at }: { a: Approval; at: number }) {
                 <dt>Calls</dt>
                 <dd className="mono">
                   {a.subject.action.domain}.{a.subject.action.service} ·{" "}
-                  {(a.subject.action.entity_ids ?? []).join(", ")}
+                  {(a.subject.action.entityIds ?? []).join(", ")}
                 </dd>
               </>
             ) : null}

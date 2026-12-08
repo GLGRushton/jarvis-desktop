@@ -13,7 +13,7 @@ export type CoreErrorCode =
   | "unreachable"
   /** The shell refused the route before asking (not on its allow-list, D21). A bug here, not the house. */
   | "route_refused"
-  /** 404: the core has no JSON twin for this page yet. Shown as "Not available yet", not an error. */
+  /** 404: the core does not serve this route yet. Shown as "Not available yet", not an error. */
   | "not_found"
   /** Anything else the core answered, or an answer that was not JSON. */
   | "core_error"

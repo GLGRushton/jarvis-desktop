@@ -29,15 +29,15 @@ describe("coreGet", () => {
   it("calls core_get with the route and maps the answer", async () => {
     const { invoke } = fakeTauri(() => ({ data: { ok: 1 }, fetched_at_ms: 1234, stale: true }));
     const r = await coreGet<{ ok: number }>(ROUTES.approvals);
-    expect(invoke).toHaveBeenCalledWith("core_get", { route: "/approvals.json" });
+    expect(invoke).toHaveBeenCalledWith("core_get", { route: "/api/v1/approvals" });
     expect(r).toEqual({ data: { ok: 1 }, fetchedAtMs: 1234, stale: true, staleReason: null });
   });
 
   it("carries why an answer is stale", async () => {
     fakeTauri(() => ({ data: 1, fetched_at_ms: 1, stale: true, stale_reason: "core_unavailable" }));
-    expect((await coreGet("/health.json")).staleReason).toBe("core_unavailable");
+    expect((await coreGet("/api/v1/health")).staleReason).toBe("core_unavailable");
     fakeTauri(() => ({ data: 1, fetched_at_ms: 1, stale: false, stale_reason: null }));
-    expect((await coreGet("/health.json")).staleReason).toBeNull();
+    expect((await coreGet("/api/v1/health")).staleReason).toBeNull();
   });
 
   it.each([
@@ -52,14 +52,14 @@ describe("coreGet", () => {
     fakeTauri(() => {
       throw code;
     });
-    await expect(coreGet("/health.json")).rejects.toMatchObject({ name: "CoreError", code });
+    await expect(coreGet("/api/v1/health")).rejects.toMatchObject({ name: "CoreError", code });
   });
 
   it("calls anything else unknown, and refuses an answer without data", async () => {
     expect(toCoreError("disk on fire").code).toBe("unknown");
     expect(toCoreError(new Error("unreachable: timed out")).code).toBe("unreachable");
     fakeTauri(() => ({ nope: true }));
-    await expect(coreGet("/health.json")).rejects.toMatchObject({ code: "unknown" });
+    await expect(coreGet("/api/v1/health")).rejects.toMatchObject({ code: "unknown" });
   });
 
   it("has words for every code", () => {
@@ -99,15 +99,15 @@ describe("core_changed", () => {
 });
 
 describe("routes", () => {
-  it("are JSON twins of the HTML pages, one topic each", () => {
+  it("live under the core's API, one topic each", () => {
     expect(topicOf(ROUTES.approvals)).toBe("approvals");
     expect(topicOf(ROUTES.turns)).toBe("turns");
     expect(topicOf(turnRoute("abc"))).toBe("turns");
-    expect(topicOf(ROUTES.catalog)).toBe("plugins");
+    expect(topicOf(ROUTES.catalog)).toBe("plugins_changed");
     expect(topicOf(`${ROUTES.turns}?before=5`)).toBe("turns");
     expect(topicOf(ROUTES.whoami)).toBe("whoami");
     expect(topicOf(ROUTES.memory)).toBe("memory");
-    expect(turnRoute("a/b")).toBe("/turn/a%2Fb.json");
+    expect(turnRoute("a/b")).toBe("/api/v1/turn/a%2Fb");
   });
 });
 
@@ -118,11 +118,11 @@ describe("CoreCache", () => {
     const fetcher = vi.fn(async () => ok(1));
     const cache = new CoreCache(fetcher as never);
     const a = vi.fn();
-    cache.subscribe("/budget.json", a);
-    cache.subscribe("/budget.json", vi.fn());
-    await cache.load("/budget.json");
+    cache.subscribe("/api/v1/budget", a);
+    cache.subscribe("/api/v1/budget", vi.fn());
+    await cache.load("/api/v1/budget");
     expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(cache.get("/budget.json").result?.data).toBe(1);
+    expect(cache.get("/api/v1/budget").result?.data).toBe(1);
     expect(a).toHaveBeenCalled();
   });
 
@@ -133,9 +133,9 @@ describe("CoreCache", () => {
       if (n > 1) throw new CoreError("unreachable");
       return ok("first");
     }) as never);
-    await cache.load("/health.json");
-    await cache.load("/health.json");
-    const e = cache.get("/health.json");
+    await cache.load("/api/v1/health");
+    await cache.load("/api/v1/health");
+    const e = cache.get("/api/v1/health");
     expect(e.result?.data).toBe("first");
     expect(e.error?.code).toBe("unreachable");
     expect(e.loading).toBe(false);
@@ -146,8 +146,8 @@ describe("CoreCache", () => {
     const stopA = cache.subscribe(ROUTES.approvals, () => {});
     cache.subscribe(ROUTES.turns, () => {});
     cache.subscribe(turnRoute("t1"), () => {});
-    expect(cache.invalidate(["turns"]).sort()).toEqual(["/api/v1/turns", "/turn/t1.json"]);
-    expect(cache.invalidate(["approvals"])).toEqual(["/approvals.json"]);
+    expect(cache.invalidate(["turns"]).sort()).toEqual(["/api/v1/turn/t1", "/api/v1/turns"]);
+    expect(cache.invalidate(["approvals"])).toEqual(["/api/v1/approvals"]);
     stopA();
     expect(cache.invalidate(["approvals"])).toEqual([]);
     expect(cache.invalidate(["*"]).length).toBe(2);
@@ -158,10 +158,10 @@ describe("fixture core", () => {
   it("answers like the shell, including errors and stale", async () => {
     const r = await fixtureCoreGet(ROUTES.whoami, new URLSearchParams("who=member&stale=1"));
     expect(r.stale).toBe(true);
-    expect(r.data).toMatchObject({ is_owner: false });
+    expect(r.data).toMatchObject({ isOwner: false });
     expect(r.stale_reason).toBe("unreachable");
     await expect(fixtureCoreGet(ROUTES.memory, new URLSearchParams())).rejects.toBe("not_found");
-    await expect(fixtureCoreGet("/budget.json", new URLSearchParams("core=signed_out"))).rejects.toBe(
+    await expect(fixtureCoreGet("/api/v1/budget", new URLSearchParams("core=signed_out"))).rejects.toBe(
       "signed_out",
     );
   });

@@ -177,8 +177,8 @@ export function NavRail({ page }: { page: PageId }) {
           {(who?.name ?? "You").slice(0, 1).toUpperCase()}
         </span>
         <div>
-          Signed in as {who?.name && !who.is_owner ? who.name : "you"}
-          <div className="dim small">{who ? (who.is_owner ? "Owner" : "Household") : "Checking…"}</div>
+          Signed in as {who?.name && !who.isOwner ? who.name : "you"}
+          <div className="dim small">{who ? (who.isOwner ? "Owner" : "Household") : "Checking…"}</div>
         </div>
       </div>
     </nav>

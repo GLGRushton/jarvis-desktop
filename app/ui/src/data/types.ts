@@ -1,4 +1,4 @@
-// Shapes of the core's JSON twins, as the window reads them. They follow jarvis-core's viewer types
+// Shapes of the core's `/api/v1/` JSON (camelCase), as the window reads them. They follow jarvis-core's viewer types
 // (TurnRow, ApprovalView, HealthSnapshot, BudgetState, Manifest/Grant, Proposal); fields the window
 // does not need are left out, and everything not certain to be present is optional, so an older or
 // newer core still draws.
@@ -10,41 +10,41 @@ export type TurnStatus = "ok" | "refused" | "degraded" | "error" | "abandoned";
 export interface TurnTool {
   name: string;
   class?: string;
-  took_ms?: number;
+  tookMs?: number;
   outcome?: string;
   source?: string;
 }
 
 export interface Turn {
-  trace_id: string;
-  ts_start_ms: number;
+  traceId: string;
+  tsStartMs: number;
   source: string;
   principal: Principal;
   lane: Lane;
   status: TurnStatus;
   room?: string | null;
-  thread_id?: string;
-  first_speakable_ms?: number | null;
-  full_reply_ms?: number | null;
-  cost_microusd?: number | null;
-  winning_model?: string | null;
+  threadId?: string;
+  firstSpeakableMs?: number | null;
+  fullReplyMs?: number | null;
+  costMicrousd?: number | null;
+  winningModel?: string | null;
   hedge?: string;
-  model_calls?: number;
-  tool_calls?: number;
+  modelCalls?: number;
+  toolCalls?: number;
   /** Absent when the words are private (H-05) or removed by retention. */
   transcript?: string | null;
   reply?: string | null;
   tools?: TurnTool[];
   /** Set by the core when the words are hidden from this person. */
-  words_private?: boolean;
+  wordsPrivate?: boolean;
 }
 
 export interface Span {
-  span_id: string;
-  parent_span_id: string | null;
+  spanId: string;
+  parentSpanId: string | null;
   name: string;
-  start_ms: number;
-  end_ms: number;
+  startMs: number;
+  endMs: number;
   status: string;
   model?: string | null;
   tool?: string | null;
@@ -53,7 +53,7 @@ export interface Span {
 
 export interface TurnsPage {
   turns: Turn[];
-  next_before?: number | null;
+  nextBefore?: number | null;
 }
 
 export interface TurnDetail {
@@ -82,7 +82,7 @@ export interface Approval {
   risks: (string | RiskLine)[];
   wantsCode?: boolean;
   /** What the action would call, for protected actions. */
-  subject?: { action?: { kind?: string; domain?: string; service?: string; entity_ids?: string[] } };
+  subject?: { action?: { kind?: string; domain?: string; service?: string; entityIds?: string[] } };
   requestedBy?: {
     principal?: { kind?: string; via?: string; deviceNote?: string; satelliteId?: string; name?: string };
     turnId?: string;
@@ -95,7 +95,7 @@ export interface Approval {
   outcome?: string | null;
   /** Overall severity, if the core sends one. */
   severity?: string;
-  ui_risk?: string;
+  uiRisk?: string;
 }
 
 export interface ApprovalsPage {
@@ -141,24 +141,24 @@ export interface Budget {
 }
 
 export interface EvalRun {
-  run_id: string;
-  ts_iso?: string;
+  runId: string;
+  tsIso?: string;
   trigger?: string;
   mode?: string;
   passed: number;
   failed: number;
-  not_scored?: number;
-  judge_agreement?: number;
-  cost_microusd?: number;
+  notScored?: number;
+  judgeAgreement?: number;
+  costMicrousd?: number;
   bySplit?: Record<string, { passed: number; failed: number }>;
   latency?: { firstSpeakableP50Ms?: number; firstSpeakableP95Ms?: number };
-  failing?: { case_id: string; split: string; assistant?: string; critique?: string }[];
+  failing?: { caseId: string; split: string; assistant?: string; critique?: string }[];
 }
 
 export interface Evals {
   run?: EvalRun;
   recentRuns?: EvalRun[];
-  candidates?: { seq: number; ts_iso?: string; proposed_by?: string; reason?: string; state?: string }[];
+  candidates?: { seq: number; tsIso?: string; proposedBy?: string; reason?: string; state?: string }[];
   weeklyLimit?: { accepted: number; limit: number };
 }
 
@@ -256,11 +256,11 @@ export interface ProposalsPage {
 export interface WhoAmI {
   /** Display name from Home Assistant, for the greeting. */
   name?: string | null;
-  is_owner: boolean;
+  isOwner: boolean;
   /** Can decide approvals at all (the approver set, H-02). */
   approver?: boolean;
-  /** The person's own simple/full preference from the core's people app (`ui_mode`), if set. */
-  ui_mode?: "simple" | "full" | null;
+  /** The person's own simple/full preference from the core's people app (`uiMode`), if set. */
+  uiMode?: "simple" | "full" | null;
 }
 
 export interface CatalogEntry {

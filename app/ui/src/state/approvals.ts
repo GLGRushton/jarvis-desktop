@@ -27,7 +27,7 @@ export function riskLines(a: Approval): RiskLine[] {
 }
 
 export function severityOf(a: Approval): Severity {
-  for (const s of [a.severity, a.ui_risk]) {
+  for (const s of [a.severity, a.uiRisk]) {
     if (s && s in RANK) return s as Severity;
   }
   if (SELF_KINDS.has(a.kind)) return "self";

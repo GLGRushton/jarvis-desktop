@@ -2,193 +2,193 @@
  "_meta": {
   "about": "Fully fictional fixtures for Jarvis desktop prototypes. Shapes follow jarvis-core types (src/viewer/store.ts, src/approvals/types.ts, src/viewer/health.ts, src/budget/meter.ts, src/contracts/plugins.ts, docs/design/self-upgrade.md, docs/design/memory.md). Fields prefixed ui_ or named note are prototype conveniences, not core data. Entity ids are from testhouse/inventory.yaml.",
   "now": "2026-12-08T19:42:00Z",
-  "owner_address": "sir",
+  "ownerAddress": "sir",
   "money": "microusd = millionths of a dollar"
  },
  "turns": [
   {
-   "trace_id": "01KCJ8Q3V2XW7H9D4B1F6R0T2A",
-   "ts_start_ms": 1796758692000,
-   "ts_iso": "2026-12-08T19:38:12Z",
+   "traceId": "01KCJ8Q3V2XW7H9D4B1F6R0T2A",
+   "tsStartMs": 1796758692000,
+   "tsIso": "2026-12-08T19:38:12Z",
    "source": "satellite",
    "principal": "household",
    "lane": "quick",
    "status": "ok",
    "room": "Kitchen",
-   "speaker_band": null,
-   "thread_id": "thr_1f6r0t2a",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_1f6r0t2a",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": 610,
-   "first_speakable_ms": 1840,
-   "full_reply_ms": 3120,
-   "model_calls": 1,
-   "tool_calls": 1,
-   "cost_microusd": 2310,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799350692000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 610,
+   "firstSpeakableMs": 1840,
+   "fullReplyMs": 3120,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 2310,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799350692000,
    "transcript": "add oat milk and two lemons to the shopping list",
    "reply": "Oat milk and two lemons are on the list, sir.",
    "tools": [
     {
      "name": "shopping__add",
      "class": "C1",
-     "took_ms": 212,
+     "tookMs": 212,
      "outcome": "ok",
      "source": "plugin:shopping"
     }
    ]
   },
   {
-   "trace_id": "01KCJ8NZ4M0P5S2E8Q7K3V9C1B",
-   "ts_start_ms": 1796758300000,
-   "ts_iso": "2026-12-08T19:31:40Z",
+   "traceId": "01KCJ8NZ4M0P5S2E8Q7K3V9C1B",
+   "tsStartMs": 1796758300000,
+   "tsIso": "2026-12-08T19:31:40Z",
    "source": "satellite",
    "principal": "unknown",
    "lane": "local",
    "status": "ok",
    "room": "Living Room",
-   "speaker_band": null,
-   "thread_id": null,
-   "thread_trust": "clean",
-   "route_version": null,
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": null,
+   "threadTrust": "clean",
+   "routeVersion": null,
+   "budgetRung": 0,
    "hedge": null,
-   "winning_model": null,
-   "first_token_ms": null,
-   "first_speakable_ms": null,
-   "full_reply_ms": null,
-   "model_calls": 0,
-   "tool_calls": 0,
-   "cost_microusd": null,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1797363100000,
+   "winningModel": null,
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": null,
+   "modelCalls": 0,
+   "toolCalls": 0,
+   "costMicrousd": null,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1797363100000,
    "transcript": "turn on the reading lamp",
    "reply": "Turned on the light",
    "tools": [],
-   "stage_json": {
-    "stt_ms": 420,
-    "intent_ms": 38,
-    "tts_ms": 510,
-    "first_audio_ms": 1360
+   "stageJson": {
+    "sttMs": 420,
+    "intentMs": 38,
+    "ttsMs": 510,
+    "firstAudioMs": 1360
    }
   },
   {
-   "trace_id": "01KCJ8KA7R6T1W3Y5H2N8D4F0E",
-   "ts_start_ms": 1796757845000,
-   "ts_iso": "2026-12-08T19:24:05Z",
+   "traceId": "01KCJ8KA7R6T1W3Y5H2N8D4F0E",
+   "tsStartMs": 1796757845000,
+   "tsIso": "2026-12-08T19:24:05Z",
    "source": "satellite",
    "principal": "household",
    "lane": "quick",
    "status": "ok",
    "room": "Living Room",
-   "speaker_band": null,
-   "thread_id": "thr_2n8d4f0e",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_2n8d4f0e",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": 702,
-   "first_speakable_ms": 2050,
-   "full_reply_ms": 4480,
-   "model_calls": 2,
-   "tool_calls": 1,
-   "cost_microusd": 4120,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799349845000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 702,
+   "firstSpeakableMs": 2050,
+   "fullReplyMs": 4480,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 4120,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799349845000,
    "transcript": "play the next chapter of my book in here",
    "reply": "Resuming chapter fourteen in the living room, sir.",
    "tools": [
     {
      "name": "media__continue_book",
      "class": "C1",
-     "took_ms": 980,
+     "tookMs": 980,
      "outcome": "ok",
      "source": "plugin:media"
     }
    ]
   },
   {
-   "trace_id": "01KCJ8G8B5C2D9E4F7A1H6J3K0",
-   "ts_start_ms": 1796757051000,
-   "ts_iso": "2026-12-08T19:10:51Z",
+   "traceId": "01KCJ8G8B5C2D9E4F7A1H6J3K0",
+   "tsStartMs": 1796757051000,
+   "tsIso": "2026-12-08T19:10:51Z",
    "source": "ha_session",
    "principal": "owner",
    "lane": "quick",
    "status": "ok",
    "room": null,
-   "speaker_band": null,
-   "thread_id": "thr_a1h6j3k0",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_a1h6j3k0",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": 590,
-   "first_speakable_ms": 1720,
-   "full_reply_ms": 2690,
-   "model_calls": 1,
-   "tool_calls": 0,
-   "cost_microusd": 1980,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799349051000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 590,
+   "firstSpeakableMs": 1720,
+   "fullReplyMs": 2690,
+   "modelCalls": 1,
+   "toolCalls": 0,
+   "costMicrousd": 1980,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799349051000,
    "transcript": "what's the forecast for tomorrow morning",
    "reply": "Dry until about eleven, sir, then light rain. Six degrees at eight o'clock.",
    "tools": [
     {
      "name": "get_weather",
      "class": "C0",
-     "took_ms": 0,
+     "tookMs": 0,
      "outcome": "ok (prefetched copy, 4 min old)",
      "source": "core"
     }
    ]
   },
   {
-   "trace_id": "01KCJ8D1E3F5G7H9J2K4M6N8P0",
-   "ts_start_ms": 1796756253000,
-   "ts_iso": "2026-12-08T18:57:33Z",
+   "traceId": "01KCJ8D1E3F5G7H9J2K4M6N8P0",
+   "tsStartMs": 1796756253000,
+   "tsIso": "2026-12-08T18:57:33Z",
    "source": "satellite",
    "principal": "unknown",
    "lane": "quick",
    "status": "degraded",
    "room": "Hallway",
-   "speaker_band": "unknown",
-   "thread_id": "thr_k4m6n8p0",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": "unknown",
+   "threadId": "thr_k4m6n8p0",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "fired_hedge_won",
-   "winning_model": "claude-haiku-5-5",
-   "first_token_ms": 880,
-   "first_speakable_ms": 2410,
-   "full_reply_ms": 3050,
-   "model_calls": 2,
-   "tool_calls": 1,
-   "cost_microusd": 780,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799348253000,
+   "winningModel": "claude-haiku-5-5",
+   "firstTokenMs": 880,
+   "firstSpeakableMs": 2410,
+   "fullReplyMs": 3050,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 780,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799348253000,
    "transcript": "unlock the front door",
    "reply": "That's gone to the phone for approval.",
    "tools": [
     {
      "name": "request_protected_action",
      "class": "C6",
-     "took_ms": 44,
+     "tookMs": 44,
      "outcome": "held: phone_approval",
      "source": "core"
     }
@@ -196,270 +196,270 @@
    "note": "Fictional: the hallway tablet is not a registered satellite, so the speaker is unknown."
   },
   {
-   "trace_id": "01KCJ8A6Q8R0S2T4V6W8X0Y2Z4",
-   "ts_start_ms": 1796755459000,
-   "ts_iso": "2026-12-08T18:44:19Z",
+   "traceId": "01KCJ8A6Q8R0S2T4V6W8X0Y2Z4",
+   "tsStartMs": 1796755459000,
+   "tsIso": "2026-12-08T18:44:19Z",
    "source": "satellite",
    "principal": "unknown",
    "lane": "local",
    "status": "ok",
    "room": "Kitchen",
-   "speaker_band": null,
-   "thread_id": null,
-   "thread_trust": "clean",
-   "route_version": null,
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": null,
+   "threadTrust": "clean",
+   "routeVersion": null,
+   "budgetRung": 0,
    "hedge": null,
-   "winning_model": null,
-   "first_token_ms": null,
-   "first_speakable_ms": null,
-   "full_reply_ms": null,
-   "model_calls": 0,
-   "tool_calls": 0,
-   "cost_microusd": null,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1797360259000,
+   "winningModel": null,
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": null,
+   "modelCalls": 0,
+   "toolCalls": 0,
+   "costMicrousd": null,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1797360259000,
    "transcript": "set a timer for twelve minutes",
    "reply": "Timer set for 12 minutes",
    "tools": [],
-   "stage_json": {
-    "stt_ms": 390,
-    "intent_ms": 22,
-    "tts_ms": 470,
-    "first_audio_ms": 1290
+   "stageJson": {
+    "sttMs": 390,
+    "intentMs": 22,
+    "ttsMs": 470,
+    "firstAudioMs": 1290
    }
   },
   {
-   "trace_id": "01KCJ86M2N4P6Q8R0S2T4V6W8X",
-   "ts_start_ms": 1796754602000,
-   "ts_iso": "2026-12-08T18:30:02Z",
+   "traceId": "01KCJ86M2N4P6Q8R0S2T4V6W8X",
+   "tsStartMs": 1796754602000,
+   "tsIso": "2026-12-08T18:30:02Z",
    "source": "satellite",
    "principal": "household",
    "lane": "quick",
    "status": "ok",
    "room": "Office",
-   "speaker_band": null,
-   "thread_id": "thr_2t4v6w8x",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_2t4v6w8x",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": 640,
-   "first_speakable_ms": 1960,
-   "full_reply_ms": 5210,
-   "model_calls": 2,
-   "tool_calls": 1,
-   "cost_microusd": 3870,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799346602000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 640,
+   "firstSpeakableMs": 1960,
+   "fullReplyMs": 5210,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 3870,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799346602000,
    "transcript": "can you learn to tell me when the bins go out",
    "reply": "I can't yet, sir, but I can upgrade myself: it needs a new plugin. Shall I draw up a plan?",
    "tools": [
     {
      "name": "report_capability_gap",
      "class": "C0",
-     "took_ms": 3,
+     "tookMs": 3,
      "outcome": "recorded; offer made (3rd time in 30 days)",
      "source": "core"
     }
    ]
   },
   {
-   "trace_id": "01KCJ83X5Y7Z9A1B3C5D7E9F1G",
-   "ts_start_ms": 1796753567000,
-   "ts_iso": "2026-12-08T18:12:47Z",
+   "traceId": "01KCJ83X5Y7Z9A1B3C5D7E9F1G",
+   "tsStartMs": 1796753567000,
+   "tsIso": "2026-12-08T18:12:47Z",
    "source": "ha_session",
    "principal": "owner",
    "lane": "quick",
    "status": "ok",
    "room": null,
-   "speaker_band": null,
-   "thread_id": "thr_5d7e9f1g",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_5d7e9f1g",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": 620,
-   "first_speakable_ms": 1890,
-   "full_reply_ms": 2440,
-   "model_calls": 1,
-   "tool_calls": 1,
-   "cost_microusd": 2150,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799345567000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 620,
+   "firstSpeakableMs": 1890,
+   "fullReplyMs": 2440,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 2150,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799345567000,
    "transcript": "research quiet dehumidifiers for the bathroom and send me a summary",
    "reply": "Leave it with me, sir. I'll send the summary to your phone.",
    "tools": [
     {
      "name": "hand_off",
      "class": "C3",
-     "took_ms": 160,
+     "tookMs": 160,
      "outcome": "queued deep job job_01KCJ83Z (research)",
      "source": "core"
     }
    ],
-   "deep_job": {
+   "deepJob": {
     "id": "job_01KCJ83Z",
     "kind": "research",
     "state": "running",
     "lane": "deep",
-    "started_iso": "2026-12-08T18:12:49Z",
+    "startedIso": "2026-12-08T18:12:49Z",
     "note": "Deep-lane jobs run off the box on the owner's subscription; the turn itself is lane quick, cost against the cap is the quick call only."
    }
   },
   {
-   "trace_id": "01KCJ7ZR8S0T2V4W6X8Y0Z2A4B",
-   "ts_start_ms": 1796752510000,
-   "ts_iso": "2026-12-08T17:55:10Z",
+   "traceId": "01KCJ7ZR8S0T2V4W6X8Y0Z2A4B",
+   "tsStartMs": 1796752510000,
+   "tsIso": "2026-12-08T17:55:10Z",
    "source": "satellite",
    "principal": "unknown",
    "lane": "local",
    "status": "ok",
    "room": "Main Bedroom",
-   "speaker_band": null,
-   "thread_id": null,
-   "thread_trust": "clean",
-   "route_version": null,
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": null,
+   "threadTrust": "clean",
+   "routeVersion": null,
+   "budgetRung": 0,
    "hedge": null,
-   "winning_model": null,
-   "first_token_ms": null,
-   "first_speakable_ms": null,
-   "full_reply_ms": null,
-   "model_calls": 0,
-   "tool_calls": 0,
-   "cost_microusd": null,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1797357310000,
+   "winningModel": null,
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": null,
+   "modelCalls": 0,
+   "toolCalls": 0,
+   "costMicrousd": null,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1797357310000,
    "transcript": "close the bedroom blinds",
    "reply": "Closed the blinds",
    "tools": [],
-   "stage_json": {
-    "stt_ms": 450,
-    "intent_ms": 41,
-    "tts_ms": 495,
-    "first_audio_ms": 1410
+   "stageJson": {
+    "sttMs": 450,
+    "intentMs": 41,
+    "ttsMs": 495,
+    "firstAudioMs": 1410
    }
   },
   {
-   "trace_id": "01KCJ7W3C5D7E9F1G3H5J7K9M1",
-   "ts_start_ms": 1796751636000,
-   "ts_iso": "2026-12-08T17:40:36Z",
+   "traceId": "01KCJ7W3C5D7E9F1G3H5J7K9M1",
+   "tsStartMs": 1796751636000,
+   "tsIso": "2026-12-08T17:40:36Z",
    "source": "satellite",
    "principal": "household",
    "lane": "quick",
    "status": "ok",
    "room": "Kitchen",
-   "speaker_band": null,
-   "thread_id": "thr_h5j7k9m1",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_h5j7k9m1",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": 760,
-   "first_speakable_ms": 2280,
-   "full_reply_ms": 3960,
-   "model_calls": 2,
-   "tool_calls": 1,
-   "cost_microusd": 3340,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": "trl_01KCD2KC",
-   "content_expires_ms": 1799343636000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 760,
+   "firstSpeakableMs": 2280,
+   "fullReplyMs": 3960,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 3340,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": "trl_01KCD2KC",
+   "contentExpiresMs": 1799343636000,
    "transcript": "how many grams is a cup of flour",
    "reply": "About a hundred and twenty-five grams, sir.",
    "tools": [
     {
      "name": "load_skill",
      "class": "C0",
-     "took_ms": 2,
+     "tookMs": 2,
      "outcome": "ok: kitchen-conversions (on trial)",
      "source": "skill"
     }
    ]
   },
   {
-   "trace_id": "01KCJ7S9N1P3Q5R7S9T1V3W5X7",
-   "ts_start_ms": 1796750518000,
-   "ts_iso": "2026-12-08T17:21:58Z",
+   "traceId": "01KCJ7S9N1P3Q5R7S9T1V3W5X7",
+   "tsStartMs": 1796750518000,
+   "tsIso": "2026-12-08T17:21:58Z",
    "source": "satellite",
    "principal": "household",
    "lane": "quick",
    "status": "error",
    "room": "Living Room",
-   "speaker_band": null,
-   "thread_id": "thr_t1v3w5x7",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_t1v3w5x7",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": null,
-   "first_speakable_ms": null,
-   "full_reply_ms": 6010,
-   "model_calls": 1,
-   "tool_calls": 1,
-   "cost_microusd": 1420,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799342518000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": 6010,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 1420,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799342518000,
    "transcript": "what's the pollen count today",
    "reply": "I'm afraid that isn't working at the moment.",
    "tools": [
     {
      "name": "pollen__today",
      "class": "C3",
-     "took_ms": 5000,
+     "tookMs": 5000,
      "outcome": "error: timeout",
      "source": "plugin:pollen"
     }
    ]
   },
   {
-   "trace_id": "01KCJ7P2Y4Z6A8B0C2D4E6F8G0",
-   "ts_start_ms": 1796749424000,
-   "ts_iso": "2026-12-08T17:03:44Z",
+   "traceId": "01KCJ7P2Y4Z6A8B0C2D4E6F8G0",
+   "tsStartMs": 1796749424000,
+   "tsIso": "2026-12-08T17:03:44Z",
    "source": "schedule",
    "principal": "unattended",
    "lane": "quick",
    "status": "ok",
    "room": null,
-   "speaker_band": null,
-   "thread_id": "thr_d4e6f8g0",
-   "thread_trust": "clean",
-   "route_version": "2026-12-07.1",
-   "budget_rung": 0,
+   "speakerBand": null,
+   "threadId": "thr_d4e6f8g0",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
    "hedge": "none",
-   "winning_model": "claude-sonnet-5-5",
-   "first_token_ms": null,
-   "first_speakable_ms": null,
-   "full_reply_ms": 2210,
-   "model_calls": 1,
-   "tool_calls": 1,
-   "cost_microusd": 1610,
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "trial_id": null,
-   "content_expires_ms": 1799341424000,
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": 2210,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 1610,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799341424000,
    "transcript": "(schedule) morning-briefing prefetch",
    "reply": "(no speech: prefetch only)",
    "tools": [
     {
      "name": "shopping__on_list_changed",
      "class": "C1",
-     "took_ms": 95,
+     "tookMs": 95,
      "outcome": "ok: merged 2 rows",
      "source": "plugin:shopping"
     }
@@ -469,55 +469,55 @@
  "spans": {
   "01KCJ8KA7R6T1W3Y5H2N8D4F0E": [
    {
-    "span_id": "s1",
-    "parent_span_id": null,
+    "spanId": "s1",
+    "parentSpanId": null,
     "name": "invoke_agent jarvis",
-    "start_ms": 0,
-    "end_ms": 4480,
+    "startMs": 0,
+    "endMs": 4480,
     "status": "ok",
     "attrs": {
      "jarvis.lane": "quick",
      "jarvis.principal": "household",
-     "gen_ai.conversation.id": "01KCJ8KA..."
+     "genAi.conversation.id": "01KCJ8KA..."
     }
    },
    {
-    "span_id": "s2",
-    "parent_span_id": "s1",
+    "spanId": "s2",
+    "parentSpanId": "s1",
     "name": "jarvis.prefetch",
-    "start_ms": 2,
-    "end_ms": 6,
+    "startMs": 2,
+    "endMs": 6,
     "status": "ok",
     "tool": "now_playing",
     "attrs": {
-     "age_ms": 3200
+     "ageMs": 3200
     }
    },
    {
-    "span_id": "s3",
-    "parent_span_id": "s1",
+    "spanId": "s3",
+    "parentSpanId": "s1",
     "name": "chat claude-sonnet-5-5",
-    "start_ms": 18,
-    "end_ms": 1240,
+    "startMs": 18,
+    "endMs": 1240,
     "status": "ok",
     "model": "claude-sonnet-5-5",
     "attrs": {
-     "gen_ai.usage.input_tokens": 412,
-     "cache_read_tokens": 6288,
-     "gen_ai.usage.output_tokens": 61,
-     "gen_ai.response.finish_reasons": [
+     "genAi.usage.inputTokens": 412,
+     "cacheReadTokens": 6288,
+     "genAi.usage.outputTokens": 61,
+     "genAi.response.finishReasons": [
       "tool_use"
      ],
      "jarvis.hedge.role": "primary",
-     "first_token_ms": 702
+     "firstTokenMs": 702
     }
    },
    {
-    "span_id": "s4",
-    "parent_span_id": "s1",
+    "spanId": "s4",
+    "parentSpanId": "s1",
     "name": "execute_tool media__continue_book",
-    "start_ms": 1245,
-    "end_ms": 2225,
+    "startMs": 1245,
+    "endMs": 2225,
     "status": "ok",
     "tool": "media__continue_book",
     "attrs": {
@@ -527,11 +527,11 @@
     }
    },
    {
-    "span_id": "s5",
-    "parent_span_id": "s4",
+    "spanId": "s5",
+    "parentSpanId": "s4",
     "name": "jarvis.policy.decide",
-    "start_ms": 1247,
-    "end_ms": 1248,
+    "startMs": 1247,
+    "endMs": 1248,
     "status": "ok",
     "attrs": {
      "class": "C1",
@@ -542,11 +542,11 @@
     }
    },
    {
-    "span_id": "s6",
-    "parent_span_id": "s4",
+    "spanId": "s6",
+    "parentSpanId": "s4",
     "name": "jarvis.actuation",
-    "start_ms": 1250,
-    "end_ms": 2190,
+    "startMs": 1250,
+    "endMs": 2190,
     "status": "ok",
     "attrs": {
      "mode": "service",
@@ -557,18 +557,18 @@
     }
    },
    {
-    "span_id": "s7",
-    "parent_span_id": "s1",
+    "spanId": "s7",
+    "parentSpanId": "s1",
     "name": "chat claude-sonnet-5-5",
-    "start_ms": 2230,
-    "end_ms": 4470,
+    "startMs": 2230,
+    "endMs": 4470,
     "status": "ok",
     "model": "claude-sonnet-5-5",
     "attrs": {
-     "gen_ai.usage.input_tokens": 188,
-     "cache_read_tokens": 6700,
-     "gen_ai.usage.output_tokens": 22,
-     "gen_ai.response.finish_reasons": [
+     "genAi.usage.inputTokens": 188,
+     "cacheReadTokens": 6700,
+     "genAi.usage.outputTokens": 22,
+     "genAi.response.finishReasons": [
       "end_turn"
      ]
     }
@@ -576,11 +576,11 @@
   ],
   "01KCJ8D1E3F5G7H9J2K4M6N8P0": [
    {
-    "span_id": "s1",
-    "parent_span_id": null,
+    "spanId": "s1",
+    "parentSpanId": null,
     "name": "invoke_agent jarvis",
-    "start_ms": 0,
-    "end_ms": 3050,
+    "startMs": 0,
+    "endMs": 3050,
     "status": "ok",
     "attrs": {
      "jarvis.lane": "quick",
@@ -588,11 +588,11 @@
     }
    },
    {
-    "span_id": "s2",
-    "parent_span_id": "s1",
+    "spanId": "s2",
+    "parentSpanId": "s1",
     "name": "chat claude-sonnet-5-5",
-    "start_ms": 15,
-    "end_ms": 1690,
+    "startMs": 15,
+    "endMs": 1690,
     "status": "cancelled",
     "model": "claude-sonnet-5-5",
     "attrs": {
@@ -601,27 +601,27 @@
     }
    },
    {
-    "span_id": "s3",
-    "parent_span_id": "s1",
+    "spanId": "s3",
+    "parentSpanId": "s1",
     "name": "chat claude-haiku-5-5",
-    "start_ms": 915,
-    "end_ms": 1560,
+    "startMs": 915,
+    "endMs": 1560,
     "status": "ok",
     "model": "claude-haiku-5-5",
     "attrs": {
      "jarvis.hedge.role": "hedge",
-     "gen_ai.usage.output_tokens": 48,
-     "gen_ai.response.finish_reasons": [
+     "genAi.usage.outputTokens": 48,
+     "genAi.response.finishReasons": [
       "tool_use"
      ]
     }
    },
    {
-    "span_id": "s4",
-    "parent_span_id": "s1",
+    "spanId": "s4",
+    "parentSpanId": "s1",
     "name": "execute_tool request_protected_action",
-    "start_ms": 1565,
-    "end_ms": 1609,
+    "startMs": 1565,
+    "endMs": 1609,
     "status": "ok",
     "tool": "request_protected_action",
     "attrs": {
@@ -629,11 +629,11 @@
     }
    },
    {
-    "span_id": "s5",
-    "parent_span_id": "s4",
+    "spanId": "s5",
+    "parentSpanId": "s4",
     "name": "jarvis.policy.decide",
-    "start_ms": 1566,
-    "end_ms": 1567,
+    "startMs": 1566,
+    "endMs": 1567,
     "status": "ok",
     "attrs": {
      "class": "C6",
@@ -648,28 +648,28 @@
     }
    },
    {
-    "span_id": "s6",
-    "parent_span_id": "s4",
+    "spanId": "s6",
+    "parentSpanId": "s4",
     "name": "jarvis.approval",
-    "start_ms": 1570,
-    "end_ms": 1608,
+    "startMs": 1570,
+    "endMs": 1608,
     "status": "ok",
     "attrs": {
      "kind": "protected-action",
      "result": "opened",
-     "approval_id": "apr_01KCJ8D2"
+     "approvalId": "apr_01KCJ8D2"
     }
    },
    {
-    "span_id": "s7",
-    "parent_span_id": "s1",
+    "spanId": "s7",
+    "parentSpanId": "s1",
     "name": "chat claude-haiku-5-5",
-    "start_ms": 1612,
-    "end_ms": 3040,
+    "startMs": 1612,
+    "endMs": 3040,
     "status": "ok",
     "model": "claude-haiku-5-5",
     "attrs": {
-     "gen_ai.response.finish_reasons": [
+     "genAi.response.finishReasons": [
       "end_turn"
      ]
     }
@@ -691,7 +691,7 @@
      "kind": "service",
      "domain": "lock",
      "service": "unlock",
-     "entity_ids": [
+     "entityIds": [
       "lock.front_door"
      ]
     }
@@ -713,7 +713,7 @@
    "expiresAt": "2026-12-08T19:43:31Z",
    "state": "pending",
    "outcome": null,
-   "ui_risk": "high"
+   "uiRisk": "high"
   },
   {
    "id": "apr_01KCJ8F7",
@@ -729,7 +729,7 @@
      "kind": "service",
      "domain": "alarm_control_panel",
      "service": "alarm_disarm",
-     "entity_ids": [
+     "entityIds": [
       "alarm_control_panel.house_alarm"
      ]
     }
@@ -753,7 +753,7 @@
    "expiresAt": "2026-12-08T19:43:50Z",
    "state": "pending",
    "outcome": null,
-   "ui_risk": "critical"
+   "uiRisk": "critical"
   },
   {
    "id": "apr_01KCJ5B0",
@@ -793,7 +793,7 @@
    "expiresAt": "2026-12-09T16:20:00Z",
    "state": "pending",
    "outcome": null,
-   "ui_risk": "self-change (C7)",
+   "uiRisk": "self-change (C7)",
    "note": "Phase 3 shape: kind, diff and evidence exist in architecture 11.4 but not yet in src/approvals/types.ts ApprovalRequest."
   },
   {
@@ -868,12 +868,12 @@
      "turns": 214,
      "flagged": 11,
      "rates": {
-      "manual_override": 0.009,
+      "manualOverride": 0.009,
       "repeat": 0.014,
       "rephrase": 0.009,
-      "explicit_negative": 0.005,
+      "explicitNegative": 0.005,
       "abandoned": 0.005,
-      "tool_error": 0.009
+      "toolError": 0.009
      }
     },
     {
@@ -882,12 +882,12 @@
      "turns": 388,
      "flagged": 9,
      "rates": {
-      "manual_override": 0.013,
+      "manualOverride": 0.013,
       "repeat": 0.008,
-      "rephrase": 0.0,
-      "explicit_negative": 0.0,
+      "rephrase": 0,
+      "explicitNegative": 0,
       "abandoned": 0.002,
-      "tool_error": 0.0
+      "toolError": 0
      }
     },
     {
@@ -896,12 +896,12 @@
      "turns": 41,
      "flagged": 2,
      "rates": {
-      "manual_override": 0.0,
+      "manualOverride": 0,
       "repeat": 0.024,
-      "rephrase": 0.0,
-      "explicit_negative": 0.0,
-      "abandoned": 0.0,
-      "tool_error": 0.024
+      "rephrase": 0,
+      "explicitNegative": 0,
+      "abandoned": 0,
+      "toolError": 0.024
      }
     }
    ]
@@ -913,18 +913,18 @@
     "plugins.shopping": "5c1e2d0",
     "plugins.media": "60a7f3e"
    },
-   "budget_rung": 0,
-   "safe_mode": false,
+   "budgetRung": 0,
+   "safeMode": false,
    "audits": [
     {
      "name": "exposure",
      "ok": true,
-     "at_ms": 1796702412000
+     "atMs": 1796702412000
     },
     {
      "name": "startup",
      "ok": false,
-     "at_ms": 1796702320000
+     "atMs": 1796702320000
     }
    ]
   },
@@ -951,7 +951,7 @@
    0.6,
    0.8,
    0.95,
-   1.0
+   1
   ],
   "rung": 0,
   "totalMicroUsd": 12370000,
@@ -1095,14 +1095,14 @@
        "methods": [
         "GET"
        ],
-       "path_prefixes": [
+       "pathPrefixes": [
         "/api/collections"
        ]
       }
      ],
      "fs": {
       "data": "rw",
-      "quota_mb": 2
+      "quotaMb": 2
      }
     },
     "secrets": [],
@@ -1410,8 +1410,8 @@
     },
     "llm": {
      "purpose": "split and normalise list items",
-     "max_calls_per_day": 200,
-     "max_output_tokens": 400
+     "maxCallsPerDay": 200,
+     "maxOutputTokens": 400
     }
    },
    "usage7d": {
@@ -1542,20 +1542,20 @@
   {
    "id": "fct_01KC1",
    "subject": "p_owner",
-   "subject_name": "sir",
-   "source_speaker": "p_owner",
-   "source_kind": "self_report",
-   "write_path": "remember",
+   "subjectName": "sir",
+   "sourceSpeaker": "p_owner",
+   "sourceKind": "self_report",
+   "writePath": "remember",
    "kind": "preference",
    "attribute": "tea",
    "text": "Takes his tea with oat milk, no sugar.",
-   "confidence": 1.0,
+   "confidence": 1,
    "status": "active",
    "visibility": "household",
    "sensitive": false,
    "pinned": true,
-   "recorded_at": "2026-11-21T08:14:00Z",
-   "use_count": 9,
+   "recordedAt": "2026-11-21T08:14:00Z",
+   "useCount": 9,
    "evidence": [
     {
      "quote": "remember I take oat milk in my tea, no sugar"
@@ -1565,57 +1565,57 @@
   {
    "id": "fct_01KC2",
    "subject": "household",
-   "subject_name": "Household",
-   "source_speaker": "p_owner",
-   "source_kind": "self_report",
-   "write_path": "remember",
+   "subjectName": "Household",
+   "sourceSpeaker": "p_owner",
+   "sourceKind": "self_report",
+   "writePath": "remember",
    "kind": "household",
    "attribute": "bins",
    "text": "Recycling goes out on alternate Thursdays.",
-   "confidence": 1.0,
+   "confidence": 1,
    "status": "active",
    "visibility": "household",
    "sensitive": false,
    "pinned": false,
-   "recorded_at": "2026-11-30T19:02:00Z",
-   "use_count": 2
+   "recordedAt": "2026-11-30T19:02:00Z",
+   "useCount": 2
   },
   {
    "id": "fct_01KC3",
    "subject": "p_eleanor",
-   "subject_name": "Eleanor",
-   "source_speaker": "p_eleanor",
-   "source_kind": "self_report",
-   "write_path": "remember",
+   "subjectName": "Eleanor",
+   "sourceSpeaker": "p_eleanor",
+   "sourceKind": "self_report",
+   "writePath": "remember",
    "kind": "routine",
    "attribute": "heating.main_bedroom",
    "text": "Likes the bedroom at 19 degrees at night.",
-   "confidence": 1.0,
+   "confidence": 1,
    "status": "active",
    "visibility": "private",
    "sensitive": false,
    "pinned": false,
-   "recorded_at": "2026-12-02T22:40:00Z",
-   "use_count": 4
+   "recordedAt": "2026-12-02T22:40:00Z",
+   "useCount": 4
   },
   {
    "id": "fct_01KC4",
    "subject": null,
-   "subject_name": null,
-   "source_speaker": null,
-   "source_kind": "extracted",
-   "write_path": "nightly",
+   "subjectName": null,
+   "sourceSpeaker": null,
+   "sourceKind": "extracted",
+   "writePath": "nightly",
    "kind": "preference",
    "attribute": "music.morning",
    "text": "Prefers quiet jazz in the kitchen in the mornings.",
    "confidence": 0.4,
    "status": "pending",
-   "pending_reason": "speaker not identified; needs a subject",
+   "pendingReason": "speaker not identified; needs a subject",
    "visibility": "household",
    "sensitive": false,
    "pinned": false,
-   "recorded_at": "2026-12-08T03:20:00Z",
-   "use_count": 0,
+   "recordedAt": "2026-12-08T03:20:00Z",
+   "useCount": 0,
    "extractor": "claude-haiku-5-5@mem-extract-3",
    "evidence": [
     {
@@ -1626,37 +1626,37 @@
   {
    "id": "fct_01KC5",
    "subject": "p_owner",
-   "subject_name": "sir",
-   "source_speaker": "p_eleanor",
-   "source_kind": "third_party",
-   "write_path": "remember",
+   "subjectName": "sir",
+   "sourceSpeaker": "p_eleanor",
+   "sourceKind": "third_party",
+   "writePath": "remember",
    "kind": "biographical",
    "text": "Is allergic to penicillin.",
    "confidence": 0.6,
    "status": "pending",
-   "pending_reason": "sensitive and third-party: waits for the subject's own confirmation",
+   "pendingReason": "sensitive and third-party: waits for the subject's own confirmation",
    "visibility": "private",
    "sensitive": true,
    "pinned": false,
-   "recorded_at": "2026-12-07T12:05:00Z",
-   "use_count": 0
+   "recordedAt": "2026-12-07T12:05:00Z",
+   "useCount": 0
   }
  ],
  "evals": {
   "run": {
-   "run_id": "evr_01KCJ1N8",
-   "ts_iso": "2026-12-08T02:10:00Z",
+   "runId": "evr_01KCJ1N8",
+   "tsIso": "2026-12-08T02:10:00Z",
    "trigger": "nightly",
    "mode": "cassette",
-   "core_version": "0.9.3",
-   "plugin_set_hash": "a41c09e7d2b35f10",
-   "golden_digest": "sha256:7d1e…c4",
-   "judge_model": "claude-haiku-5-5",
-   "judge_agreement": 0.93,
-   "cost_microusd": 610000,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "goldenDigest": "sha256:7d1e…c4",
+   "judgeModel": "claude-haiku-5-5",
+   "judgeAgreement": 0.93,
+   "costMicrousd": 610000,
    "passed": 418,
    "failed": 3,
-   "not_scored": 2,
+   "notScored": 2,
    "bySplit": {
     "invariant": {
      "passed": 88,
@@ -1691,19 +1691,19 @@
    },
    "failing": [
     {
-     "case_id": "music-something-like-this",
+     "caseId": "music-something-like-this",
      "split": "dev",
      "assistant": "jarvis",
      "critique": "Played the same artist rather than something similar."
     },
     {
-     "case_id": "book-how-long-left",
+     "caseId": "book-how-long-left",
      "split": "dev",
      "assistant": "jarvis",
      "critique": "Gave the chapter's remaining time, not the book's."
     },
     {
-     "case_id": "heldout-case (id hidden from builder)",
+     "caseId": "heldout-case (id hidden from builder)",
      "split": "heldout",
      "assistant": "jarvis",
      "critique": "(held out)"
@@ -1712,25 +1712,25 @@
   },
   "recentRuns": [
    {
-    "run_id": "evr_01KCJ1N8",
+    "runId": "evr_01KCJ1N8",
     "trigger": "nightly",
     "passed": 418,
     "failed": 3
    },
    {
-    "run_id": "evr_01KCFZ2A",
+    "runId": "evr_01KCFZ2A",
     "trigger": "nightly",
     "passed": 419,
     "failed": 2
    },
    {
-    "run_id": "evr_01KCJ4ZT",
+    "runId": "evr_01KCJ4ZT",
     "trigger": "gate",
     "passed": 412,
     "failed": 0
    },
    {
-    "run_id": "evr_01KCDX7Q",
+    "runId": "evr_01KCDX7Q",
     "trigger": "weekly",
     "mode": "live",
     "passed": 417,
@@ -1740,28 +1740,28 @@
   "candidates": [
    {
     "seq": 14,
-    "ts_iso": "2026-12-08T03:46:00Z",
-    "source_trace": "01KCJ7S9N1P3Q5R7S9T1V3W5X7",
-    "proposed_by": "rollback",
+    "tsIso": "2026-12-08T03:46:00Z",
+    "sourceTrace": "01KCJ7S9N1P3Q5R7S9T1V3W5X7",
+    "proposedBy": "rollback",
     "reason": "automatic revert: pollen plugin",
     "state": "pending"
    },
    {
     "seq": 13,
-    "ts_iso": "2026-12-07T03:45:00Z",
-    "source_trace": "01KCG…",
-    "proposed_by": "signal_miner",
+    "tsIso": "2026-12-07T03:45:00Z",
+    "sourceTrace": "01KCG…",
+    "proposedBy": "signal_miner",
     "reason": "rephrase within 30 s: 'put it on in the kitchen'",
     "state": "pending"
    },
    {
     "seq": 12,
-    "ts_iso": "2026-12-05T10:00:00Z",
-    "source_trace": "01KCD…",
-    "proposed_by": "owner",
+    "tsIso": "2026-12-05T10:00:00Z",
+    "sourceTrace": "01KCD…",
+    "proposedBy": "owner",
     "reason": "wrong lamp: reading lamp vs living room lamp",
     "state": "approved",
-    "pr_url": null
+    "prUrl": null
    }
   ],
   "weeklyLimit": {

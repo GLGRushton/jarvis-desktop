@@ -133,11 +133,11 @@ describe("caption", () => {
 });
 
 describe("mode", () => {
-  const who = (is_owner: boolean, ui_mode: "full" | "simple" | null = null) => ({
+  const who = (isOwner: boolean, uiMode: "full" | "simple" | null = null) => ({
     name: "Sam",
-    is_owner,
+    isOwner,
     approver: true,
-    ui_mode,
+    uiMode,
   });
   it("defaults to simple for someone who is not the owner, full otherwise", () => {
     expect(resolveMode("auto", who(false))).toBe("simple");
@@ -179,7 +179,7 @@ describe("approvals", () => {
 
 describe("waterfall", () => {
   const span = (id: string, parent: string | null, name: string, a: number, b: number) =>
-    ({ span_id: id, parent_span_id: parent, name, start_ms: a, end_ms: b }) as Span;
+    ({ spanId: id, parentSpanId: parent, name, startMs: a, endMs: b }) as Span;
 
   it("lays out children after their parent, by start time", () => {
     const { bars, totalMs } = waterfall([
@@ -189,7 +189,7 @@ describe("waterfall", () => {
       span("c", "a", "jarvis.policy check", 20, 30),
     ]);
     expect(totalMs).toBe(1000);
-    expect(bars.map((b) => [b.span.span_id, b.depth, b.kind])).toEqual([
+    expect(bars.map((b) => [b.span.spanId, b.depth, b.kind])).toEqual([
       ["r", 0, "root"],
       ["a", 1, "model"],
       ["c", 2, "policy"],
@@ -202,7 +202,7 @@ describe("waterfall", () => {
   it("names kinds and works out percentiles", () => {
     expect(kindOf("jarvis.actuation call")).toBe("house");
     expect(kindOf("something")).toBe("other");
-    const turns = [100, 200, 300, 400].map((ms) => ({ first_speakable_ms: ms }) as Turn);
+    const turns = [100, 200, 300, 400].map((ms) => ({ firstSpeakableMs: ms }) as Turn);
     expect(percentiles(turns)).toEqual({ p50: 200, p95: 400 });
     expect(percentiles([])).toEqual({ p50: null, p95: null });
   });

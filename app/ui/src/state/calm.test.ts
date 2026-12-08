@@ -13,8 +13,8 @@ import { checks, noticeWords, summary } from "./house";
 import { plainSteps } from "./waterfall";
 
 const turn = (over: Partial<Turn>): Turn => ({
-  trace_id: "t",
-  ts_start_ms: 0,
+  traceId: "t",
+  tsStartMs: 0,
   source: "satellite",
   principal: "household",
   lane: "quick",
@@ -109,11 +109,11 @@ describe("house summary", () => {
 
 describe("plain steps and why", () => {
   const span = (name: string, status = "ok", extra: Partial<Span> = {}): Span => ({
-    span_id: name,
-    parent_span_id: null,
+    spanId: name,
+    parentSpanId: null,
     name,
-    start_ms: 0,
-    end_ms: 10,
+    startMs: 0,
+    endMs: 10,
     status,
     ...extra,
   });

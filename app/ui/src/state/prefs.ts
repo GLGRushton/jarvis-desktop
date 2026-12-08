@@ -45,7 +45,7 @@ export function saveThemePref(p: ThemePref): void {
 }
 
 /**
- * Full or simple. The person's own choice wins. On "auto": the core's per-person `ui_mode` if set,
+ * Full or simple. The person's own choice wins. On "auto": the core's per-person `uiMode` if set,
  * else simple for anyone who is not the owner. Until the house says who this is (or if it cannot),
  * full: the core still refuses what a member may not see, so nothing leaks, and the owner is never
  * locked out of his own pages by a slow answer.
@@ -53,6 +53,6 @@ export function saveThemePref(p: ThemePref): void {
 export function resolveMode(pref: ModePref, who: WhoAmI | undefined): Mode {
   if (pref !== "auto") return pref;
   if (!who) return "full";
-  if (who.ui_mode === "simple" || who.ui_mode === "full") return who.ui_mode;
-  return who.is_owner ? "full" : "simple";
+  if (who.uiMode === "simple" || who.uiMode === "full") return who.uiMode;
+  return who.isOwner ? "full" : "simple";
 }

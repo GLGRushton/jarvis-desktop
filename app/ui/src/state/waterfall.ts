@@ -27,33 +27,33 @@ export function kindOf(name: string): SpanKind {
 /** Depth-first order (children after their parent, by start time), with positions. */
 export function waterfall(spans: readonly Span[]): { bars: Bar[]; totalMs: number } {
   if (spans.length === 0) return { bars: [], totalMs: 0 };
-  const start = Math.min(...spans.map((s) => s.start_ms));
-  const end = Math.max(...spans.map((s) => s.end_ms));
+  const start = Math.min(...spans.map((s) => s.startMs));
+  const end = Math.max(...spans.map((s) => s.endMs));
   const total = Math.max(1, end - start);
-  const ids = new Set(spans.map((s) => s.span_id));
+  const ids = new Set(spans.map((s) => s.spanId));
   const children = new Map<string | null, Span[]>();
   for (const s of spans) {
-    const parent = s.parent_span_id && ids.has(s.parent_span_id) ? s.parent_span_id : null;
+    const parent = s.parentSpanId && ids.has(s.parentSpanId) ? s.parentSpanId : null;
     const list = children.get(parent) ?? [];
     list.push(s);
     children.set(parent, list);
   }
-  for (const list of children.values()) list.sort((a, b) => a.start_ms - b.start_ms);
+  for (const list of children.values()) list.sort((a, b) => a.startMs - b.startMs);
   const bars: Bar[] = [];
   const seen = new Set<string>();
   const walk = (parent: string | null, depth: number) => {
     for (const s of children.get(parent) ?? []) {
-      if (seen.has(s.span_id)) continue;
-      seen.add(s.span_id);
+      if (seen.has(s.spanId)) continue;
+      seen.add(s.spanId);
       bars.push({
         span: s,
         depth,
         kind: kindOf(s.name),
-        left: (s.start_ms - start) / total,
-        width: Math.max(0.004, (s.end_ms - s.start_ms) / total),
-        durationMs: s.end_ms - s.start_ms,
+        left: (s.startMs - start) / total,
+        width: Math.max(0.004, (s.endMs - s.startMs) / total),
+        durationMs: s.endMs - s.startMs,
       });
-      walk(s.span_id, depth + 1);
+      walk(s.spanId, depth + 1);
     }
   };
   walk(null, 0);
@@ -63,7 +63,7 @@ export function waterfall(spans: readonly Span[]): { bars: Bar[]; totalMs: numbe
 /** Median and 95th percentile of first-speech times, in ms (null when there are none). */
 export function percentiles(turns: readonly Turn[]): { p50: number | null; p95: number | null } {
   const xs = turns
-    .map((t) => t.first_speakable_ms)
+    .map((t) => t.firstSpeakableMs)
     .filter((x): x is number => typeof x === "number")
     .sort((a, b) => a - b);
   if (xs.length === 0) return { p50: null, p95: null };

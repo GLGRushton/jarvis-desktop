@@ -38,7 +38,7 @@ export function activityLine(today: readonly Turn[]): string {
   const first = bad[0];
   if (!first) return `${head} All of them worked.`;
   if (bad.length === 1) {
-    const what = first.words_private ? "a private one" : (first.transcript ?? "one").replace(/^what's /i, "");
+    const what = first.wordsPrivate ? "a private one" : (first.transcript ?? "one").replace(/^what's /i, "");
     return `${head} One didn't work: ${what}.`;
   }
   return `${head} ${bad.length} didn't work.`;
@@ -51,7 +51,7 @@ function Story({ id, onClose }: { id: string; onClose: () => void }) {
     <Drawer
       label="What happened"
       onClose={onClose}
-      head={<span className="mono small dim">{t ? when(t.ts_start_ms) : ""}</span>}
+      head={<span className="mono small dim">{t ? when(t.tsStartMs) : ""}</span>}
     >
       <Loaded entry={entry} reload={entry.reload} what="the turn">
         {(d) => {
@@ -61,11 +61,11 @@ function Story({ id, onClose }: { id: string; onClose: () => void }) {
           return (
             <div className="story">
               <h2>
-                {turn.words_private
+                {turn.wordsPrivate
                   ? `${whoWord(turn)}'s words are private`
                   : (turn.transcript ?? "Words removed")}
               </h2>
-              {turn.reply && !turn.words_private ? <p className="voice">{turn.reply}</p> : null}
+              {turn.reply && !turn.wordsPrivate ? <p className="voice">{turn.reply}</p> : null}
               {failed(turn) ? (
                 <p className="tone-bad small">
                   <Icon name="cross" size={12} stroke={2.4} /> Didn't work
@@ -95,7 +95,7 @@ function Story({ id, onClose }: { id: string; onClose: () => void }) {
                 <button
                   type="button"
                   className="btn pri"
-                  onClick={() => void soft(() => shell.openHousePage(HOUSE_PAGES.turn(turn.trace_id)))}
+                  onClick={() => void soft(() => shell.openHousePage(HOUSE_PAGES.turn(turn.traceId)))}
                 >
                   <Icon name="external" size={15} />
                   Open in the house viewer
@@ -109,7 +109,7 @@ function Story({ id, onClose }: { id: string; onClose: () => void }) {
                     </div>
                     <ol className="waterfall">
                       {bars.map((b) => (
-                        <li key={b.span.span_id} className={`wf-row kind-${b.kind}`}>
+                        <li key={b.span.spanId} className={`wf-row kind-${b.kind}`}>
                           <div className="wf-label" style={{ paddingLeft: `${b.depth * 10}px` }}>
                             <span className="mono">{b.span.name}</span>
                             <span className="visually-hidden"> {b.span.status}</span>
@@ -134,15 +134,15 @@ function Story({ id, onClose }: { id: string; onClose: () => void }) {
                   <dt>Hedge</dt>
                   <dd>{turn.hedge ?? "none"}</dd>
                   <dt>Model</dt>
-                  <dd className="mono">{turn.winning_model ?? "none (local)"}</dd>
+                  <dd className="mono">{turn.winningModel ?? "none (local)"}</dd>
                   <dt>Calls</dt>
                   <dd className="mono">
-                    {turn.model_calls ?? 0} model · {turn.tool_calls ?? 0} tool
+                    {turn.modelCalls ?? 0} model · {turn.toolCalls ?? 0} tool
                   </dd>
                   <dt>Cost</dt>
-                  <dd className="mono">{money(turn.cost_microusd, 4)}</dd>
+                  <dd className="mono">{money(turn.costMicrousd, 4)}</dd>
                   <dt>Trace</dt>
-                  <dd className="mono">{turn.trace_id}</dd>
+                  <dd className="mono">{turn.traceId}</dd>
                 </dl>
               </Disclosure>
             </div>
@@ -163,20 +163,20 @@ export function ActivityPage({ selected }: { selected: string | null }) {
   const turns = entry.result?.data.turns ?? [];
   const today = useMemo(() => {
     const start = new Date(at).setHours(0, 0, 0, 0);
-    return turns.filter((t) => t.ts_start_ms >= start);
+    return turns.filter((t) => t.tsStartMs >= start);
   }, [turns, at]);
   const matching = today.filter(SHOWS[show]);
   const rows = all ? matching : matching.slice(0, FEW);
   const { p50 } = percentiles(today);
   const problems = today.filter(failed);
-  const spent = today.reduce((s, t) => s + (t.cost_microusd ?? 0), 0);
+  const spent = today.reduce((s, t) => s + (t.costMicrousd ?? 0), 0);
   const close = () => navigate("/activity");
 
   return (
     <div className="calm-page activity">
       <Headline title="Activity">{activityLine(today)}</Headline>
       {problems[0] ? (
-        <a className="link small head-link" href={href("activity", problems[0].trace_id)}>
+        <a className="link small head-link" href={href("activity", problems[0].traceId)}>
           See what happened
         </a>
       ) : null}
@@ -226,15 +226,15 @@ export function ActivityPage({ selected }: { selected: string | null }) {
               ) : (
                 <ul className="line-rows">
                   {rows.map((t) => (
-                    <li key={t.trace_id}>
+                    <li key={t.traceId}>
                       <a
-                        className={`line-row ${selected === t.trace_id ? "on" : ""}`}
-                        href={href("activity", t.trace_id)}
-                        aria-current={selected === t.trace_id ? "true" : undefined}
+                        className={`line-row ${selected === t.traceId ? "on" : ""}`}
+                        href={href("activity", t.traceId)}
+                        aria-current={selected === t.traceId ? "true" : undefined}
                       >
-                        <span className="mono dim">{hhmm(t.ts_start_ms)}</span>
+                        <span className="mono dim">{hhmm(t.tsStartMs)}</span>
                         <span className="line-words">
-                          {t.words_private ? `${whoWord(t)} · private` : (t.transcript ?? "–")}
+                          {t.wordsPrivate ? `${whoWord(t)} · private` : (t.transcript ?? "–")}
                         </span>
                         <span className="small dim">{placeWord(t)}</span>
                         <span className="small line-mark">

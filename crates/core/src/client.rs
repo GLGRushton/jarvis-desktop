@@ -73,7 +73,7 @@ impl CoreClient {
         &self.http
     }
 
-    /// GET `route` (such as `/health.json`) and parse it as JSON. When the house or the core is
+    /// GET `route` (such as `/api/v1/health`) and parse it as JSON. When the house or the core is
     /// down, the last good copy comes back marked stale; when the person is signed out or not
     /// allowed, never.
     pub async fn get_json(&self, route: &str) -> Result<Fetched, CoreError> {

@@ -561,7 +561,7 @@ export function AppearanceSection() {
       <p className="small dim">
         Simple mode is the orb, an ask bar, a few tiles and your own approvals. Automatic picks full for the
         owner and simple for everyone else
-        {who ? ` (that is ${who.is_owner ? "full" : "simple"} for you)` : ""}. Showing: {mode}.
+        {who ? ` (that is ${who.isOwner ? "full" : "simple"} for you)` : ""}. Showing: {mode}.
       </p>
       <h3 className="cap tick">Theme</h3>
       <Segmented<ThemePref>

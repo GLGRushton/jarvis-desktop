@@ -500,8 +500,8 @@ function Skills({ selected }: { selected: string | null }) {
 interface MemoryFact {
   id: string;
   text: string;
-  source_kind?: string;
-  recorded_at?: string;
+  sourceKind?: string;
+  recordedAt?: string;
 }
 
 function Memory() {
@@ -516,8 +516,8 @@ function Memory() {
             {(d.facts ?? []).map((f) => (
               <li key={f.id}>
                 {f.text}
-                {f.recorded_at ? (
-                  <span className="small dim"> · since {dayMonth(Date.parse(f.recorded_at))}</span>
+                {f.recordedAt ? (
+                  <span className="small dim"> · since {dayMonth(Date.parse(f.recordedAt))}</span>
                 ) : null}
               </li>
             ))}

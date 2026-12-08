@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import source from "../../../../crates/core/src/route.rs?raw";
-import { HOUSE_PAGES, ROUTES, turnRoute } from "./routes";
+import { HOUSE_PAGES, ROUTES, topicOf, turnRoute } from "./routes";
 
 function listAfter(source: string, field: string): string[] {
   const start = source.indexOf(`${field}: s(&[`);
@@ -57,5 +57,27 @@ describe("core routes and the shell's allow-list", () => {
   it("never asks for a form", () => {
     expect(allowed("/approvals/decide")).toBe(false);
     expect(allowed("/safe-mode/exit")).toBe(false);
+  });
+});
+
+describe("the stream topic for each route", () => {
+  it.each([
+    [ROUTES.turns, "turns"],
+    [`${ROUTES.turns}?before=1700000000000`, "turns"],
+    [turnRoute("t1"), "turns"],
+    [ROUTES.budget, "turns"],
+    [ROUTES.approvals, "approvals"],
+    ["/api/v1/approvals/apr_1", "approvals"],
+    [ROUTES.health, "health"],
+    [ROUTES.catalog, "plugins_changed"],
+    [ROUTES.plugins, "plugins_changed"],
+    ["/ui/v1/tile?plugin=shopping", "ui"],
+    [ROUTES.whoami, "whoami"],
+  ])("%s refreshes on %s", (route, topic) => {
+    expect(topicOf(route)).toBe(topic);
+  });
+
+  it("asks for no `.json` twin any more", () => {
+    for (const route of [...Object.values(ROUTES), turnRoute("t1")]) expect(route).not.toMatch(/\.json/);
   });
 });

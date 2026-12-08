@@ -63,7 +63,7 @@ export function useMode(): { mode: Mode; who: WhoAmI | undefined } {
 export function useAddress(): string | null {
   const who = useWho().result?.data;
   if (!who) return null;
-  if (who.is_owner) return "sir";
+  if (who.isOwner) return "sir";
   return who.name?.split(" ")[0] ?? null;
 }
 

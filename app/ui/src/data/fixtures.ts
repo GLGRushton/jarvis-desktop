@@ -89,7 +89,7 @@ const MEMBER_APPROVAL: Approval = {
   expiresAt: "2026-12-08T19:44:10Z",
   state: "pending",
   outcome: null,
-  ui_risk: "medium",
+  uiRisk: "medium",
 };
 
 const EXTRA_DECIDED: Approval[] = [
@@ -192,7 +192,7 @@ const CATALOG: Catalog = {
 };
 
 interface RawTurn extends Turn {
-  ts_iso?: string;
+  tsIso?: string;
 }
 
 const turns = raw.turns as unknown as RawTurn[];
@@ -201,7 +201,7 @@ const spans = raw.spans as unknown as Record<string, Span[]>;
 /** A member sees when and where the owner spoke, never his words (H-05). */
 function forMember(t: Turn): Turn {
   if (t.principal !== "owner") return t;
-  return { ...t, transcript: null, reply: null, words_private: true };
+  return { ...t, transcript: null, reply: null, wordsPrivate: true };
 }
 
 export interface FixtureAnswer {
@@ -229,23 +229,23 @@ export async function fixtureCoreGet(route: string, params: URLSearchParams): Pr
   switch (path) {
     case "/api/v1/whoami": {
       const who: WhoAmI = member
-        ? { name: "Sam", is_owner: false, approver: true, ui_mode: null }
-        : { name: null, is_owner: true, approver: true, ui_mode: null };
+        ? { name: "Sam", isOwner: false, approver: true, uiMode: null }
+        : { name: null, isOwner: true, approver: true, uiMode: null };
       return ok(who);
     }
     case "/api/v1/turns": {
       const list = member ? turns.map(forMember) : turns;
-      const page: TurnsPage = { turns: list, next_before: null };
+      const page: TurnsPage = { turns: list, nextBefore: null };
       return ok(page);
     }
-    case "/approvals.json": {
+    case "/api/v1/approvals": {
       let list = [...(raw.approvals as unknown as Approval[]), ...EXTRA_DECIDED];
       if (params.get("held") === "0") list = list.filter((a) => a.state !== "pending");
       if (member) list = [MEMBER_APPROVAL];
       const page: ApprovalsPage = { approvals: list.map(withRiskText) };
       return ok(page);
     }
-    case "/health.json": {
+    case "/api/v1/health": {
       const h = raw.health as unknown as Health;
       const safe = params.get("safe") === "1";
       return ok(
@@ -259,17 +259,17 @@ export async function fixtureCoreGet(route: string, params: URLSearchParams): Pr
           : h,
       );
     }
-    case "/budget.json":
+    case "/api/v1/budget":
       return ok(raw.budget as unknown as Budget);
-    case "/evals.json":
+    case "/api/v1/evals":
       return ok(raw.evals as unknown as Evals);
-    case "/gaps.json":
+    case "/api/v1/gaps":
       return ok({ gaps: raw.gaps as unknown as Gap[] });
-    case "/plugins.json": {
+    case "/api/v1/plugins": {
       const page: PluginsPage = { plugins: raw.plugins as unknown as Plugin[] };
       return ok(page);
     }
-    case "/proposals.json": {
+    case "/api/v1/proposals": {
       const page: ProposalsPage = {
         proposals: raw.proposals as unknown as Proposal[],
         changelog: raw.changelog as unknown as ChangelogEntry[],
@@ -279,15 +279,15 @@ export async function fixtureCoreGet(route: string, params: URLSearchParams): Pr
     case "/ui/v1/catalog":
       return ok(CATALOG);
     default: {
-      const m = /^\/turn\/([^/]+)\.json$/.exec(path ?? "");
+      const m = /^\/api\/v1\/turn\/([^/]+)$/.exec(path ?? "");
       if (m?.[1]) {
         const id = decodeURIComponent(m[1]);
-        const t = turns.find((x) => x.trace_id === id);
+        const t = turns.find((x) => x.traceId === id);
         if (!t) throw "not_found";
         const detail: TurnDetail = { turn: member ? forMember(t) : t, spans: spans[id] ?? [] };
         return ok(detail);
       }
-      // Like the real core: a twin that is not built yet (memory, Phase 2) is a 404.
+      // Like the real core: a route that is not served yet (memory, Phase 2) is a 404.
       throw "not_found";
     }
   }

@@ -23,7 +23,7 @@ pub enum CoreError {
     /// The app asked for a route outside the allow-list. Nothing was sent.
     #[error("that route is not one the app may read")]
     RouteRefused,
-    /// The core has no such route (404), for example a JSON twin it does not serve yet.
+    /// The core has no such route (404), for example a route it does not serve yet.
     #[error("the core has no such page")]
     NotFound,
     /// Anything else the core answered: another status, a body that is not JSON, or one over

@@ -158,7 +158,7 @@ function HealthSection({ h }: { h: Health }) {
               {h.safeModeReason ? `After ${h.safeModeReason}. ` : ""}Only you can let me out.
             </div>
           </div>
-          {who?.is_owner !== false ? (
+          {who?.isOwner !== false ? (
             <button
               type="button"
               className="btn pri"
@@ -213,7 +213,7 @@ function Quality({ e }: { e: Evals }) {
           <Disclosure label={`See the ${failing.length} that failed`}>
             <ul className="quiet-list small">
               {failing.map((f) => (
-                <li key={f.case_id}>
+                <li key={f.caseId}>
                   {f.critique && f.critique !== "(held out)"
                     ? f.critique
                     : "A held-out check (hidden on purpose)."}
@@ -226,7 +226,7 @@ function Quality({ e }: { e: Evals }) {
           <dl className="facts small">
             <dt>Run</dt>
             <dd className="mono">
-              {r.run_id} · {r.trigger ?? ""} {r.mode ?? ""}
+              {r.runId} · {r.trigger ?? ""} {r.mode ?? ""}
             </dd>
             {Object.entries(r.bySplit ?? {}).map(([k, v]) => (
               <div key={k} className="fact-pair">
@@ -236,10 +236,10 @@ function Quality({ e }: { e: Evals }) {
                 </dd>
               </div>
             ))}
-            {r.judge_agreement !== undefined ? (
+            {r.judgeAgreement !== undefined ? (
               <>
                 <dt>Judge agrees</dt>
-                <dd className="mono">{r.judge_agreement}</dd>
+                <dd className="mono">{r.judgeAgreement}</dd>
               </>
             ) : null}
             {r.latency ? (

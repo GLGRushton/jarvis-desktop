@@ -1,41 +1,44 @@
-// Every core route the window reads, in one place. The core serves read-only JSON twins of its
-// viewer pages through Home Assistant ingress (desktop architecture recommendation, "Changes to the
-// core"); each twin is the HTML page's path with `.json` on the end, so `/approvals` (HTML) has
-// `/approvals.json`. The shell's `core_get(route)` adds the ingress prefix and the session cookie.
+// Every core route the window reads, in one place. The core serves read-only JSON under
+// `/api/v1/` (camelCase bodies, no `.json` suffix) and the plugin UI under `/ui/v1/`, through Home
+// Assistant ingress. The shell's `core_get(route)` adds the ingress prefix and the session cookie.
 //
-// The JSON twins are being built alongside this window. If the core picks other names, change
-// them here and nowhere else. Every route must pass the shell's allow-list (`AllowList::default`
-// in crates/core/src/route.rs, decision D21); routes.test.ts checks them against it. The turn list
-// and "who am I" have no viewer page to twin, so they live under the core's read-only `/api/v1/`.
+// If the core renames a route, change it here and nowhere else. Every route must pass the shell's
+// allow-list (`AllowList::default` in crates/core/src/route.rs, decision D21); routes.test.ts
+// checks them against it. Plugins, proposals and memory are not served yet: they answer 404 and
+// the window shows "Not available yet" until they are (decision D27).
+
+const API = "/api/v1";
 
 export const ROUTES = {
-  /** Who the signed-in person is: owner or not, approver or not. Decides full or simple mode. */
-  whoami: "/api/v1/whoami",
-  /** Turn list, newest first; `?before=<ms>` pages, like `/` does. */
-  turns: "/api/v1/turns",
+  /** Who the signed-in person is: `{isOwner, name, uiMode}`. Decides full or simple mode. */
+  whoami: `${API}/whoami`,
+  /** Turn list, newest first; `?before=<ms>` pages. */
+  turns: `${API}/turns`,
   /** Approvals: pending first, then recently decided. A member sees only her own. */
-  approvals: "/approvals.json",
-  /** Versions, budget rung, safe mode, audits, disk, signals (`/health`). */
-  health: "/health.json",
+  approvals: `${API}/approvals`,
+  /** Versions, budget rung, safe mode, audits, disk, signals. */
+  health: `${API}/health`,
   /** The quick-lane budget with daily, per-model and per-work splits. */
-  budget: "/budget.json",
-  /** Last eval runs, the latest run in detail, and the golden-candidate queue (`/evals`). */
-  evals: "/evals.json",
-  /** The gap ledger: things Jarvis could not do (`/gaps`). */
-  gaps: "/gaps.json",
-  /** Installed skills and plugins with grants, tools, permissions and host events. */
-  plugins: "/plugins.json",
-  /** Self-upgrade proposals and the changelog (Phase 3 to 4). */
-  proposals: "/proposals.json",
-  /** What Jarvis remembers (core Phase 2). Not built yet: answers `not_found` until it is. */
-  memory: "/memory.json",
+  budget: `${API}/budget`,
+  /** Last eval runs and the latest run in detail. */
+  evals: `${API}/evals`,
+  /** The golden-candidate queue. */
+  candidates: `${API}/candidates`,
+  /** The gap ledger: things Jarvis could not do. */
+  gaps: `${API}/gaps`,
+  /** Installed skills and plugins. Not served yet (404). */
+  plugins: `${API}/plugins`,
+  /** Self-upgrade proposals and the changelog. Not served yet (404). */
+  proposals: `${API}/proposals`,
+  /** What Jarvis remembers. Not served yet (404). */
+  memory: `${API}/memory`,
   /** The plugin UI catalogue (plugin-ui contract, section 6). */
   catalog: "/ui/v1/catalog",
 } as const;
 
-/** One turn with its spans (`/turn/<id>`). */
+/** One turn with its spans. */
 export function turnRoute(traceId: string): string {
-  return `/turn/${encodeURIComponent(traceId)}.json`;
+  return `${API}/turn/${encodeURIComponent(traceId)}`;
 }
 
 /** The house's own pages, opened in the app with `open_house_page`. Decisions only happen there. */
@@ -49,12 +52,18 @@ export const HOUSE_PAGES = {
 } as const;
 
 /**
- * The `core_changed` topic that invalidates each route. A topic of `*` invalidates everything
- * (sent when the ingress session is renewed after a sign-in).
+ * The `core_changed` topic that invalidates each route. The core's stream sends `approvals`,
+ * `turns`, `health`, `ui`, `plugins_changed` and `desk`; a topic of `*` invalidates everything
+ * (sent after every reconnect and when the ingress session is renewed after a sign-in).
  */
 export function topicOf(route: string): string {
-  const path = route.replace(/^\/api\/v1/, "").split("?")[0] ?? "";
-  if (path.startsWith("/turn")) return "turns";
-  if (route.startsWith("/ui/")) return "plugins";
-  return path.replace(/^\//, "").replace(/\.json$/, "");
+  const path = route.split("?")[0] ?? "";
+  if (path === ROUTES.catalog || path === ROUTES.plugins) return "plugins_changed";
+  if (path.startsWith("/ui/")) return "ui";
+  const bare = path.replace(/^\/api\/v1\//, "");
+  if (bare.startsWith("turn")) return "turns";
+  if (bare.startsWith("approvals")) return "approvals";
+  // Budget changes with every turn; the rest have no topic of their own and refresh on `*`.
+  if (bare === "budget") return "turns";
+  return bare.split("/")[0] ?? bare;
 }

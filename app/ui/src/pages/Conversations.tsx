@@ -24,19 +24,19 @@ export interface Thread {
 export function threads(turns: readonly Turn[]): Thread[] {
   const map = new Map<string, Turn[]>();
   for (const t of turns) {
-    const id = t.thread_id ?? t.trace_id;
+    const id = t.threadId ?? t.traceId;
     const list = map.get(id) ?? [];
     list.push(t);
     map.set(id, list);
   }
   const out: Thread[] = [];
   for (const [id, list] of map) {
-    list.sort((a, b) => a.ts_start_ms - b.ts_start_ms);
+    list.sort((a, b) => a.tsStartMs - b.tsStartMs);
     const first = list[0];
     const last = list[list.length - 1];
     if (first && last) out.push({ id, turns: list, first, last });
   }
-  return out.sort((a, b) => b.last.ts_start_ms - a.last.ts_start_ms);
+  return out.sort((a, b) => b.last.tsStartMs - a.last.tsStartMs);
 }
 
 export function whoWord(t: Turn): string {
@@ -77,20 +77,20 @@ export function failed(t: Turn): boolean {
 export function whyPlain(t: Turn): string {
   const tools = (t.tools ?? []).map((k) => k.name.replace(/[._]/g, " "));
   const used = tools.length ? ` It used ${tools.join(", ")}.` : "";
-  const took = t.first_speakable_ms ? ` First words after ${seconds(t.first_speakable_ms)}.` : "";
+  const took = t.firstSpeakableMs ? ` First words after ${seconds(t.firstSpeakableMs)}.` : "";
   if (failed(t))
     return `It didn't work: ${t.status === "abandoned" ? "the turn was cut short" : "a step failed"}, so nothing changed.${used}`;
   if (t.lane === "local") return `The house's own assistant answered; no model was needed.${used}${took}`;
-  return `Answered on the ${t.lane} lane${t.winning_model ? ` by ${t.winning_model}` : ""}.${used}${took}`;
+  return `Answered on the ${t.lane} lane${t.winningModel ? ` by ${t.winningModel}` : ""}.${used}${took}`;
 }
 
 function TurnView({ t }: { t: Turn }) {
   const [why, setWhy] = useState(false);
   const bad = failed(t);
-  if (t.words_private) {
+  if (t.wordsPrivate) {
     return (
       <li className="turn private">
-        <span className="mono small dim turn-time">{hhmm(t.ts_start_ms)}</span>
+        <span className="mono small dim turn-time">{hhmm(t.tsStartMs)}</span>
         <div className="dim">
           <Icon name="key" size={13} /> Words private · {placeWord(t)}
         </div>
@@ -99,7 +99,7 @@ function TurnView({ t }: { t: Turn }) {
   }
   return (
     <li className="turn">
-      <span className="mono small dim turn-time">{hhmm(t.ts_start_ms)}</span>
+      <span className="mono small dim turn-time">{hhmm(t.tsStartMs)}</span>
       <div className="turn-body">
         <div className="turn-you">
           {t.transcript ?? <span className="dim">The words were removed after 30 days.</span>}
@@ -128,15 +128,15 @@ function TurnView({ t }: { t: Turn }) {
                 <dt>Lane</dt>
                 <dd>{t.lane}</dd>
                 <dt>Model</dt>
-                <dd className="mono">{t.winning_model ?? "none (local)"}</dd>
+                <dd className="mono">{t.winningModel ?? "none (local)"}</dd>
                 <dt>Tools</dt>
                 <dd className="mono">
                   {(t.tools ?? []).map((k) => `${k.name}: ${k.outcome ?? "ok"}`).join("; ") || "none"}
                 </dd>
                 <dt>Cost</dt>
-                <dd className="mono">{money(t.cost_microusd, 4)}</dd>
+                <dd className="mono">{money(t.costMicrousd, 4)}</dd>
               </dl>
-              <a className="link" href={href("activity", t.trace_id)}>
+              <a className="link" href={href("activity", t.traceId)}>
                 What happened, step by step
               </a>
             </Disclosure>
@@ -178,10 +178,10 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
   const current = list.find((th) => th.id === selected) ?? matching[0];
   const now = useNow(60_000);
   const dayStart = new Date(now).setHours(0, 0, 0, 0);
-  const today = (entry.result?.data.turns ?? []).filter((t) => t.ts_start_ms >= dayStart);
+  const today = (entry.result?.data.turns ?? []).filter((t) => t.tsStartMs >= dayStart);
   const groups: { label: string; items: Thread[] }[] = [];
   for (const th of shown) {
-    const label = th.last.ts_start_ms >= dayStart ? "Today" : "Earlier";
+    const label = th.last.tsStartMs >= dayStart ? "Today" : "Earlier";
     const g = groups.find((x) => x.label === label);
     if (g) g.items.push(th);
     else groups.push({ label, items: [th] });
@@ -218,7 +218,7 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
                               aria-current={on ? "true" : undefined}
                             >
                               <span className="pick-title">
-                                {t.words_private ? (
+                                {t.wordsPrivate ? (
                                   <span className="dim">
                                     <Icon name="key" size={12} /> {whoWord(t)} · private
                                   </span>
@@ -233,7 +233,7 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
                                 </span>
                               ) : null}
                               <span className="small dim pick-meta">
-                                {placeWord(t)} · {when(th.last.ts_start_ms, now)}
+                                {placeWord(t)} · {when(th.last.tsStartMs, now)}
                               </span>
                             </a>
                           </li>
@@ -255,7 +255,7 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
                 <div className="thread panel-flat">
                   <div className="thread-head">
                     <h2>
-                      {current.first.words_private
+                      {current.first.wordsPrivate
                         ? `${whoWord(current.first)}'s words are private`
                         : (current.first.transcript ?? "Conversation")}
                     </h2>
@@ -264,14 +264,14 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
                       {current.turns.length === 1 ? "turn" : "turns"}
                     </span>
                   </div>
-                  {current.turns.some((t) => t.words_private) ? (
+                  {current.turns.some((t) => t.wordsPrivate) ? (
                     <p className="small dim">
                       What was said stays with them. You can see when and where, and whether anything changed.
                     </p>
                   ) : null}
                   <ol className="turns-list">
                     {current.turns.map((t) => (
-                      <TurnView key={t.trace_id} t={t} />
+                      <TurnView key={t.traceId} t={t} />
                     ))}
                   </ol>
                 </div>

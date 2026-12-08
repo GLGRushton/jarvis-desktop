@@ -1,0 +1,27 @@
+[package]
+name = "jarvis-core-client"
+version = "0.1.0"
+description = "Jarvis Desk's read-only view of the Jarvis core: JSON and live invalidations through Home Assistant ingress, as the signed-in person"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "jarvis_core_client"
+
+[dependencies]
+jarvis-assist = { path = "../assist" }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "time", "sync", "macros", "fs"] }
+url = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util"] }

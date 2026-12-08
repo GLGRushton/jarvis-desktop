@@ -34,6 +34,7 @@ minutes, including Windows runners. So:
 | `crates/assist` | Home Assistant connection, auth, status, pipeline runs. No UI, no audio device. Tested on Linux against fake servers |
 | `crates/audio` | Microphone capture to 16 kHz frames, and streamed MP3 playback. Device code is thin |
 | `crates/wake` | Opt-in on-device wake word and the gate that keeps audio on the PC until it fires |
+| `crates/core` | The core's read-only JSON and invalidation stream through Home Assistant ingress (D-6), with the offline cache. Tested against a fake ingress proxy |
 | `app/src-tauri` | The Tauri 2 shell: tray, hotkey, window, audio devices, Credential Manager, updater |
 | `app/ui` | The window. A plain page today; the designed React UI replaces it (card D-7) |
 | `docs/spikes` | Spike results (D-0) |
@@ -42,7 +43,7 @@ minutes, including Windows runners. So:
 
 | Command | What it does |
 |---|---|
-| `cargo test -p jarvis-assist -p jarvis-audio -p jarvis-wake` | The logic tests; run anywhere |
+| `cargo test -p jarvis-assist -p jarvis-audio -p jarvis-wake -p jarvis-core-client` | The logic tests; run anywhere |
 | `cargo check -p jarvis-desk --target x86_64-pc-windows-gnu` | Type-checks the Windows-only code from Linux (needs `gcc-mingw-w64-x86-64`) |
 | `cargo clippy --workspace --all-targets -- -D warnings` | Lint |
 | `cargo fmt --all --check` | Format |

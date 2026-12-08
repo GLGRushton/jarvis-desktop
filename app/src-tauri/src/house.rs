@@ -10,7 +10,7 @@ use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::{mpsc, Mutex};
 
-use crate::{credentials, events, settings, tls, voice};
+use crate::{core_data, credentials, events, settings, tls, voice};
 
 /// The running client, if there is one. Replacing it drops the old one, which closes its socket.
 #[derive(Default)]
@@ -47,6 +47,7 @@ fn tls_for(s: &settings::Settings) -> Result<Arc<rustls::ClientConfig>, String> 
 /// (Re)start the client from the saved settings and credential. `token` is the access token a
 /// sign-in has just given, so the first connection needs no refresh.
 pub async fn restart<R: Runtime>(app: &AppHandle<R>, token: Option<auth::AccessToken>) {
+    core_data::stop(app).await;
     let house = app.state::<House>();
     let mut running = house.0.lock().await;
     *running = Running::default();
@@ -83,6 +84,9 @@ pub async fn restart<R: Runtime>(app: &AppHandle<R>, token: Option<auth::AccessT
         return;
     };
     let mut status = handle.status();
+    if let Some(http) = running.http.clone() {
+        core_data::start(app, handle.clone(), http).await;
+    }
     running.handle = Some(handle);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -130,6 +134,7 @@ pub async fn sign_in<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
         .open_url(pending.authorize_url().as_str(), None::<&str>)
         .map_err(|e| e.to_string())?;
     let (credential, token) = pending.finish(&http).await.map_err(|e| e.to_string())?;
+    core_data::forget(app).await;
     credentials::save(&credential)?;
     restart(app, Some(token)).await;
     Ok(())
@@ -144,6 +149,7 @@ pub async fn sign_in_with_token<R: Runtime>(
     if token.is_empty() {
         return Err("Paste the token first.".into());
     }
+    core_data::forget(app).await;
     credentials::save(&Credential::LongLived { token })?;
     restart(app, None).await;
     Ok(())
@@ -164,6 +170,7 @@ pub async fn sign_out<R: Runtime>(app: &AppHandle<R>) {
         }
     }
     credentials::clear();
+    core_data::forget(app).await;
     restart(app, None).await;
 }
 

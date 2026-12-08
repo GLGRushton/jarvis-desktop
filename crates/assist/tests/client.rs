@@ -6,10 +6,12 @@ mod fake;
 
 use std::time::Duration;
 
-use fake::{FakeHa, Run, Script, GOOD_TOKEN, REFRESHED_TOKEN};
+use fake::{FakeHa, Run, Script, CORE_SLUG, GOOD_TOKEN, INGRESS_URL, REFRESHED_TOKEN};
 use jarvis_assist::{
-    server, spawn, Credential, Handle, Request, Server, Status, TokenSource, TurnEvent, TurnOptions,
+    server, spawn, CommandError, Credential, Handle, Request, Server, Status, TokenSource,
+    TurnEvent, TurnOptions,
 };
+use serde_json::{json, Map, Value};
 use tokio::sync::mpsc;
 
 const WAIT: Duration = Duration::from_secs(10);
@@ -440,4 +442,125 @@ async fn silence_is_ended_by_the_no_speech_cap() {
     assert_eq!(events.last(), Some(&TurnEvent::Finished));
     assert_eq!(ha.seen().frames.last(), Some(&vec![1u8]));
     drop(audio_tx);
+}
+
+// ---- D-6: one command and its result ----
+
+fn fields(v: Value) -> Map<String, Value> {
+    v.as_object().cloned().unwrap_or_default()
+}
+
+#[tokio::test]
+async fn a_command_returns_its_result_and_the_address_in_use() {
+    let ha = FakeHa::start(Script::default()).await;
+    let h = start(&[ha.url()], long_lived(GOOD_TOKEN), opts());
+    status_becomes(&h, Status::Connected).await;
+    assert_eq!(
+        h.base().map(|u| u.to_string()),
+        Some(format!("{}/", ha.url()))
+    );
+    let info = h
+        .command(
+            "supervisor/ingress/info",
+            fields(json!({"slug": CORE_SLUG})),
+            WAIT,
+        )
+        .await
+        .unwrap();
+    assert_eq!(info["ingress_url"], INGRESS_URL);
+    assert_eq!(info["state"], "started");
+    let made = h
+        .command(
+            "supervisor/ingress/session",
+            fields(json!({"slug": CORE_SLUG})),
+            WAIT,
+        )
+        .await
+        .unwrap();
+    let session = made["session"].as_str().unwrap().to_owned();
+    let valid = h
+        .command(
+            "supervisor/ingress/validate_session",
+            fields(json!({"session": session})),
+            WAIT,
+        )
+        .await;
+    assert_eq!(valid, Ok(Value::Null));
+    let sent = ha.seen().commands.clone();
+    let last = sent.last().unwrap();
+    assert_eq!(last["type"], "supervisor/ingress/validate_session");
+    assert_eq!(last["session"], session.as_str());
+    assert!(last["id"].as_u64().is_some());
+}
+
+#[tokio::test]
+async fn a_refused_command_is_a_value_and_the_connection_carries_on() {
+    let ha = FakeHa::start(Script {
+        ingress_allowed: false,
+        ..Script::default()
+    })
+    .await;
+    let h = start(&[ha.url()], long_lived(GOOD_TOKEN), opts());
+    status_becomes(&h, Status::Connected).await;
+    let got = h
+        .command(
+            "supervisor/ingress/session",
+            fields(json!({"slug": CORE_SLUG})),
+            WAIT,
+        )
+        .await;
+    let Err(CommandError::Failed(e)) = got else {
+        panic!("not refused: {got:?}");
+    };
+    assert_eq!(e.code, "unauthorized");
+    let bad = h
+        .command(
+            "supervisor/ingress/validate_session",
+            fields(json!({"session": "TEST-UNKNOWN-SESSION"})),
+            WAIT,
+        )
+        .await;
+    assert!(matches!(bad, Err(CommandError::Failed(e)) if e.code == "unknown_error"));
+    // Still the same connection, and turns still work.
+    let events = text_turn(&h, "hello").await;
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e, TurnEvent::Reply { text, .. } if text == "Certainly.")),
+        "{events:?}"
+    );
+    assert_eq!(ha.seen().connections, 1);
+}
+
+#[tokio::test]
+async fn a_command_with_no_answer_times_out_and_the_next_one_works() {
+    let ha = FakeHa::start(Script::default()).await;
+    let h = start(&[ha.url()], long_lived(GOOD_TOKEN), opts());
+    status_becomes(&h, Status::Connected).await;
+    let got = h
+        .command("supervisor/never", Map::new(), Duration::from_millis(300))
+        .await;
+    assert_eq!(got, Err(CommandError::Timeout));
+    let panels = h.command("get_panels", Map::new(), WAIT).await.unwrap();
+    assert_eq!(panels[CORE_SLUG]["config"]["addon"], CORE_SLUG);
+    assert_eq!(ha.seen().connections, 1);
+}
+
+#[tokio::test]
+async fn commands_fail_fast_when_signed_out_or_unreachable() {
+    let ha = FakeHa::start(Script::default()).await;
+    let h = start(&[ha.url()], long_lived("TEST-WRONG-TOKEN"), opts());
+    status_becomes(&h, Status::SignedOut).await;
+    assert_eq!(h.base(), None);
+    let got = h.command("get_panels", Map::new(), WAIT).await;
+    assert_eq!(got, Err(CommandError::SignedOut));
+
+    let h = start(
+        &["http://127.0.0.1:9".into()],
+        long_lived(GOOD_TOKEN),
+        opts(),
+    );
+    status_becomes(&h, Status::Unreachable).await;
+    let got = h.command("get_panels", Map::new(), WAIT).await;
+    assert_eq!(got, Err(CommandError::NotConnected));
 }

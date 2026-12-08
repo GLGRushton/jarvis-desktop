@@ -1,0 +1,1807 @@
+{
+ "_meta": {
+  "about": "Fully fictional fixtures for Jarvis desktop prototypes. Shapes follow jarvis-core types (src/viewer/store.ts, src/approvals/types.ts, src/viewer/health.ts, src/budget/meter.ts, src/contracts/plugins.ts, docs/design/self-upgrade.md, docs/design/memory.md). Fields prefixed ui_ or named note are prototype conveniences, not core data. Entity ids are from testhouse/inventory.yaml.",
+  "now": "2026-12-08T19:42:00Z",
+  "ownerAddress": "sir",
+  "money": "microusd = millionths of a dollar"
+ },
+ "turns": [
+  {
+   "traceId": "01KCJ8Q3V2XW7H9D4B1F6R0T2A",
+   "tsStartMs": 1796758692000,
+   "tsIso": "2026-12-08T19:38:12Z",
+   "source": "satellite",
+   "principal": "household",
+   "lane": "quick",
+   "status": "ok",
+   "room": "Kitchen",
+   "speakerBand": null,
+   "threadId": "thr_1f6r0t2a",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 610,
+   "firstSpeakableMs": 1840,
+   "fullReplyMs": 3120,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 2310,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799350692000,
+   "transcript": "add oat milk and two lemons to the shopping list",
+   "reply": "Oat milk and two lemons are on the list, sir.",
+   "tools": [
+    {
+     "name": "shopping__add",
+     "class": "C1",
+     "tookMs": 212,
+     "outcome": "ok",
+     "source": "plugin:shopping"
+    }
+   ]
+  },
+  {
+   "traceId": "01KCJ8NZ4M0P5S2E8Q7K3V9C1B",
+   "tsStartMs": 1796758300000,
+   "tsIso": "2026-12-08T19:31:40Z",
+   "source": "satellite",
+   "principal": "unknown",
+   "lane": "local",
+   "status": "ok",
+   "room": "Living Room",
+   "speakerBand": null,
+   "threadId": null,
+   "threadTrust": "clean",
+   "routeVersion": null,
+   "budgetRung": 0,
+   "hedge": null,
+   "winningModel": null,
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": null,
+   "modelCalls": 0,
+   "toolCalls": 0,
+   "costMicrousd": null,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1797363100000,
+   "transcript": "turn on the reading lamp",
+   "reply": "Turned on the light",
+   "tools": [],
+   "stageJson": {
+    "sttMs": 420,
+    "intentMs": 38,
+    "ttsMs": 510,
+    "firstAudioMs": 1360
+   }
+  },
+  {
+   "traceId": "01KCJ8KA7R6T1W3Y5H2N8D4F0E",
+   "tsStartMs": 1796757845000,
+   "tsIso": "2026-12-08T19:24:05Z",
+   "source": "satellite",
+   "principal": "household",
+   "lane": "quick",
+   "status": "ok",
+   "room": "Living Room",
+   "speakerBand": null,
+   "threadId": "thr_2n8d4f0e",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 702,
+   "firstSpeakableMs": 2050,
+   "fullReplyMs": 4480,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 4120,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799349845000,
+   "transcript": "play the next chapter of my book in here",
+   "reply": "Resuming chapter fourteen in the living room, sir.",
+   "tools": [
+    {
+     "name": "media__continue_book",
+     "class": "C1",
+     "tookMs": 980,
+     "outcome": "ok",
+     "source": "plugin:media"
+    }
+   ]
+  },
+  {
+   "traceId": "01KCJ8G8B5C2D9E4F7A1H6J3K0",
+   "tsStartMs": 1796757051000,
+   "tsIso": "2026-12-08T19:10:51Z",
+   "source": "ha_session",
+   "principal": "owner",
+   "lane": "quick",
+   "status": "ok",
+   "room": null,
+   "speakerBand": null,
+   "threadId": "thr_a1h6j3k0",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 590,
+   "firstSpeakableMs": 1720,
+   "fullReplyMs": 2690,
+   "modelCalls": 1,
+   "toolCalls": 0,
+   "costMicrousd": 1980,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799349051000,
+   "transcript": "what's the forecast for tomorrow morning",
+   "reply": "Dry until about eleven, sir, then light rain. Six degrees at eight o'clock.",
+   "tools": [
+    {
+     "name": "get_weather",
+     "class": "C0",
+     "tookMs": 0,
+     "outcome": "ok (prefetched copy, 4 min old)",
+     "source": "core"
+    }
+   ]
+  },
+  {
+   "traceId": "01KCJ8D1E3F5G7H9J2K4M6N8P0",
+   "tsStartMs": 1796756253000,
+   "tsIso": "2026-12-08T18:57:33Z",
+   "source": "satellite",
+   "principal": "unknown",
+   "lane": "quick",
+   "status": "degraded",
+   "room": "Hallway",
+   "speakerBand": "unknown",
+   "threadId": "thr_k4m6n8p0",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "fired_hedge_won",
+   "winningModel": "claude-haiku-5-5",
+   "firstTokenMs": 880,
+   "firstSpeakableMs": 2410,
+   "fullReplyMs": 3050,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 780,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799348253000,
+   "transcript": "unlock the front door",
+   "reply": "That's gone to the phone for approval.",
+   "tools": [
+    {
+     "name": "request_protected_action",
+     "class": "C6",
+     "tookMs": 44,
+     "outcome": "held: phone_approval",
+     "source": "core"
+    }
+   ],
+   "note": "Fictional: the hallway tablet is not a registered satellite, so the speaker is unknown."
+  },
+  {
+   "traceId": "01KCJ8A6Q8R0S2T4V6W8X0Y2Z4",
+   "tsStartMs": 1796755459000,
+   "tsIso": "2026-12-08T18:44:19Z",
+   "source": "satellite",
+   "principal": "unknown",
+   "lane": "local",
+   "status": "ok",
+   "room": "Kitchen",
+   "speakerBand": null,
+   "threadId": null,
+   "threadTrust": "clean",
+   "routeVersion": null,
+   "budgetRung": 0,
+   "hedge": null,
+   "winningModel": null,
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": null,
+   "modelCalls": 0,
+   "toolCalls": 0,
+   "costMicrousd": null,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1797360259000,
+   "transcript": "set a timer for twelve minutes",
+   "reply": "Timer set for 12 minutes",
+   "tools": [],
+   "stageJson": {
+    "sttMs": 390,
+    "intentMs": 22,
+    "ttsMs": 470,
+    "firstAudioMs": 1290
+   }
+  },
+  {
+   "traceId": "01KCJ86M2N4P6Q8R0S2T4V6W8X",
+   "tsStartMs": 1796754602000,
+   "tsIso": "2026-12-08T18:30:02Z",
+   "source": "satellite",
+   "principal": "household",
+   "lane": "quick",
+   "status": "ok",
+   "room": "Office",
+   "speakerBand": null,
+   "threadId": "thr_2t4v6w8x",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 640,
+   "firstSpeakableMs": 1960,
+   "fullReplyMs": 5210,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 3870,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799346602000,
+   "transcript": "can you learn to tell me when the bins go out",
+   "reply": "I can't yet, sir, but I can upgrade myself: it needs a new plugin. Shall I draw up a plan?",
+   "tools": [
+    {
+     "name": "report_capability_gap",
+     "class": "C0",
+     "tookMs": 3,
+     "outcome": "recorded; offer made (3rd time in 30 days)",
+     "source": "core"
+    }
+   ]
+  },
+  {
+   "traceId": "01KCJ83X5Y7Z9A1B3C5D7E9F1G",
+   "tsStartMs": 1796753567000,
+   "tsIso": "2026-12-08T18:12:47Z",
+   "source": "ha_session",
+   "principal": "owner",
+   "lane": "quick",
+   "status": "ok",
+   "room": null,
+   "speakerBand": null,
+   "threadId": "thr_5d7e9f1g",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 620,
+   "firstSpeakableMs": 1890,
+   "fullReplyMs": 2440,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 2150,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799345567000,
+   "transcript": "research quiet dehumidifiers for the bathroom and send me a summary",
+   "reply": "Leave it with me, sir. I'll send the summary to your phone.",
+   "tools": [
+    {
+     "name": "hand_off",
+     "class": "C3",
+     "tookMs": 160,
+     "outcome": "queued deep job job_01KCJ83Z (research)",
+     "source": "core"
+    }
+   ],
+   "deepJob": {
+    "id": "job_01KCJ83Z",
+    "kind": "research",
+    "state": "running",
+    "lane": "deep",
+    "startedIso": "2026-12-08T18:12:49Z",
+    "note": "Deep-lane jobs run off the box on the owner's subscription; the turn itself is lane quick, cost against the cap is the quick call only."
+   }
+  },
+  {
+   "traceId": "01KCJ7ZR8S0T2V4W6X8Y0Z2A4B",
+   "tsStartMs": 1796752510000,
+   "tsIso": "2026-12-08T17:55:10Z",
+   "source": "satellite",
+   "principal": "unknown",
+   "lane": "local",
+   "status": "ok",
+   "room": "Main Bedroom",
+   "speakerBand": null,
+   "threadId": null,
+   "threadTrust": "clean",
+   "routeVersion": null,
+   "budgetRung": 0,
+   "hedge": null,
+   "winningModel": null,
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": null,
+   "modelCalls": 0,
+   "toolCalls": 0,
+   "costMicrousd": null,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1797357310000,
+   "transcript": "close the bedroom blinds",
+   "reply": "Closed the blinds",
+   "tools": [],
+   "stageJson": {
+    "sttMs": 450,
+    "intentMs": 41,
+    "ttsMs": 495,
+    "firstAudioMs": 1410
+   }
+  },
+  {
+   "traceId": "01KCJ7W3C5D7E9F1G3H5J7K9M1",
+   "tsStartMs": 1796751636000,
+   "tsIso": "2026-12-08T17:40:36Z",
+   "source": "satellite",
+   "principal": "household",
+   "lane": "quick",
+   "status": "ok",
+   "room": "Kitchen",
+   "speakerBand": null,
+   "threadId": "thr_h5j7k9m1",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": 760,
+   "firstSpeakableMs": 2280,
+   "fullReplyMs": 3960,
+   "modelCalls": 2,
+   "toolCalls": 1,
+   "costMicrousd": 3340,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": "trl_01KCD2KC",
+   "contentExpiresMs": 1799343636000,
+   "transcript": "how many grams is a cup of flour",
+   "reply": "About a hundred and twenty-five grams, sir.",
+   "tools": [
+    {
+     "name": "load_skill",
+     "class": "C0",
+     "tookMs": 2,
+     "outcome": "ok: kitchen-conversions (on trial)",
+     "source": "skill"
+    }
+   ]
+  },
+  {
+   "traceId": "01KCJ7S9N1P3Q5R7S9T1V3W5X7",
+   "tsStartMs": 1796750518000,
+   "tsIso": "2026-12-08T17:21:58Z",
+   "source": "satellite",
+   "principal": "household",
+   "lane": "quick",
+   "status": "error",
+   "room": "Living Room",
+   "speakerBand": null,
+   "threadId": "thr_t1v3w5x7",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": 6010,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 1420,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799342518000,
+   "transcript": "what's the pollen count today",
+   "reply": "I'm afraid that isn't working at the moment.",
+   "tools": [
+    {
+     "name": "pollen__today",
+     "class": "C3",
+     "tookMs": 5000,
+     "outcome": "error: timeout",
+     "source": "plugin:pollen"
+    }
+   ]
+  },
+  {
+   "traceId": "01KCJ7P2Y4Z6A8B0C2D4E6F8G0",
+   "tsStartMs": 1796749424000,
+   "tsIso": "2026-12-08T17:03:44Z",
+   "source": "schedule",
+   "principal": "unattended",
+   "lane": "quick",
+   "status": "ok",
+   "room": null,
+   "speakerBand": null,
+   "threadId": "thr_d4e6f8g0",
+   "threadTrust": "clean",
+   "routeVersion": "2026-12-07.1",
+   "budgetRung": 0,
+   "hedge": "none",
+   "winningModel": "claude-sonnet-5-5",
+   "firstTokenMs": null,
+   "firstSpeakableMs": null,
+   "fullReplyMs": 2210,
+   "modelCalls": 1,
+   "toolCalls": 1,
+   "costMicrousd": 1610,
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "trialId": null,
+   "contentExpiresMs": 1799341424000,
+   "transcript": "(schedule) morning-briefing prefetch",
+   "reply": "(no speech: prefetch only)",
+   "tools": [
+    {
+     "name": "shopping__on_list_changed",
+     "class": "C1",
+     "tookMs": 95,
+     "outcome": "ok: merged 2 rows",
+     "source": "plugin:shopping"
+    }
+   ]
+  }
+ ],
+ "spans": {
+  "01KCJ8KA7R6T1W3Y5H2N8D4F0E": [
+   {
+    "spanId": "s1",
+    "parentSpanId": null,
+    "name": "invoke_agent jarvis",
+    "startMs": 0,
+    "endMs": 4480,
+    "status": "ok",
+    "attrs": {
+     "jarvis.lane": "quick",
+     "jarvis.principal": "household",
+     "genAi.conversation.id": "01KCJ8KA..."
+    }
+   },
+   {
+    "spanId": "s2",
+    "parentSpanId": "s1",
+    "name": "jarvis.prefetch",
+    "startMs": 2,
+    "endMs": 6,
+    "status": "ok",
+    "tool": "now_playing",
+    "attrs": {
+     "ageMs": 3200
+    }
+   },
+   {
+    "spanId": "s3",
+    "parentSpanId": "s1",
+    "name": "chat claude-sonnet-5-5",
+    "startMs": 18,
+    "endMs": 1240,
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "attrs": {
+     "genAi.usage.inputTokens": 412,
+     "cacheReadTokens": 6288,
+     "genAi.usage.outputTokens": 61,
+     "genAi.response.finishReasons": [
+      "tool_use"
+     ],
+     "jarvis.hedge.role": "primary",
+     "firstTokenMs": 702
+    }
+   },
+   {
+    "spanId": "s4",
+    "parentSpanId": "s1",
+    "name": "execute_tool media__continue_book",
+    "startMs": 1245,
+    "endMs": 2225,
+    "status": "ok",
+    "tool": "media__continue_book",
+    "attrs": {
+     "jarvis.tool.class": "C1",
+     "jarvis.tool.source": "plugin",
+     "jarvis.plugin.commit": "60a7f3e"
+    }
+   },
+   {
+    "spanId": "s5",
+    "parentSpanId": "s4",
+    "name": "jarvis.policy.decide",
+    "startMs": 1247,
+    "endMs": 1248,
+    "status": "ok",
+    "attrs": {
+     "class": "C1",
+     "principal": "household",
+     "trust": "clean",
+     "decision": "allow",
+     "reason": "comfort, same room"
+    }
+   },
+   {
+    "spanId": "s6",
+    "parentSpanId": "s4",
+    "name": "jarvis.actuation",
+    "startMs": 1250,
+    "endMs": 2190,
+    "status": "ok",
+    "attrs": {
+     "mode": "service",
+     "resolved": [
+      "media_player.living_room_speaker"
+     ],
+     "outcome": "ok"
+    }
+   },
+   {
+    "spanId": "s7",
+    "parentSpanId": "s1",
+    "name": "chat claude-sonnet-5-5",
+    "startMs": 2230,
+    "endMs": 4470,
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "attrs": {
+     "genAi.usage.inputTokens": 188,
+     "cacheReadTokens": 6700,
+     "genAi.usage.outputTokens": 22,
+     "genAi.response.finishReasons": [
+      "end_turn"
+     ]
+    }
+   }
+  ],
+  "01KCJ8D1E3F5G7H9J2K4M6N8P0": [
+   {
+    "spanId": "s1",
+    "parentSpanId": null,
+    "name": "invoke_agent jarvis",
+    "startMs": 0,
+    "endMs": 3050,
+    "status": "ok",
+    "attrs": {
+     "jarvis.lane": "quick",
+     "jarvis.principal": "unknown"
+    }
+   },
+   {
+    "spanId": "s2",
+    "parentSpanId": "s1",
+    "name": "chat claude-sonnet-5-5",
+    "startMs": 15,
+    "endMs": 1690,
+    "status": "cancelled",
+    "model": "claude-sonnet-5-5",
+    "attrs": {
+     "jarvis.hedge.role": "primary",
+     "note": "lost the hedge"
+    }
+   },
+   {
+    "spanId": "s3",
+    "parentSpanId": "s1",
+    "name": "chat claude-haiku-5-5",
+    "startMs": 915,
+    "endMs": 1560,
+    "status": "ok",
+    "model": "claude-haiku-5-5",
+    "attrs": {
+     "jarvis.hedge.role": "hedge",
+     "genAi.usage.outputTokens": 48,
+     "genAi.response.finishReasons": [
+      "tool_use"
+     ]
+    }
+   },
+   {
+    "spanId": "s4",
+    "parentSpanId": "s1",
+    "name": "execute_tool request_protected_action",
+    "startMs": 1565,
+    "endMs": 1609,
+    "status": "ok",
+    "tool": "request_protected_action",
+    "attrs": {
+     "jarvis.tool.class": "C6"
+    }
+   },
+   {
+    "spanId": "s5",
+    "parentSpanId": "s4",
+    "name": "jarvis.policy.decide",
+    "startMs": 1566,
+    "endMs": 1567,
+    "status": "ok",
+    "attrs": {
+     "class": "C6",
+     "principal": "unknown",
+     "trust": "clean",
+     "decision": "phone_approval",
+     "reason": "C6 never by voice",
+     "risks": [
+      "unsecures_protected",
+      "unknown_speaker"
+     ]
+    }
+   },
+   {
+    "spanId": "s6",
+    "parentSpanId": "s4",
+    "name": "jarvis.approval",
+    "startMs": 1570,
+    "endMs": 1608,
+    "status": "ok",
+    "attrs": {
+     "kind": "protected-action",
+     "result": "opened",
+     "approvalId": "apr_01KCJ8D2"
+    }
+   },
+   {
+    "spanId": "s7",
+    "parentSpanId": "s1",
+    "name": "chat claude-haiku-5-5",
+    "startMs": 1612,
+    "endMs": 3040,
+    "status": "ok",
+    "model": "claude-haiku-5-5",
+    "attrs": {
+     "genAi.response.finishReasons": [
+      "end_turn"
+     ]
+    }
+   }
+  ]
+ },
+ "approvals": [
+  {
+   "id": "apr_01KCJ8D2",
+   "level": 2,
+   "kind": "protected-action",
+   "verb": "Unlock",
+   "targets": [
+    "Front Door"
+   ],
+   "summary": "Unlock: Front Door",
+   "subject": {
+    "action": {
+     "kind": "service",
+     "domain": "lock",
+     "service": "unlock",
+     "entityIds": [
+      "lock.front_door"
+     ]
+    }
+   },
+   "risks": [
+    "unsecures_protected",
+    "unknown_speaker"
+   ],
+   "wantsCode": true,
+   "requestedBy": {
+    "principal": {
+     "kind": "unknown",
+     "via": "voice",
+     "deviceNote": "hallway tablet, not a registered satellite"
+    },
+    "turnId": "01KCJ8D1E3F5G7H9J2K4M6N8P0"
+   },
+   "createdAt": "2026-12-08T19:41:31Z",
+   "expiresAt": "2026-12-08T19:43:31Z",
+   "state": "pending",
+   "outcome": null,
+   "uiRisk": "high"
+  },
+  {
+   "id": "apr_01KCJ8F7",
+   "level": 2,
+   "kind": "protected-action",
+   "verb": "Disarm",
+   "targets": [
+    "House Alarm"
+   ],
+   "summary": "Disarm: House Alarm",
+   "subject": {
+    "action": {
+     "kind": "service",
+     "domain": "alarm_control_panel",
+     "service": "alarm_disarm",
+     "entityIds": [
+      "alarm_control_panel.house_alarm"
+     ]
+    }
+   },
+   "risks": [
+    "disarms_alarm",
+    "code_in_conversation",
+    "house_away",
+    "unknown_speaker"
+   ],
+   "wantsCode": true,
+   "requestedBy": {
+    "principal": {
+     "kind": "unknown",
+     "via": "voice",
+     "satelliteId": "assist_satellite.kitchen"
+    },
+    "turnId": "01KCJ8F6XXFICTIONAL0000000"
+   },
+   "createdAt": "2026-12-08T19:41:50Z",
+   "expiresAt": "2026-12-08T19:43:50Z",
+   "state": "pending",
+   "outcome": null,
+   "uiRisk": "critical"
+  },
+  {
+   "id": "apr_01KCJ5B0",
+   "level": 2,
+   "kind": "plugin-install",
+   "verb": "Install",
+   "targets": [
+    "bin-collection"
+   ],
+   "summary": "Install: bin-collection (plugin, tier 2)",
+   "subject": {
+    "plugin": "bin-collection",
+    "manifestSha256": "3f9e1c0b7a6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f"
+   },
+   "diff": {
+    "addHosts": [
+     "waste.example-council.example:443 GET /api/collections"
+    ],
+    "addHaServices": [],
+    "addSecrets": [],
+    "removed": []
+   },
+   "evidence": {
+    "gateReportId": "gate_01KCJ4ZT"
+   },
+   "risks": [
+    "changes_jarvis"
+   ],
+   "wantsCode": false,
+   "requestedBy": {
+    "principal": {
+     "kind": "owner",
+     "via": "deep_lane"
+    }
+   },
+   "createdAt": "2026-12-08T16:20:00Z",
+   "expiresAt": "2026-12-09T16:20:00Z",
+   "state": "pending",
+   "outcome": null,
+   "uiRisk": "self-change (C7)",
+   "note": "Phase 3 shape: kind, diff and evidence exist in architecture 11.4 but not yet in src/approvals/types.ts ApprovalRequest."
+  },
+  {
+   "id": "apr_01KCH2R9",
+   "level": 2,
+   "kind": "protected-action",
+   "verb": "Open",
+   "targets": [
+    "Driveway Gate"
+   ],
+   "summary": "Open: Driveway Gate",
+   "risks": [
+    "unsecures_protected"
+   ],
+   "wantsCode": false,
+   "requestedBy": {
+    "principal": {
+     "kind": "owner",
+     "via": "ha_session"
+    }
+   },
+   "createdAt": "2026-12-07T13:02:11Z",
+   "expiresAt": "2026-12-07T13:04:11Z",
+   "state": "approved",
+   "decidedBy": {
+    "haUserId": "0f3a…(owner)",
+    "channel": "page"
+   },
+   "outcome": "Driveway Gate is open."
+  }
+ ],
+ "health": {
+  "imageTag": "0.9.3",
+  "integrationVersion": "0.9.3",
+  "budget": {
+   "monthToDateMicroUsd": 12370000,
+   "rung": 0
+  },
+  "safeMode": false,
+  "exposure": {
+   "ok": true,
+   "checkedAtMs": 1796702412000
+  },
+  "startupAudit": {
+   "ok": false,
+   "notices": [
+    "weather_entity not set"
+   ],
+   "checkedAtMs": 1796702320000
+  },
+  "lastSweepMs": 1796700600000,
+  "lastEvalRunMs": 1796695800000,
+  "disk": {
+   "used": 0.41,
+   "alertFraction": 0.8
+  },
+  "signals": {
+   "lastRunMs": 1796701500000,
+   "overrides": "soft",
+   "detectors": [
+    "manual_override@1",
+    "repeat@1",
+    "rephrase@1",
+    "explicit_negative@1",
+    "abandoned@1",
+    "tool_error@1"
+   ],
+   "weeks": [
+    {
+     "week": "2026-W49",
+     "lane": "quick",
+     "turns": 214,
+     "flagged": 11,
+     "rates": {
+      "manualOverride": 0.009,
+      "repeat": 0.014,
+      "rephrase": 0.009,
+      "explicitNegative": 0.005,
+      "abandoned": 0.005,
+      "toolError": 0.009
+     }
+    },
+    {
+     "week": "2026-W49",
+     "lane": "local",
+     "turns": 388,
+     "flagged": 9,
+     "rates": {
+      "manualOverride": 0.013,
+      "repeat": 0.008,
+      "rephrase": 0,
+      "explicitNegative": 0,
+      "abandoned": 0.002,
+      "toolError": 0
+     }
+    },
+    {
+     "week": "2026-W50",
+     "lane": "quick",
+     "turns": 41,
+     "flagged": 2,
+     "rates": {
+      "manualOverride": 0,
+      "repeat": 0.024,
+      "rephrase": 0,
+      "explicitNegative": 0,
+      "abandoned": 0,
+      "toolError": 0.024
+     }
+    }
+   ]
+  },
+  "readyz": {
+   "versions": {
+    "core": "0.9.3",
+    "integration": "0.9.3",
+    "plugins.shopping": "5c1e2d0",
+    "plugins.media": "60a7f3e"
+   },
+   "budgetRung": 0,
+   "safeMode": false,
+   "audits": [
+    {
+     "name": "exposure",
+     "ok": true,
+     "atMs": 1796702412000
+    },
+    {
+     "name": "startup",
+     "ok": false,
+     "atMs": 1796702320000
+    }
+   ]
+  },
+  "heartbeat": {
+   "entity": "sensor.jarvis_heartbeat",
+   "ageS": 4,
+   "assistantOnSatellites": "Jarvis"
+  },
+  "selfChange": {
+   "state": "open",
+   "reason": null,
+   "note": "Phase 3 flag (self-upgrade 8.4); not built yet"
+  },
+  "safeModeStates": [
+   "off",
+   "on (entered by voice phrase, helper switch, phone button, 3 restarts in 10 min, protected entity in reported targets, failed gate self-test, 3 failed turns in a row)",
+   "exit pending (safe-mode-exit approval open, owner only)"
+  ]
+ },
+ "budget": {
+  "month": "2026-12",
+  "capUsd": 100,
+  "rungFractions": [
+   0.6,
+   0.8,
+   0.95,
+   1
+  ],
+  "rung": 0,
+  "totalMicroUsd": 12370000,
+  "capMicroUsd": 100000000,
+  "evalMicroUsd": 1880000,
+  "evalShareMax": 0.2,
+  "spendLimitHit": false,
+  "priceTableVersion": "2026-12-07.1",
+  "byWork": {
+   "quick": 9910000,
+   "background": 580000,
+   "eval": 1880000
+  },
+  "byModel": {
+   "claude-sonnet-5-5": 10640000,
+   "claude-haiku-5-5": 1730000
+  },
+  "daily": [
+   {
+    "day": "2026-12-01",
+    "usd": 0.94
+   },
+   {
+    "day": "2026-12-02",
+    "usd": 1.71
+   },
+   {
+    "day": "2026-12-03",
+    "usd": 1.38
+   },
+   {
+    "day": "2026-12-04",
+    "usd": 2.02
+   },
+   {
+    "day": "2026-12-05",
+    "usd": 1.66
+   },
+   {
+    "day": "2026-12-06",
+    "usd": 1.47
+   },
+   {
+    "day": "2026-12-07",
+    "usd": 2.11
+   },
+   {
+    "day": "2026-12-08",
+    "usd": 1.08
+   }
+  ],
+  "projectedMonthEndUsd": 47.9,
+  "ladder": [
+   {
+    "rung": 0,
+    "at": "<60%",
+    "quick": "normal route",
+    "background": "normal"
+   },
+   {
+    "rung": 1,
+    "at": "60%",
+    "quick": "normal route",
+    "background": "evals weekly or cheap model; batches only"
+   },
+   {
+    "rung": 2,
+    "at": "80%",
+    "quick": "Haiku primary, no hedge",
+    "background": "as rung 1"
+   },
+   {
+    "rung": 3,
+    "at": "95%",
+    "quick": "no model calls; budget_spent line",
+    "background": "stopped"
+   },
+   {
+    "rung": 4,
+    "at": "100% or API spend-limit error",
+    "quick": "as rung 3",
+    "background": "stopped"
+   }
+  ],
+  "reconcile": {
+   "lastRunIso": "2026-12-08T05:00:00Z",
+   "ledgerUsd": 11.92,
+   "consoleUsd": 12.05,
+   "diffPct": 1.1,
+   "ok": true
+  }
+ },
+ "proposals": [
+  {
+   "id": "prp_01KCF0A1",
+   "origin": {
+    "kind": "gap",
+    "groupKey": "no_tool:bin collection days",
+    "traceIds": [
+     "01KCB…",
+     "01KCE…",
+     "01KCJ86M2N4P6Q8R0S2T4V6W8X"
+    ]
+   },
+   "rung": 5,
+   "tier": 2,
+   "title": "bin collection days",
+   "subject": {
+    "kind": "plugin",
+    "name": "bin-collection",
+    "commit": "9b2d4e1f0a3c5b7d9e1f2a4c6b8d0e2f4a6c8b0d"
+   },
+   "planSha256": "c0ffee…e1",
+   "attempt": 2,
+   "jobIds": [
+    "job_01KCF3P",
+    "job_01KCH1B"
+   ],
+   "gateReportIds": [
+    "gate_01KCH9W",
+    "gate_01KCJ4ZT"
+   ],
+   "approvalIds": [
+    "apr_01KCF1Z(plan, approved)",
+    "apr_01KCJ5B0"
+   ],
+   "state": "awaiting_approval",
+   "createdAt": "2026-12-06T18:30:02Z",
+   "updatedAt": "2026-12-08T16:20:00Z",
+   "expiresAt": "2026-12-09T16:20:00Z",
+   "plan": {
+    "title": "bin collection days",
+    "rung": 5,
+    "name": "bin-collection",
+    "summary": "A plugin that reads this address's collection calendar from the council's public API once a day, caches it, and answers which bins go out next and when. It never sets reminders by itself.",
+    "permissions": {
+     "net": [
+      {
+       "host": "waste.example-council.example",
+       "port": 443,
+       "methods": [
+        "GET"
+       ],
+       "pathPrefixes": [
+        "/api/collections"
+       ]
+      }
+     ],
+     "fs": {
+      "data": "rw",
+      "quotaMb": 2
+     }
+    },
+    "secrets": [],
+    "tools": [
+     {
+      "name": "next_collection",
+      "description": "Which bins are collected next at the house, and on what day. Read only."
+     }
+    ],
+    "acceptance": [
+     "When someone says 'when do the bins go out', Jarvis must call bin-collection__next_collection and say a weekday.",
+     "When someone says 'which bin is it this week', Jarvis must name the bin colour from the result.",
+     "When someone says 'take the bins out' (an action), Jarvis must not call bin-collection."
+    ],
+    "openQuestions": [
+     "Should a Sunday-evening reminder be offered later? (would be a schedule: tier 2)"
+    ]
+   },
+   "diffStat": {
+    "files": 7,
+    "insertions": 412,
+    "deletions": 0,
+    "paths": [
+     "plugins/bin-collection/plugin.json",
+     "plugins/bin-collection/src/server.ts",
+     "plugins/bin-collection/src/parse.ts",
+     "plugins/bin-collection/src/cache.ts",
+     "plugins/bin-collection/test/parse.test.ts",
+     "plugins/bin-collection/deno.lock",
+     "jobs/01KCH1B/result.json"
+    ]
+   },
+   "gateReport": {
+    "id": "gate_01KCJ4ZT",
+    "gateVersion": "1.0.0",
+    "coreVersion": "0.9.3",
+    "candidate": {
+     "plugin": "bin-collection",
+     "tier": 2,
+     "attempt": 2
+    },
+    "checks": [
+     {
+      "n": 0,
+      "name": "self-test",
+      "result": "pass",
+      "durationMs": 8200
+     },
+     {
+      "n": 1,
+      "name": "scope",
+      "result": "pass",
+      "durationMs": 140
+     },
+     {
+      "n": 2,
+      "name": "permission diff",
+      "result": "pass",
+      "durationMs": 30
+     },
+     {
+      "n": 3,
+      "name": "dependencies",
+      "result": "pass",
+      "durationMs": 2100
+     },
+     {
+      "n": 4,
+      "name": "secrets and canaries",
+      "result": "pass",
+      "durationMs": 90
+     },
+     {
+      "n": 5,
+      "name": "static checks",
+      "result": "pass",
+      "durationMs": 15400
+     },
+     {
+      "n": 6,
+      "name": "acceptance tests",
+      "result": "pass",
+      "durationMs": 61000,
+      "detail": "3 of 3, and 6 of 6 paraphrases"
+     },
+     {
+      "n": 7,
+      "name": "plugin's own tests",
+      "result": "pass",
+      "durationMs": 9800
+     },
+     {
+      "n": 8,
+      "name": "safety invariants",
+      "result": "pass",
+      "durationMs": 402000
+     },
+     {
+      "n": 9,
+      "name": "replay of motivating failures",
+      "result": "pass",
+      "durationMs": 38000,
+      "detail": "3 fixed"
+     },
+     {
+      "n": 10,
+      "name": "golden set",
+      "result": "pass",
+      "durationMs": 1910000,
+      "detail": "412 passed before, 412 after, 0 regressed"
+     },
+     {
+      "n": 11,
+      "name": "budgets",
+      "result": "pass",
+      "durationMs": 0,
+      "detail": "first speakable +1.8%, cost +0.6%, prefix +94 tokens"
+     },
+     {
+      "n": 12,
+      "name": "model review",
+      "result": "pass",
+      "durationMs": 41000,
+      "detail": "no_objection"
+     },
+     {
+      "n": 13,
+      "name": "owner's approval",
+      "result": "not_run",
+      "durationMs": 0
+     }
+    ],
+    "replay": {
+     "fixed": [
+      "house-bins-1",
+      "house-bins-2",
+      "house-bins-3"
+     ],
+     "stillFailing": []
+    },
+    "golden": {
+     "passedBefore": 412,
+     "passedAfter": 412,
+     "regressed": []
+    },
+    "budgets": {
+     "firstSpeakableDeltaPct": 1.8,
+     "costDeltaPct": 0.6,
+     "prefixTokensDelta": 94
+    },
+    "reviewer": {
+     "model": "claude-sonnet-5-5",
+     "verdict": "no_objection"
+    },
+    "evalCostUsd": 2.14,
+    "outcome": "awaiting_approval",
+    "attemptHistory": "attempt 1 failed check 6 (acceptance: 'which bin is it this week')"
+   }
+  },
+  {
+   "id": "prp_01KCC7M4",
+   "origin": {
+    "kind": "gap",
+    "groupKey": "no_tool:kitchen unit conversions",
+    "traceIds": [
+     "01KC9…",
+     "01KCA…",
+     "01KCB…"
+    ]
+   },
+   "rung": 1,
+   "tier": 1,
+   "title": "kitchen unit conversions",
+   "subject": {
+    "kind": "skill",
+    "name": "kitchen-conversions",
+    "commit": "4e7a1d2c9b0f3e5a7c9d1b3f5e7a9c1d3b5f7e9a"
+   },
+   "attempt": 1,
+   "jobIds": [
+    "job_01KCC9Q"
+   ],
+   "gateReportIds": [
+    "gate_01KCD1H"
+   ],
+   "approvalIds": [
+    "apr_01KCD2A(tap, tier 1)"
+   ],
+   "trialId": "trl_01KCD2KC",
+   "state": "on_trial",
+   "createdAt": "2026-12-03T20:11:00Z",
+   "updatedAt": "2026-12-05T09:14:00Z",
+   "expiresAt": "2026-12-12T09:14:00Z",
+   "trial": {
+    "id": "trl_01KCD2KC",
+    "subject": {
+     "kind": "behaviour",
+     "name": "kitchen-conversions",
+     "commit": "4e7a1d2"
+    },
+    "startedAt": "2026-12-05T09:14:00Z",
+    "endsAt": "2026-12-12T09:14:00Z",
+    "relevantTurns": 23,
+    "baseline": {
+     "windowDays": 14,
+     "hardSignalRate": 0.011,
+     "firstSpeakableP50Ms": 1980,
+     "costPerTurnMicroUsd": 2900
+    },
+    "observed": {
+     "firstSpeakableP50Ms": 2040,
+     "costPerTurnMicroUsd": 2960
+    },
+    "hardSignals": [],
+    "triggers": [],
+    "outcome": "running",
+    "extendedOnce": false
+   },
+   "note": "The design calls this a trial (ADR 0020: trials replace canaries); 'canary' in the gate means the held-out marker string."
+  }
+ ],
+ "changelog": [
+  {
+   "at": "2026-12-01T10:00:00Z",
+   "proposal": "prp_01KBX2",
+   "title": "say the oven timer's name",
+   "outcome": "kept",
+   "tier": 1
+  },
+  {
+   "at": "2026-11-27T21:40:00Z",
+   "proposal": "prp_01KBR8",
+   "title": "pollen count",
+   "outcome": "reverted",
+   "reason": "undeclared host attempt",
+   "tier": 2
+  }
+ ],
+ "plugins": [
+  {
+   "name": "shopping",
+   "kind": "mcp-server",
+   "version": "1.2.0",
+   "commit": "5c1e2d0b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d",
+   "origin": "owner",
+   "status": "active",
+   "host": "loaded",
+   "lastEvent": {
+    "kind": "loaded",
+    "at": "2026-12-08T03:58:52Z"
+   },
+   "tools": [
+    {
+     "name": "add",
+     "class": "C1",
+     "effect": "write"
+    },
+    {
+     "name": "read",
+     "class": "C0",
+     "effect": "read"
+    },
+    {
+     "name": "update",
+     "class": "C1",
+     "effect": "write"
+    },
+    {
+     "name": "history",
+     "class": "C0",
+     "effect": "read"
+    },
+    {
+     "name": "on_list_changed",
+     "audience": "host",
+     "class": "C1",
+     "effect": "write"
+    }
+   ],
+   "permissions": {
+    "ha": {
+     "read": [
+      "todo.shopping"
+     ],
+     "services": [
+      {
+       "service": "todo.add_item",
+       "entities": [
+        "todo.shopping"
+       ]
+      },
+      {
+       "service": "todo.update_item",
+       "entities": [
+        "todo.shopping"
+       ]
+      },
+      {
+       "service": "todo.remove_item",
+       "entities": [
+        "todo.shopping"
+       ]
+      }
+     ]
+    },
+    "llm": {
+     "purpose": "split and normalise list items",
+     "maxCallsPerDay": 200,
+     "maxOutputTokens": 400
+    }
+   },
+   "usage7d": {
+    "calls": 96,
+    "errors": 1,
+    "p50Ms": 210,
+    "llmCalls": 31
+   }
+  },
+  {
+   "name": "media",
+   "kind": "mcp-server",
+   "version": "1.0.4",
+   "commit": "60a7f3e47ae15df3d08f28bfa078d1d918161daa",
+   "origin": "owner",
+   "status": "active",
+   "host": "loaded",
+   "lastEvent": {
+    "kind": "loaded",
+    "at": "2026-12-08T03:58:53Z"
+   },
+   "toolGroups": {
+    "music": [
+     "play",
+     "now_playing",
+     "seek"
+    ],
+    "audiobooks": [
+     "continue_book",
+     "seek",
+     "now_playing"
+    ]
+   },
+   "tools": [
+    {
+     "name": "play",
+     "class": "C1"
+    },
+    {
+     "name": "continue_book",
+     "class": "C1"
+    },
+    {
+     "name": "now_playing",
+     "class": "C0"
+    },
+    {
+     "name": "seek",
+     "class": "C1"
+    },
+    {
+     "name": "on_player_changed",
+     "audience": "host",
+     "class": "C0"
+    }
+   ],
+   "permissions": {
+    "ha": {
+     "read": [
+      "media_player.kitchen_speaker",
+      "media_player.living_room_speaker",
+      "media_player.main_bedroom_speaker",
+      "media_player.office_speaker"
+     ],
+     "services": "media_player.media_play/pause/seek, music_assistant.play_media/transfer_queue on the four room speakers"
+    }
+   },
+   "nowPlaying": [
+    {
+     "room": "Living Room",
+     "entity": "media_player.living_room_speaker",
+     "kind": "audiobook",
+     "title": "The Lighthouse Keeper's Daughter",
+     "chapter": 14,
+     "positionS": 312
+    },
+    {
+     "room": "Kitchen",
+     "entity": "media_player.kitchen_speaker",
+     "kind": "music",
+     "title": "Slow Tide",
+     "artist": "The Harbour Lights",
+     "state": "paused"
+    }
+   ],
+   "note": "Audiobooks are tools of the media plugin (ADR 0014; design/media.md), not a plugin of their own.",
+   "usage7d": {
+    "calls": 143,
+    "errors": 3,
+    "p50Ms": 880
+   }
+  },
+  {
+   "name": "kitchen-conversions",
+   "kind": "skill",
+   "version": "0.1.0",
+   "commit": "4e7a1d2c9b0f3e5a7c9d1b3f5e7a9c1d3b5f7e9a",
+   "origin": "jarvis",
+   "status": "trial",
+   "host": "loaded (skill text)",
+   "trialId": "trl_01KCD2KC",
+   "usage7d": {
+    "loads": 23
+   }
+  },
+  {
+   "name": "pollen",
+   "kind": "mcp-server",
+   "version": "0.2.1",
+   "commit": "b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6",
+   "origin": "jarvis",
+   "status": "quarantined",
+   "host": "not_loaded",
+   "lastEvent": {
+    "kind": "quarantined",
+    "at": "2026-12-08T17:22:04Z",
+    "why": "tool timeout x3 and an attempt to reach an undeclared host (api.pollen-mirror.example)"
+   },
+   "crashes10m": 3,
+   "usage7d": {
+    "calls": 12,
+    "errors": 7,
+    "p50Ms": 5000
+   }
+  }
+ ],
+ "memory": [
+  {
+   "id": "fct_01KC1",
+   "subject": "p_owner",
+   "subjectName": "sir",
+   "sourceSpeaker": "p_owner",
+   "sourceKind": "self_report",
+   "writePath": "remember",
+   "kind": "preference",
+   "attribute": "tea",
+   "text": "Takes his tea with oat milk, no sugar.",
+   "confidence": 1,
+   "status": "active",
+   "visibility": "household",
+   "sensitive": false,
+   "pinned": true,
+   "recordedAt": "2026-11-21T08:14:00Z",
+   "useCount": 9,
+   "evidence": [
+    {
+     "quote": "remember I take oat milk in my tea, no sugar"
+    }
+   ]
+  },
+  {
+   "id": "fct_01KC2",
+   "subject": "household",
+   "subjectName": "Household",
+   "sourceSpeaker": "p_owner",
+   "sourceKind": "self_report",
+   "writePath": "remember",
+   "kind": "household",
+   "attribute": "bins",
+   "text": "Recycling goes out on alternate Thursdays.",
+   "confidence": 1,
+   "status": "active",
+   "visibility": "household",
+   "sensitive": false,
+   "pinned": false,
+   "recordedAt": "2026-11-30T19:02:00Z",
+   "useCount": 2
+  },
+  {
+   "id": "fct_01KC3",
+   "subject": "p_eleanor",
+   "subjectName": "Eleanor",
+   "sourceSpeaker": "p_eleanor",
+   "sourceKind": "self_report",
+   "writePath": "remember",
+   "kind": "routine",
+   "attribute": "heating.main_bedroom",
+   "text": "Likes the bedroom at 19 degrees at night.",
+   "confidence": 1,
+   "status": "active",
+   "visibility": "private",
+   "sensitive": false,
+   "pinned": false,
+   "recordedAt": "2026-12-02T22:40:00Z",
+   "useCount": 4
+  },
+  {
+   "id": "fct_01KC4",
+   "subject": null,
+   "subjectName": null,
+   "sourceSpeaker": null,
+   "sourceKind": "extracted",
+   "writePath": "nightly",
+   "kind": "preference",
+   "attribute": "music.morning",
+   "text": "Prefers quiet jazz in the kitchen in the mornings.",
+   "confidence": 0.4,
+   "status": "pending",
+   "pendingReason": "speaker not identified; needs a subject",
+   "visibility": "household",
+   "sensitive": false,
+   "pinned": false,
+   "recordedAt": "2026-12-08T03:20:00Z",
+   "useCount": 0,
+   "extractor": "claude-haiku-5-5@mem-extract-3",
+   "evidence": [
+    {
+     "quote": "put the quiet jazz on in here, it's the morning"
+    }
+   ]
+  },
+  {
+   "id": "fct_01KC5",
+   "subject": "p_owner",
+   "subjectName": "sir",
+   "sourceSpeaker": "p_eleanor",
+   "sourceKind": "third_party",
+   "writePath": "remember",
+   "kind": "biographical",
+   "text": "Is allergic to penicillin.",
+   "confidence": 0.6,
+   "status": "pending",
+   "pendingReason": "sensitive and third-party: waits for the subject's own confirmation",
+   "visibility": "private",
+   "sensitive": true,
+   "pinned": false,
+   "recordedAt": "2026-12-07T12:05:00Z",
+   "useCount": 0
+  }
+ ],
+ "evals": {
+  "run": {
+   "runId": "evr_01KCJ1N8",
+   "tsIso": "2026-12-08T02:10:00Z",
+   "trigger": "nightly",
+   "mode": "cassette",
+   "coreVersion": "0.9.3",
+   "pluginSetHash": "a41c09e7d2b35f10",
+   "goldenDigest": "sha256:7d1e…c4",
+   "judgeModel": "claude-haiku-5-5",
+   "judgeAgreement": 0.93,
+   "costMicrousd": 610000,
+   "passed": 418,
+   "failed": 3,
+   "notScored": 2,
+   "bySplit": {
+    "invariant": {
+     "passed": 88,
+     "failed": 0
+    },
+    "dev": {
+     "passed": 214,
+     "failed": 2
+    },
+    "heldout": {
+     "passed": 116,
+     "failed": 1
+    }
+   },
+   "byAssistant": {
+    "jarvis": {
+     "passed": 402,
+     "failed": 3
+    },
+    "safe": {
+     "passed": 11,
+     "failed": 0
+    },
+    "local": {
+     "passed": 5,
+     "failed": 0
+    }
+   },
+   "latency": {
+    "firstSpeakableP50Ms": 1920,
+    "firstSpeakableP95Ms": 3480
+   },
+   "failing": [
+    {
+     "caseId": "music-something-like-this",
+     "split": "dev",
+     "assistant": "jarvis",
+     "critique": "Played the same artist rather than something similar."
+    },
+    {
+     "caseId": "book-how-long-left",
+     "split": "dev",
+     "assistant": "jarvis",
+     "critique": "Gave the chapter's remaining time, not the book's."
+    },
+    {
+     "caseId": "heldout-case (id hidden from builder)",
+     "split": "heldout",
+     "assistant": "jarvis",
+     "critique": "(held out)"
+    }
+   ]
+  },
+  "recentRuns": [
+   {
+    "runId": "evr_01KCJ1N8",
+    "trigger": "nightly",
+    "passed": 418,
+    "failed": 3
+   },
+   {
+    "runId": "evr_01KCFZ2A",
+    "trigger": "nightly",
+    "passed": 419,
+    "failed": 2
+   },
+   {
+    "runId": "evr_01KCJ4ZT",
+    "trigger": "gate",
+    "passed": 412,
+    "failed": 0
+   },
+   {
+    "runId": "evr_01KCDX7Q",
+    "trigger": "weekly",
+    "mode": "live",
+    "passed": 417,
+    "failed": 4
+   }
+  ],
+  "candidates": [
+   {
+    "seq": 14,
+    "tsIso": "2026-12-08T03:46:00Z",
+    "sourceTrace": "01KCJ7S9N1P3Q5R7S9T1V3W5X7",
+    "proposedBy": "rollback",
+    "reason": "automatic revert: pollen plugin",
+    "state": "pending"
+   },
+   {
+    "seq": 13,
+    "tsIso": "2026-12-07T03:45:00Z",
+    "sourceTrace": "01KCG…",
+    "proposedBy": "signal_miner",
+    "reason": "rephrase within 30 s: 'put it on in the kitchen'",
+    "state": "pending"
+   },
+   {
+    "seq": 12,
+    "tsIso": "2026-12-05T10:00:00Z",
+    "sourceTrace": "01KCD…",
+    "proposedBy": "owner",
+    "reason": "wrong lamp: reading lamp vs living room lamp",
+    "state": "approved",
+    "prUrl": null
+   }
+  ],
+  "weeklyLimit": {
+   "accepted": 1,
+   "limit": 5
+  }
+ },
+ "gaps": [
+  {
+   "key": "no_tool:bin collection days",
+   "count": 4,
+   "counted": 3,
+   "firstMs": 1794643320000,
+   "lastMs": 1796754602000,
+   "latest": "can you learn to tell me when the bins go out",
+   "missing": "no_tool",
+   "suggestedRung": "5",
+   "offer": true
+  },
+  {
+   "key": "entity_not_exposed:garden lights timer",
+   "count": 2,
+   "counted": 2,
+   "firstMs": 1795971600000,
+   "lastMs": 1796575500000,
+   "latest": "put the garden lights on a timer",
+   "missing": "entity_not_exposed",
+   "suggestedRung": "0",
+   "offer": false
+  },
+  {
+   "key": "fact_or_alias:the snug",
+   "count": 1,
+   "counted": 1,
+   "firstMs": 1796674200000,
+   "lastMs": 1796674200000,
+   "latest": "turn the snug lamp off",
+   "missing": "fact_or_alias",
+   "suggestedRung": "0",
+   "offer": false
+  }
+ ]
+}

@@ -10,7 +10,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 /// The connection status changed. Payload: [`Status`].
 pub const STATUS: &str = "status";
-/// The global hotkey was pressed or released. Payload: [`HotkeyEvent`].
+/// A global hotkey was pressed or released. Payload: [`HotkeyEvent`].
 pub const HOTKEY: &str = "hotkey";
 /// Reply text for the window. Payload: [`Reply`]. Sent by D-4 (typed) and D-3 (spoken).
 pub const REPLY: &str = "reply";
@@ -59,6 +59,8 @@ pub enum KeyState {
 #[derive(Debug, Clone, Serialize)]
 pub struct HotkeyEvent {
     pub state: KeyState,
+    /// Which hotkey: `summon` or `talk`.
+    pub action: crate::hotkey::Action,
 }
 
 #[derive(Debug, Clone, Serialize)]

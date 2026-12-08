@@ -495,6 +495,29 @@ not run. On the PC, signed in as the household member (not an administrator), th
    means the core's `admit()` allow-list (card H-03) does not yet admit that route for a non-admin.
 4. Repeat steps 2 and 3 as the owner (an administrator) for comparison.
 
+**Note from card D-6 (source reading, Home Assistant 2026.12.0 and Supervisor 2026.12.1.dev).**
+Read the codes in step 3 this way, because the proxies answer before the core does:
+
+- `unauthorized` from step 2 (or from `supervisor/ingress/info`): the app's panel is admin-only and
+  the person is not an admin (`hassio/websocket_api.py` `_async_check_ingress_access`). The core
+  never sees the request.
+- **401** in step 3 comes from the Supervisor, not the core: the cookie is missing, unknown or
+  older than 15 minutes since it was last used (`supervisor/api/ingress.py` `handler`,
+  `supervisor/ingress.py` `validate_session`).
+- **403** is either the Supervisor (admin-only panel, non-admin person) or the core's `admit()`.
+  Only a 403 with the panel open to everyone points at `admit()` and card H-03.
+- **502** means the app is stopped or not answering; **503** means the ingress token is unknown.
+- `supervisor/api` (the old way, with `/ingress/session` or `/addons/<slug>/info`) is admin-only
+  in 2026.12 (`@require_admin`), so a non-admin must use `supervisor/ingress/*`.
+- The slug and the ingress token need not be typed: `get_panels` lists the app's panel
+  (`component_name: "app"`, `config.addon` = slug) for anyone allowed to see it, and
+  `{"type": "supervisor/ingress/info", "slug": ...}` gives `ingress_url` (`/api/hassio_ingress/<token>/`)
+  and `state`. The app does exactly this; if its panel is hidden from the sidebar's panel list (panel
+  turned off) the app cannot find it.
+- The Supervisor build read sets `X-Remote-User-Groups` (comma-separated group ids) as well as
+  `-Id`, `-Name` and `-Display-Name`, which settles the caution in the core surfaces research if the
+  box runs that Supervisor or later. Check it on the box anyway: log the headers the core receives once.
+
 ### 6.7 Streamed speech: the flag
 
 A desktop research note says `intent-progress {"tts_start_streaming": true}` was removed in

@@ -16,6 +16,10 @@ use tokio_tungstenite::tungstenite::Message;
 
 pub const GOOD_TOKEN: &str = "TEST-ACCESS-TOKEN-NOT-REAL";
 pub const REFRESHED_TOKEN: &str = "TEST-REFRESHED-TOKEN-NOT-REAL";
+/// The app slug the fake Supervisor knows, and its ingress path (as `supervisor/ingress/info`
+/// gives it in Home Assistant 2026.12: `/api/hassio_ingress/<token>/`).
+pub const CORE_SLUG: &str = "0123abcd_jarvis_core";
+pub const INGRESS_URL: &str = "/api/hassio_ingress/TEST-INGRESS-TOKEN-NOT-REAL/";
 
 /// How the fake answers a run.
 #[derive(Clone, Debug)]
@@ -43,6 +47,9 @@ pub struct Script {
     pub run: Run,
     /// Tell the client that speech can stream early.
     pub stream_response: bool,
+    /// The signed-in person may open the app's ingress panel (false: an admin-only panel and a
+    /// non-admin person, which Home Assistant answers with `unauthorized`).
+    pub ingress_allowed: bool,
 }
 
 impl Default for Script {
@@ -52,6 +59,7 @@ impl Default for Script {
             refresh: Some(REFRESHED_TOKEN),
             run: Run::Reply("Certainly."),
             stream_response: false,
+            ingress_allowed: true,
         }
     }
 }
@@ -64,6 +72,8 @@ pub struct Seen {
     pub frames: Vec<Vec<u8>>,
     pub connections: usize,
     pub refreshes: Vec<Vec<(String, String)>>,
+    /// Ingress sessions handed out and still valid.
+    pub sessions: Vec<String>,
 }
 
 pub struct FakeHa {
@@ -206,6 +216,12 @@ async fn websocket(sock: TcpStream, seen: Arc<Mutex<Seen>>, script: Arc<Mutex<Sc
             Some("ping") => {
                 let _ = ws.send(text(json!({"id": id, "type": "pong"}))).await;
             }
+            Some(kind) if kind.starts_with("supervisor/") || kind == "get_panels" => {
+                let allowed = script.lock().unwrap().ingress_allowed;
+                if let Some(reply) = supervisor(kind, &cmd, id, allowed, &seen) {
+                    let _ = ws.send(text(reply)).await;
+                }
+            }
             Some("assist_pipeline/run") => {
                 conv += 1;
                 let s = script.lock().unwrap().clone();
@@ -219,6 +235,58 @@ async fn websocket(sock: TcpStream, seen: Arc<Mutex<Seen>>, script: Arc<Mutex<Sc
 }
 
 type Ws = tokio_tungstenite::WebSocketStream<TcpStream>;
+
+/// The Supervisor commands of Home Assistant 2026.12 (`components/hassio/websocket_api.py`),
+/// plus `get_panels` (`components/frontend/__init__.py`). `supervisor/never` never answers.
+fn supervisor(
+    kind: &str,
+    cmd: &Value,
+    id: u64,
+    allowed: bool,
+    seen: &Arc<Mutex<Seen>>,
+) -> Option<Value> {
+    let ok = |result: Value| json!({"id": id, "type": "result", "success": true, "result": result});
+    let err = |code: &str, message: &str| json!({"id": id, "type": "result", "success": false, "error": {"code": code, "message": message}});
+    let known = cmd["slug"] == CORE_SLUG;
+    Some(match kind {
+        "get_panels" => ok(json!({
+            "lovelace": {"component_name": "lovelace", "config": null, "url_path": "lovelace"},
+            CORE_SLUG: {"component_name": "app", "config": {"addon": CORE_SLUG}, "url_path": CORE_SLUG,
+                "title": "Jarvis", "require_admin": !allowed},
+        })),
+        "supervisor/ingress/info" | "supervisor/ingress/session" if !allowed => {
+            err("unauthorized", "Unauthorized")
+        }
+        "supervisor/ingress/info" | "supervisor/ingress/session" if !known => {
+            err("unknown_error", "App is not installed")
+        }
+        "supervisor/ingress/info" => ok(json!({
+            "name": "Jarvis", "slug": CORE_SLUG, "version": "0.0.0-test",
+            "state": "started", "ingress_url": INGRESS_URL,
+        })),
+        "supervisor/ingress/session" => {
+            let mut s = seen.lock().unwrap();
+            let session = format!("TEST-INGRESS-SESSION-{}-NOT-REAL", s.sessions.len() + 1);
+            s.sessions.push(session.clone());
+            ok(json!({"session": session}))
+        }
+        "supervisor/ingress/validate_session" => {
+            let valid = seen
+                .lock()
+                .unwrap()
+                .sessions
+                .iter()
+                .any(|s| *s == cmd["session"]);
+            if valid {
+                ok(Value::Null)
+            } else {
+                err("unknown_error", "Ingress session is not valid")
+            }
+        }
+        "supervisor/never" => return None,
+        _ => err("unknown_command", "Unknown command."),
+    })
+}
 
 fn text(v: Value) -> Message {
     Message::text(v.to_string())

@@ -18,7 +18,7 @@ pub mod turn;
 pub const SAMPLE_RATE: u32 = 16_000;
 
 pub use auth::{Credential, PendingSignIn, TokenSource};
-pub use client::{spawn, Handle, Request};
+pub use client::{spawn, CommandError, Handle, Request, COMMAND_TIMEOUT};
 pub use server::Server;
 pub use status::{ConnectError, Status};
 pub use turn::{TurnEvent, TurnOptions};

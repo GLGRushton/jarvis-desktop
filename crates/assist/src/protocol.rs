@@ -13,6 +13,8 @@ pub enum Incoming {
         id: u64,
         success: bool,
         error: Option<HaError>,
+        /// The command's answer (`null` when it has none).
+        result: Value,
     },
     Event {
         id: u64,
@@ -85,6 +87,7 @@ pub fn parse(text: &str) -> Incoming {
             id,
             success: v["success"].as_bool().unwrap_or(false),
             error: ha_error(&v["error"]),
+            result: v["result"].clone(),
         },
         Some("event") => Incoming::Event {
             id,

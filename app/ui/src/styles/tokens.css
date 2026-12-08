@@ -1,0 +1,236 @@
+/* Copied from the Jarvis identity tokens v0.1.1 (jarvis/identity/tokens.css). Only change: the
+   prefers-color-scheme light block is filled in with the Daylight values, as tokens.md asks. */
+/* Jarvis identity tokens v0.1 (8 Dec 2026). Direction A "Night Watch" (recommended).
+   Source of truth: jarvis/identity/tokens.md (design project files). Every text colour below passes
+   WCAG AA 4.5:1 on bg, surface and raised in its own theme (checked with a script).
+   Themes: [data-theme="dark"] (signature), [data-theme="light"] ("Daylight"),
+   [data-theme="auto"] / no attribute = follow prefers-color-scheme, [data-theme="ha"] = auto + HA accent pickup (see tokens.md). */
+
+:root {
+  /* ── Type ── bundle as woff2, relative URLs (ingress path prefix). */
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif; /* caps labels, wordmark, big numerals */
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; /* everything readable */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace; /* data, codes, entity ids, times */
+  --font-voice: "Newsreader", Georgia, serif; /* Jarvis's own spoken words, italic */
+
+  /* scale (rem = 16px). ratio ~1.2 below body, ~1.25 above */
+  --fs-micro: 0.6875rem; /* 11px caps label, letter-spacing .16em, weight 600 */
+  --fs-small: 0.8125rem; /* 13px meta */
+  --fs-body: 0.9375rem; /* 15px desktop body; phone uses --fs-body-touch */
+  --fs-body-touch: 1rem; /* 16px: never smaller on inputs (iOS zoom) */
+  --fs-lead: 1.125rem; /* 18px Jarvis line / card title */
+  --fs-title: 1.5rem; /* 24px screen title */
+  --fs-display: 2.25rem; /* 36px greeting / big numeral */
+  --fs-hero: 3.5rem; /* 56px clock on idle screen */
+  --lh-tight: 1.15;
+  --lh-ui: 1.4;
+  --lh-read: 1.55;
+  --tracking-caps: 0.16em;
+  --tracking-wordmark: 0.42em;
+
+  /* ── Space (4px base) ── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --target-min: 44px; /* touch; 32px allowed for dense desktop toolbars, never < 24px */
+
+  /* ── Radii ── chamfer is the signature corner; round only for pills/orb */
+  --r-xs: 2px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --chamfer: 10px; /* clip-path cut on the top-right corner of panels/cards */
+
+  /* ── Motion ── animate transform + opacity only */
+  --dur-instant: 80ms;
+  --dur-quick: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 480ms;
+  --dur-mood: 900ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* enter */
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0); /* exit */
+  --ease-glide: cubic-bezier(0.45, 0, 0.2, 1); /* mood/colour shifts */
+  --breath-period: 5.2s; /* idle orb breath; listening 1.4s; thinking orbit 2.4s */
+
+  /* ── Effects tier: full | reduced | off (set data-effects on <html>) ── */
+  --glow-strength: 1;
+}
+
+/* ══ DARK (signature) ══ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #05080c; /* the void, slightly blue-black */
+  --bg-deep: #020406;
+  --surface: #0a1119; /* cards/panels */
+  --raised: #101a24; /* inputs, hover, popovers */
+  --overlay: rgba(5, 8, 12, 0.72);
+  --glass: rgba(12, 22, 32, 0.62); /* only with effects=full */
+
+  --text: #e4f1f5; /* 17.4:1 */
+  --text-2: #a3b8c2; /* 9.7:1 secondary */
+  --text-3: #7f949e; /* 6.3:1 meta, placeholders */
+  --hairline: rgba(120, 200, 225, 0.14); /* decorative dividers only */
+  --border: #52697a; /* inputs/controls: >=3:1 */
+  --focus: #9ff4ff; /* 2px solid outline, 2px offset */
+
+  /* brand */
+  --signal: #3fe0f0; /* Jarvis cyan: brand accent, idle, links, primary buttons (ink text on fill) */
+  --signal-ink: #05080c;
+  --brass: #f0b65c; /* Jarvis's voice: speaking, his words, the butler warmth */
+
+  /* voice states (orb + label + glyph; never colour alone) */
+  --st-idle: #3fe0f0;
+  --st-listening: #45ebb8; /* mint */
+  --st-thinking: #ae9bff; /* violet */
+  --st-speaking: #f0b65c; /* brass */
+  --st-muted: #7f949e; /* steel grey */
+  --st-error: #ff6b66;
+  --st-safe: #9fb2c4; /* safe mode: steel + hazard stripe band */
+  --st-held: #8fa8ff; /* approval waiting: notch orbits the ring */
+
+  /* status (ok / warn / bad / held / info) */
+  --ok: #4fd98a;
+  --ok-bg: rgba(79, 217, 138, 0.12);
+  --warn: #ffb547;
+  --warn-bg: rgba(255, 181, 71, 0.12);
+  --bad: #ff6b66;
+  --bad-bg: rgba(255, 107, 102, 0.12);
+  --held: #8fa8ff;
+  --held-bg: rgba(143, 168, 255, 0.12); /* awaiting approval: hourglass glyph */
+  --info: #3fe0f0;
+  --info-bg: rgba(63, 224, 240, 0.1);
+
+  /* risk severity (approval cards). lightness steps, plus glyph + word */
+  --risk-low: #3fe0f0; /* "Low" ring */
+  --risk-medium: #ffb547; /* "Medium" triangle */
+  --risk-high: #ff8a4c; /* "High" diamond */
+  --risk-critical: #ff6b66; /* "Critical" octagon + hazard stripe */
+}
+
+/* ══ LIGHT "Daylight" ══ identity carried by ink, type and chamfers, not glow */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f5f7;
+  --bg-deep: #e6eaee;
+  --surface: #ffffff;
+  --raised: #e9edf1;
+  --overlay: rgba(11, 22, 32, 0.45);
+  --glass: rgba(255, 255, 255, 0.8);
+  --text: #0b1620;
+  --text-2: #3d4e5a;
+  --text-3: #5a6b76;
+  --hairline: rgba(11, 22, 32, 0.1);
+  --border: #6f7d88;
+  --focus: #005f6b;
+  --signal: #00707f;
+  --signal-ink: #ffffff;
+  --brass: #8c5a00;
+  --st-idle: #00707f;
+  --st-listening: #00745a;
+  --st-thinking: #6a4fd6;
+  --st-speaking: #8c5a00;
+  --st-muted: #5a6b76;
+  --st-error: #c4262b;
+  --st-safe: #4e6070;
+  --st-held: #3e5bd1;
+  --ok: #17733f;
+  --ok-bg: #e3f3ea;
+  --warn: #975a00;
+  --warn-bg: #fbf0dc;
+  --bad: #c4262b;
+  --bad-bg: #fbe6e6;
+  --held: #3e5bd1;
+  --held-bg: #e7ecfc;
+  --info: #00707f;
+  --info-bg: #dff2f4;
+  --risk-low: #00707f;
+  --risk-medium: #975a00;
+  --risk-high: #b84a10;
+  --risk-critical: #c4262b;
+  --glow-strength: 0;
+}
+@media (prefers-color-scheme: light) {
+  [data-theme="auto"],
+  [data-theme="ha"] {
+    color-scheme: light;
+    --bg: #f3f5f7;
+    --bg-deep: #e6eaee;
+    --surface: #ffffff;
+    --raised: #e9edf1;
+    --overlay: rgba(11, 22, 32, 0.45);
+    --glass: rgba(255, 255, 255, 0.8);
+    --text: #0b1620;
+    --text-2: #3d4e5a;
+    --text-3: #5a6b76;
+    --hairline: rgba(11, 22, 32, 0.1);
+    --border: #6f7d88;
+    --focus: #005f6b;
+    --signal: #00707f;
+    --signal-ink: #ffffff;
+    --brass: #8c5a00;
+    --st-idle: #00707f;
+    --st-listening: #00745a;
+    --st-thinking: #6a4fd6;
+    --st-speaking: #8c5a00;
+    --st-muted: #5a6b76;
+    --st-error: #c4262b;
+    --st-safe: #4e6070;
+    --st-held: #3e5bd1;
+    --ok: #17733f;
+    --ok-bg: #e3f3ea;
+    --warn: #975a00;
+    --warn-bg: #fbf0dc;
+    --bad: #c4262b;
+    --bad-bg: #fbe6e6;
+    --held: #3e5bd1;
+    --held-bg: #e7ecfc;
+    --info: #00707f;
+    --info-bg: #dff2f4;
+    --risk-low: #00707f;
+    --risk-medium: #975a00;
+    --risk-high: #b84a10;
+    --risk-critical: #c4262b;
+    --glow-strength: 0;
+  }
+}
+
+/* ══ Accessibility & effect tiers ══ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --breath-period: 0s;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--surface);
+  }
+}
+[data-effects="reduced"] {
+  --glass: var(--surface);
+  --glow-strength: 0.5;
+}
+[data-effects="off"] {
+  --glass: var(--surface);
+  --glow-strength: 0;
+}
+@media (prefers-contrast: more) {
+  :root {
+    --text-2: var(--text);
+    --hairline: var(--border);
+    --glow-strength: 0;
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    --glow-strength: 0;
+  } /* components use real borders + CanvasText/Highlight */
+}

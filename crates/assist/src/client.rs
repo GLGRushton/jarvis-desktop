@@ -4,14 +4,15 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use serde_json::json;
-use tokio::sync::{mpsc, watch};
+use serde_json::{json, Map, Value};
+use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::Instant;
+use url::Url;
 
 use crate::auth::TokenSource;
 use crate::backoff::Backoff;
 use crate::conn::{Connection, Received};
-use crate::protocol::Incoming;
+use crate::protocol::{HaError, Incoming};
 use crate::server::Server;
 use crate::status::{ConnectError, Status};
 use crate::turn::{self, Conversation, TurnEvent, TurnOptions};
@@ -20,6 +21,28 @@ use crate::turn::{self, Conversation, TurnEvent, TurnOptions};
 pub const PING_EVERY: Duration = Duration::from_secs(30);
 /// A ping not answered within this means the connection is gone.
 pub const PONG_WITHIN: Duration = Duration::from_secs(10);
+/// The usual deadline for one WebSocket command and its result.
+pub const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Why a WebSocket command gave no result. Expected failures are values.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum CommandError {
+    /// Home Assistant refused the sign-in; nothing is sent until the person signs in again.
+    #[error("signed out")]
+    SignedOut,
+    /// No connection right now (connecting, or waiting to retry).
+    #[error("not connected to Home Assistant")]
+    NotConnected,
+    /// The connection dropped before the result came.
+    #[error("the connection dropped")]
+    Lost,
+    /// No result within the deadline.
+    #[error("no answer in time")]
+    Timeout,
+    /// Home Assistant answered with an error, such as `unauthorized` or `unknown_command`.
+    #[error("Home Assistant refused the command: {0:?}")]
+    Failed(HaError),
+}
 
 /// What the app asks of the client.
 pub enum Request {
@@ -36,6 +59,15 @@ pub enum Request {
     },
     /// Start a new conversation on the next turn.
     NewConversation,
+    /// One WebSocket command, such as `supervisor/ingress/session`. It is sent between turns
+    /// (never during one) and its `result` comes back on `reply`. `payload` holds the command's
+    /// fields apart from `id` and `type`.
+    Command {
+        kind: String,
+        payload: Map<String, Value>,
+        deadline: Duration,
+        reply: oneshot::Sender<Result<Value, CommandError>>,
+    },
 }
 
 /// The app's side of a running client.
@@ -43,6 +75,7 @@ pub enum Request {
 pub struct Handle {
     requests: mpsc::Sender<Request>,
     status: watch::Receiver<Status>,
+    base: watch::Receiver<Option<Url>>,
 }
 
 impl Handle {
@@ -52,6 +85,38 @@ impl Handle {
 
     pub fn status(&self) -> watch::Receiver<Status> {
         self.status.clone()
+    }
+
+    /// The address the live connection reached (home or tunnel), or `None` while not connected.
+    /// Paths Home Assistant gives, such as an ingress URL, are joined onto this.
+    pub fn base(&self) -> Option<Url> {
+        self.base.borrow().clone()
+    }
+
+    /// Send one WebSocket command and wait for its result. `deadline` covers the queue, a turn
+    /// that may be running, and the answer.
+    pub async fn command(
+        &self,
+        kind: &str,
+        payload: Map<String, Value>,
+        deadline: Duration,
+    ) -> Result<Value, CommandError> {
+        let (reply, answer) = oneshot::channel();
+        let req = Request::Command {
+            kind: kind.to_owned(),
+            payload,
+            deadline,
+            reply,
+        };
+        let attempt = async {
+            if !self.send(req).await {
+                return Err(CommandError::NotConnected);
+            }
+            answer.await.unwrap_or(Err(CommandError::Lost))
+        };
+        tokio::time::timeout(deadline, attempt)
+            .await
+            .unwrap_or(Err(CommandError::Timeout))
     }
 }
 
@@ -66,6 +131,7 @@ pub fn spawn(
     let http = crate::server::http_client(&tls)?;
     let (req_tx, req_rx) = mpsc::channel(8);
     let (status_tx, status_rx) = watch::channel(Status::Connecting);
+    let (base_tx, base_rx) = watch::channel(None);
     let client = Client {
         server,
         tokens,
@@ -75,12 +141,14 @@ pub fn spawn(
         backoff: Backoff::standard(seed),
         conversation: Conversation::default(),
         status: status_tx,
+        base: base_tx,
         requests: req_rx,
     };
     tokio::spawn(client.run());
     Ok(Handle {
         requests: req_tx,
         status: status_rx,
+        base: base_rx,
     })
 }
 
@@ -93,6 +161,7 @@ struct Client {
     backoff: Backoff,
     conversation: Conversation,
     status: watch::Sender<Status>,
+    base: watch::Sender<Option<Url>>,
     requests: mpsc::Receiver<Request>,
 }
 
@@ -108,8 +177,11 @@ impl Client {
             match self.connect().await {
                 Ok(conn) => {
                     self.backoff.reset();
+                    self.base.send_replace(Some(conn.base().clone()));
                     self.status.send_replace(Status::Connected);
-                    match self.serve(conn).await {
+                    let served = self.serve(conn).await;
+                    self.base.send_replace(None);
+                    match served {
                         Idle::Stop => return,
                         // A close can be a revoke: drop the cached token so the next attempt
                         // refreshes, and a refused refresh then says "signed out".
@@ -170,6 +242,9 @@ impl Client {
                         Request::Speech { audio, events } => {
                             turn::run(&mut conn, None, Some(audio), &self.opts, &mut self.conversation, &events).await
                         }
+                        Request::Command { kind, payload, deadline, reply } => {
+                            command(&mut conn, &kind, payload, deadline, reply).await
+                        }
                     };
                     if result.is_err() {
                         return Idle::Lost;
@@ -203,14 +278,20 @@ impl Client {
     /// when it has been dropped.
     async fn refuse_until_closed(&mut self) -> bool {
         while let Some(req) = self.requests.recv().await {
-            if let Request::Text { events, .. } | Request::Speech { events, .. } = req {
-                let _ = events
-                    .send(TurnEvent::Failed {
-                        code: "signed-out".into(),
-                        message: String::new(),
-                    })
-                    .await;
-                let _ = events.send(TurnEvent::Finished).await;
+            match req {
+                Request::Text { events, .. } | Request::Speech { events, .. } => {
+                    let _ = events
+                        .send(TurnEvent::Failed {
+                            code: "signed-out".into(),
+                            message: String::new(),
+                        })
+                        .await;
+                    let _ = events.send(TurnEvent::Finished).await;
+                }
+                Request::Command { reply, .. } => {
+                    let _ = reply.send(Err(CommandError::SignedOut));
+                }
+                Request::NewConversation => {}
             }
         }
         true
@@ -230,7 +311,59 @@ impl Client {
                         let _ = events.send(TurnEvent::Finished).await;
                     }
                     Some(Request::NewConversation) => self.conversation.forget(),
+                    Some(Request::Command { reply, .. }) => {
+                        let _ = reply.send(Err(CommandError::NotConnected));
+                    }
                 },
+            }
+        }
+    }
+}
+
+/// Send one command and wait for its result, ignoring anything else that arrives meanwhile.
+/// Only a dropped socket is an `Err` (the connection is then lost); a refusal or a missed
+/// deadline is answered on `reply` and the connection carries on.
+async fn command(
+    conn: &mut Connection,
+    kind: &str,
+    payload: Map<String, Value>,
+    deadline: Duration,
+    reply: oneshot::Sender<Result<Value, CommandError>>,
+) -> Result<(), ConnectError> {
+    let id = conn.next_id();
+    let mut cmd = payload;
+    cmd.insert("id".into(), json!(id));
+    cmd.insert("type".into(), json!(kind));
+    if conn.send_json(&Value::Object(cmd)).await.is_err() {
+        let _ = reply.send(Err(CommandError::Lost));
+        return Err(ConnectError::Unreachable);
+    }
+    let until = Instant::now() + deadline;
+    loop {
+        tokio::select! {
+            received = conn.recv() => match received {
+                Received::Closed => {
+                    let _ = reply.send(Err(CommandError::Lost));
+                    return Err(ConnectError::Unreachable);
+                }
+                Received::Message(Incoming::Result { id: rid, success, error, result }) if rid == id => {
+                    let answer = if success {
+                        Ok(result)
+                    } else {
+                        Err(CommandError::Failed(error.unwrap_or(HaError {
+                            code: "unknown".into(),
+                            message: String::new(),
+                        })))
+                    };
+                    let _ = reply.send(answer);
+                    return Ok(());
+                }
+                Received::Message(_) => {}
+            },
+            () = tokio::time::sleep_until(until) => {
+                // A late result for this id is ignored by whoever reads next.
+                let _ = reply.send(Err(CommandError::Timeout));
+                return Ok(());
             }
         }
     }

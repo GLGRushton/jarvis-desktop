@@ -1,0 +1,27 @@
+[package]
+name = "d0-spike"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Spike D-0: sign in to Home Assistant with a loopback OAuth redirect and run Assist turns"
+
+# Outside the main workspace on purpose: this is throwaway spike code.
+[workspace]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4", features = ["derive", "env"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+getrandom = "0.3"
+hound = "3"
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "stream", "form"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = { version = "1", features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake", "__rustls-tls"] }
+url = "2"
+webpki-roots = "1"

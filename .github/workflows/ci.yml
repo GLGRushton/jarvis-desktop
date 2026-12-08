@@ -48,7 +48,7 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Tests
-        run: cargo test --locked -p jarvis-assist -p jarvis-wake -p jarvis-desk
+        run: cargo test --locked -p jarvis-assist -p jarvis-audio -p jarvis-wake -p jarvis-desk
 
   windows:
     name: Windows installer (unsigned)

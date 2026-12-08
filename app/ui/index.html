@@ -18,7 +18,29 @@
       <button id="update-install" type="button" hidden>Install and restart</button>
     </section>
 
+    <section id="setup" hidden>
+      <h2>Connect to Home Assistant</h2>
+      <label>Home address <input id="addr-home" type="url" placeholder="http://192.168.1.10:8123" /></label>
+      <label>Away address (optional) <input id="addr-away" type="url" placeholder="https://home.example.org" /></label>
+      <label>Client certificate thumbprint (away only) <input id="cert" type="text" placeholder="40 hex digits" /></label>
+      <label>Pipeline id (optional) <input id="pipeline" type="text" placeholder="Your preferred pipeline" /></label>
+      <label class="check"><input id="speak" type="checkbox" /> Speak replies</label>
+      <div class="row">
+        <button id="save" type="button">Save</button>
+        <button id="signin" type="button">Sign in in the browser</button>
+      </div>
+      <details>
+        <summary>No browser on this PC?</summary>
+        <label>Long-lived token <input id="token" type="password" autocomplete="off" /></label>
+        <button id="token-signin" type="button">Sign in with the token</button>
+      </details>
+      <label class="check"><input id="wake" type="checkbox" /> Wake word "Hey Jarvis" (listens on this PC; nothing is sent until it hears it)</label>
+      <button id="signout" type="button">Sign out</button>
+    </section>
+
     <main>
+      <p id="phase" aria-live="polite"></p>
+      <p id="heard"></p>
       <div id="reply" aria-live="polite" aria-label="Reply"></div>
     </main>
 
@@ -26,10 +48,13 @@
       <label for="text" class="visually-hidden">Ask Jarvis</label>
       <input id="text" name="text" type="text" placeholder="Ask Jarvis" enterkeyhint="send" />
       <button type="submit">Send</button>
+      <button id="talk" type="button" title="Push to talk">Talk</button>
     </form>
 
     <footer>
       <span id="hotkey"></span>
+      <span id="wake-state"></span>
+      <button id="settings" type="button" class="link">Settings</button>
       <span id="version"></span>
     </footer>
   </body>

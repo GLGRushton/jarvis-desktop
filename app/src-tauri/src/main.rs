@@ -1,19 +1,24 @@
 //! Jarvis Desk: a small Windows tray app that is a client of Home Assistant's Assist.
 //!
-//! This is the shell (card D-1): tray, single instance, start with Windows, the global hotkey, the
-//! window and the signed updater. The Home Assistant connection (D-2), push-to-talk audio (D-3),
-//! typed turns (D-4) and the wake word (D-5) plug into the seams in `commands`, `events` and
-//! `hotkey`; none of them is built here.
+//! The shell (card D-1: tray, single instance, start with Windows, hotkey, window, updater), the
+//! Home Assistant connection (D-2, `house`), push-to-talk (D-3, `voice`), typed turns (D-4) and
+//! the opt-in wake word (D-5, `wake`).
 
 // No console window behind the app in a release build on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod credentials;
 mod events;
 mod hotkey;
+mod house;
 mod launch;
+mod settings;
+mod tls;
 mod tray;
 mod update;
+mod voice;
+mod wake;
 mod window;
 
 use tauri::WindowEvent;
@@ -43,9 +48,13 @@ fn run() -> tauri::Result<()> {
         .plugin(tauri_plugin_updater::Builder::new().build())
         // Restart after an update on platforms where the installer does not do it (not Windows).
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(update::PendingUpdate::default())
         .manage(events::CurrentStatus::default())
         .manage(hotkey::Registered::default())
+        .manage(house::House::default())
+        .manage(voice::Voice::default())
+        .manage(wake::Wake::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_status,
             commands::send_text,
@@ -53,6 +62,14 @@ fn run() -> tauri::Result<()> {
             commands::hotkey_label,
             commands::check_for_update,
             commands::install_update,
+            commands::push_to_talk,
+            commands::get_settings,
+            commands::save_settings,
+            commands::sign_in,
+            commands::sign_in_with_token,
+            commands::sign_out,
+            commands::set_wake_word,
+            commands::wake_word_attribution,
         ])
         .setup(|app| {
             tray::build(app.handle())?;
@@ -64,6 +81,12 @@ fn run() -> tauri::Result<()> {
             }
 
             update::check_in_background(app.handle().clone(), update::Trigger::Startup);
+
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                house::restart(&handle, None).await;
+                wake::start_if_enabled(&handle);
+            });
             Ok(())
         })
         .on_window_event(|window, event| {

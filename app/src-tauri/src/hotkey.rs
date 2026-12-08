@@ -1,4 +1,4 @@
-//! The global hotkey. For now it only tells the window; push-to-talk (D-3) starts capture here.
+//! The global hotkey: each press drives push-to-talk (card D-3, `voice`).
 
 use std::sync::Mutex;
 
@@ -57,6 +57,9 @@ pub fn on_shortcut<R: Runtime>(app: &AppHandle<R>, _shortcut: &Shortcut, event: 
         ShortcutState::Pressed => KeyState::Pressed,
         ShortcutState::Released => KeyState::Released,
     };
+    if state == KeyState::Pressed {
+        crate::voice::on_press(app);
+    }
     let _ = app.emit(events::HOTKEY, HotkeyEvent { state });
 }
 

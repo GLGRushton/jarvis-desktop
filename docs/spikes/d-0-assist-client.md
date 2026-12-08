@@ -480,6 +480,29 @@ Record a 16 kHz mono 16-bit WAV of a short question (Audacity or `ffmpeg -f dsho
 it, then `turn --wav question.wav --pipeline <id> --audio-out reply.mp3`. This checks the real
 speech-to-text and Home Assistant's VAD on a real voice. Delete the recording afterwards.
 
+### 6.6 Ingress as a non-admin (added for card D-6, 10 minutes)
+
+The desktop architecture recommendation (8 December 2026) has the app read the core's JSON through
+Home Assistant ingress as the signed-in person. Home Assistant 2026.11 added a WebSocket command
+that gives a non-admin an ingress session. The container used here has no Supervisor, so this was
+not run. On the PC, signed in as the household member (not an administrator), through the tunnel:
+
+1. Check the box runs Home Assistant 2026.11 or later (Settings, About).
+2. Over the WebSocket, send `{"id": 2, "type": "supervisor/ingress/session", "slug": "<the Jarvis app's slug>"}`
+   and record the reply (a `session` value, or the error).
+3. Fetch one of the core's JSON routes with the cookie `ingress_session=<session>`:
+   `GET <address>/api/hassio_ingress/<ingress token>/<route>`. Record the status code. A 401 or 403
+   means the core's `admit()` allow-list (card H-03) does not yet admit that route for a non-admin.
+4. Repeat steps 2 and 3 as the owner (an administrator) for comparison.
+
+### 6.7 Streamed speech: the flag
+
+A desktop research note says `intent-progress {"tts_start_streaming": true}` was removed in
+Home Assistant 2026.10. This spike saw it in 2026.12.0, from source and on the wire (section 5).
+The client plays at that flag when `run-start` said `stream_response: true`, and otherwise at
+`tts-end`, so it works either way; if the flag is really gone the reply only starts later. Check
+6.4 settles it on the real box.
+
 ## 7. Notes for D-2, D-3 and D-4
 
 - Status mapping (D-2): `/auth/token` `400 invalid_grant` = signed out; WebSocket

@@ -1,9 +1,10 @@
-//! Commands the window can call. `send_text` is the seam for typed turns (D-4).
+//! Commands the window can call.
 
 use tauri::{AppHandle, State};
 
 use crate::events::{CurrentStatus, Status};
-use crate::{hotkey, update};
+use crate::settings::Settings;
+use crate::{hotkey, house, settings, update, voice, wake};
 
 /// The connection status now; the `status` event carries changes after this.
 #[tauri::command]
@@ -11,14 +12,62 @@ pub fn get_status(status: State<'_, CurrentStatus>) -> Status {
     status.get()
 }
 
-/// A typed turn. D-4 sends it through Home Assistant's `assist_pipeline/run` with
-/// `start_stage: "intent"` and answers with a `reply` event. Until then it says so.
+/// A typed turn (card D-4): the reply arrives as `turn` and `reply` events.
 #[tauri::command]
-pub fn send_text(text: String) -> Result<(), String> {
-    if text.trim().is_empty() {
-        return Err("Type something first.".to_owned());
-    }
-    Err("Not connected to Home Assistant yet.".to_owned())
+pub async fn send_text(app: AppHandle, text: String) -> Result<(), String> {
+    house::send_text(&app, text).await
+}
+
+/// The same as pressing the hotkey, for a button in the window.
+#[tauri::command]
+pub fn push_to_talk(app: AppHandle) {
+    voice::on_press(&app);
+}
+
+#[tauri::command]
+pub fn get_settings(app: AppHandle) -> Settings {
+    settings::load(&app)
+}
+
+/// Save the settings and reconnect with them.
+#[tauri::command]
+pub async fn save_settings(app: AppHandle, new: Settings) -> Result<(), String> {
+    let mut new = new.normalised();
+    // The wake word is switched by `set_wake_word`, which fetches its models.
+    new.wake_word = settings::load(&app).wake_word;
+    settings::save(&app, &new)?;
+    house::restart(&app, None).await;
+    wake::start_if_enabled(&app);
+    Ok(())
+}
+
+/// Sign in in the browser.
+#[tauri::command]
+pub async fn sign_in(app: AppHandle) -> Result<(), String> {
+    house::sign_in(&app).await
+}
+
+/// Sign in with a long-lived token (the fallback).
+#[tauri::command]
+pub async fn sign_in_with_token(app: AppHandle, token: String) -> Result<(), String> {
+    house::sign_in_with_token(&app, token).await
+}
+
+#[tauri::command]
+pub async fn sign_out(app: AppHandle) {
+    house::sign_out(&app).await;
+}
+
+/// Turn the wake word on (downloading its models once) or off.
+#[tauri::command]
+pub async fn set_wake_word(app: AppHandle, on: bool) -> Result<(), String> {
+    wake::enable(&app, on).await
+}
+
+/// Credit for the wake-word models, for the About page.
+#[tauri::command]
+pub fn wake_word_attribution() -> &'static str {
+    jarvis_wake::models::MODEL_ATTRIBUTION
 }
 
 /// The app's version, for the window's footer.

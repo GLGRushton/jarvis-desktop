@@ -13,28 +13,12 @@ pub const STATUS: &str = "status";
 /// The global hotkey was pressed or released. Payload: [`HotkeyEvent`].
 pub const HOTKEY: &str = "hotkey";
 /// Reply text for the window. Payload: [`Reply`]. Sent by D-4 (typed) and D-3 (spoken).
-#[allow(dead_code)] // The sender arrives with D-3 and D-4.
 pub const REPLY: &str = "reply";
 /// What the updater found or did. Payload: [`crate::update::UpdateEvent`].
 pub const UPDATE: &str = "update";
 
-/// The connection to Home Assistant, as the person should see it (design lesson 5: a wrong
-/// credential says so, it is never a generic "offline").
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-#[allow(dead_code)] // D-2 sets the other states.
-pub enum Status {
-    /// No server address has been entered yet.
-    NotSetUp,
-    /// The server is known but nobody is signed in, or the login was refused.
-    SignedOut,
-    /// The server could not be reached.
-    Unreachable,
-    /// The server refused the client certificate.
-    CertificateRefused,
-    /// Signed in and ready.
-    Connected,
-}
+/// The connection status, from the assist crate (design lesson 5: a wrong credential says so).
+pub use jarvis_assist::Status;
 
 /// The status the window reads on start; events keep it current after that.
 #[derive(Debug)]
@@ -56,7 +40,6 @@ impl CurrentStatus {
 }
 
 /// Record a new status and tell the window.
-#[allow(dead_code)] // D-2 calls this.
 pub fn set_status<R: Runtime>(app: &AppHandle<R>, status: Status) {
     let state = app.state::<CurrentStatus>();
     match state.0.lock() {
@@ -79,7 +62,6 @@ pub struct HotkeyEvent {
 }
 
 #[derive(Debug, Clone, Serialize)]
-#[allow(dead_code)] // D-3 and D-4 send it.
 pub struct Reply {
     pub text: String,
 }
@@ -96,6 +78,7 @@ mod tests {
             Status::Unreachable,
             Status::CertificateRefused,
             Status::Connected,
+            Status::Connecting,
         ]
         .iter()
         .map(serde_json::to_string)
@@ -107,7 +90,8 @@ mod tests {
                 "\"signed_out\"",
                 "\"unreachable\"",
                 "\"certificate_refused\"",
-                "\"connected\""
+                "\"connected\"",
+                "\"connecting\""
             ]
         );
         Ok(())

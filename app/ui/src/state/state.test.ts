@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import raw from "../data/fixtures.json";
-import type { Approval, Span, Turn } from "../data/types";
+import { APPROVAL_FIXTURES as APPROVALS, FIXTURE_NOW } from "../data/fixtures";
+import type { Span, Turn } from "../data/types";
 import { STEPS, stepOf } from "../pages/Jarvis";
 import { addressOk, cleanThumbprint } from "../pages/Settings";
-import { decided, fractionLeft, pendingNow, severityOf, whoAsked } from "./approvals";
+import { decided, fractionLeft, leftMs, pendingNow, severityOf, titleOf, whoAsked } from "./approvals";
 import { type CaptionInput, caption, failureText, REPLY_LINGER_MS } from "./caption";
 import { type DeskEvent, type DeskState, initialDesk, MAX_LINES, reduce, Store } from "./desk";
 import { resolveMode } from "./prefs";
@@ -152,14 +152,15 @@ describe("mode", () => {
 });
 
 describe("approvals", () => {
-  const list = raw.approvals as unknown as Approval[];
-  const now = Date.parse(raw._meta.now);
+  const list = APPROVALS.map((a) => a.row);
+  const now = FIXTURE_NOW;
 
   it("orders pending by soonest expiry and moves expired ones to decided", () => {
     const p = pendingNow(list, now);
     expect(p.length).toBeGreaterThan(0);
     for (let i = 1; i < p.length; i++) {
-      expect(Date.parse(p[i]?.expiresAt ?? "")).toBeGreaterThanOrEqual(Date.parse(p[i - 1]?.expiresAt ?? ""));
+      const [a, b] = [p[i - 1], p[i]];
+      if (a && b) expect(leftMs(b, now)).toBeGreaterThanOrEqual(leftMs(a, now));
     }
     const later = now + 365 * 86_400_000;
     expect(pendingNow(list, later)).toEqual([]);
@@ -167,33 +168,48 @@ describe("approvals", () => {
   });
 
   it("gives a severity, a share of time left and who asked", () => {
+    for (const { detail } of APPROVALS) expect(whoAsked(detail).length).toBeGreaterThan(0);
+    expect(whoAsked({ askedBy: { kind: "unknown", via: "satellite" } })).toBe(
+      "An unknown voice, on a house speaker",
+    );
+    expect(titleOf({ verb: "Unlock", targets: ["Front Door"] })).toBe("Unlock front door");
+    expect(titleOf({ verb: "Install", targets: ["Bins"], kind: "plugin-install" })).toBe("Install: Bins");
+    expect(titleOf({ verb: "Turn on", targets: ["Sam's Lamp"] })).toBe("Turn on Sam's lamp");
     for (const a of list) {
       expect(["low", "medium", "high", "critical", "self"]).toContain(severityOf(a));
       const f = fractionLeft(a, now);
       expect(f).toBeGreaterThanOrEqual(0);
       expect(f).toBeLessThanOrEqual(1);
-      expect(whoAsked(a).length).toBeGreaterThan(0);
     }
   });
 });
 
 describe("waterfall", () => {
-  const span = (id: string, parent: string | null, name: string, a: number, b: number) =>
-    ({ spanId: id, parentSpanId: parent, name, startMs: a, endMs: b }) as Span;
+  const span = (name: string, offsetMs: number, tookMs: number): Span => ({
+    name,
+    offsetMs,
+    tookMs,
+    status: "ok",
+    errorType: null,
+    model: null,
+    tool: null,
+    attrs: null,
+  });
 
-  it("lays out children after their parent, by start time", () => {
+  it("puts the turn first and everything else under it, by start time, leaving bookkeeping out", () => {
     const { bars, totalMs } = waterfall([
-      span("b", "r", "execute_tool light.turn_off", 400, 600),
-      span("r", null, "invoke_agent jarvis", 0, 1000),
-      span("a", "r", "chat quick", 10, 300),
-      span("c", "a", "jarvis.policy check", 20, 30),
+      span("execute_tool light.turn_off", 400, 200),
+      span("invoke_agent jarvis", 0, 1000),
+      span("chat", 10, 290),
+      span("jarvis.content", 0, 0),
+      span("jarvis.policy check", 20, 10),
     ]);
     expect(totalMs).toBe(1000);
-    expect(bars.map((b) => [b.span.spanId, b.depth, b.kind])).toEqual([
-      ["r", 0, "root"],
-      ["a", 1, "model"],
-      ["c", 2, "policy"],
-      ["b", 1, "tool"],
+    expect(bars.map((b) => [b.span.name, b.depth, b.kind])).toEqual([
+      ["invoke_agent jarvis", 0, "root"],
+      ["chat", 1, "model"],
+      ["jarvis.policy check", 1, "policy"],
+      ["execute_tool light.turn_off", 1, "tool"],
     ]);
     expect(bars[3]?.left).toBeCloseTo(0.4);
     expect(bars[3]?.width).toBeCloseTo(0.2);

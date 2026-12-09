@@ -16,7 +16,7 @@ html[data-surface="main"][data-material="mica"] .app {
 }
 
 .titlebar {
-  height: 44px;
+  height: 46px;
   flex: none;
   display: flex;
   align-items: center;
@@ -30,7 +30,7 @@ html[data-surface="main"][data-material="mica"] .app {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-3);
-  width: 196px;
+  width: 214px;
   flex: none;
 }
 .titlebar-mid {
@@ -129,9 +129,10 @@ html[data-surface="main"][data-material="mica"] .app {
 
 /* ── Page shell ── */
 .calm-page {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: var(--sp-8) var(--sp-10) var(--sp-10);
+  /* The boards: pages run the width of the window with a 48px gutter, and fill its height. */
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 40px 48px 28px;
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
@@ -145,7 +146,7 @@ html[data-surface="main"][data-material="mica"] .app {
   margin-bottom: var(--sp-1);
 }
 .calm-line {
-  font-size: 26px;
+  font-size: 30px;
   line-height: 1.3;
   margin: 0;
   max-width: 46ch;
@@ -221,6 +222,23 @@ html[data-surface="main"][data-material="mica"] .app {
 .sev-critical {
   --sevc: var(--risk-critical);
 }
+/* An approval that changes Jarvis himself: an upward arrow in violet, as on the boards. */
+.sev-self {
+  --sevc: var(--st-thinking);
+}
+.sev-glyph.sev-self {
+  border: 0;
+  width: 12px;
+  height: 14px;
+  background: var(--sevc);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M1 1.5h10M6 13V4.5M2.5 8 6 4.5 9.5 8' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.sev-text-self {
+  color: var(--st-thinking);
+  font-weight: 600;
+}
 .sev-glyph.sev-low,
 .sev-glyph.sev-critical {
   border-radius: 50%;
@@ -253,6 +271,8 @@ html[data-surface="main"][data-material="mica"] .app {
 .home.calm-page {
   gap: var(--sp-4);
   padding-top: var(--sp-5);
+  max-width: 1096px;
+  margin: 0 auto;
 }
 .home-stage {
   display: flex;
@@ -394,9 +414,10 @@ html[data-surface="main"][data-material="mica"] .app {
 /* ── Two columns: a short list and one selected thing ── */
 .two-col {
   display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-  gap: var(--sp-6);
-  align-items: start;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: stretch;
+  flex: 1;
 }
 .two-col.narrow-list {
   grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
@@ -407,8 +428,18 @@ html[data-surface="main"][data-material="mica"] .app {
   gap: var(--sp-3);
   min-width: 0;
 }
+/* The list's foot link ("What changed recently") sits at the bottom, as on the boards. */
+.col-list > .link-btn:last-child {
+  margin-top: auto;
+  align-self: flex-start;
+}
 .col-detail {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.col-detail > :only-child {
+  flex: 1;
 }
 .list-head {
   margin-top: var(--sp-2);
@@ -472,7 +503,33 @@ html[data-surface="main"][data-material="mica"] .app {
   grid-row: 1 / span 2;
 }
 .pick-list.tall .pick {
-  min-height: 60px;
+  min-height: 72px;
+  padding: var(--sp-3) var(--sp-5);
+}
+.pick-list.tall .pick-title {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+}
+/* The Needs you queue sits on a panel, rows a little taller (board "Needs you"). */
+.needs .col-list > .pick-list {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  padding: var(--sp-2);
+}
+.needs .pick {
+  min-height: 56px;
+  padding: 0 var(--sp-4);
+  font-size: 16px;
+}
+.needs .pick-title {
+  font-weight: 500;
+  color: var(--text);
+}
+.decision-actions .btn.pri {
+  min-height: 46px;
+  padding: 0 var(--sp-5);
+  font-size: 16px;
 }
 .history {
   display: flex;
@@ -495,7 +552,7 @@ html[data-surface="main"][data-material="mica"] .app {
   gap: var(--sp-4);
 }
 .decision-title {
-  font-size: 22px;
+  font-size: 32px;
   font-weight: 500;
   line-height: 1.25;
 }
@@ -658,9 +715,10 @@ html[data-surface="main"][data-material="mica"] .app {
 }
 .glance-card {
   background: var(--surface);
-  border: 1px solid var(--hairline);
+  border: 1px solid transparent;
   border-radius: var(--r-md);
-  padding: var(--sp-5) var(--sp-6);
+  padding: 26px 28px;
+  font-size: 16px;
 }
 button.glance-card {
   font: inherit;
@@ -674,8 +732,12 @@ button.glance-card:hover {
 .glance-card.bad {
   box-shadow: inset 3px 0 0 var(--bad);
 }
+.glance-card.bad .glance-num {
+  color: var(--bad);
+}
 .glance-num {
-  font-size: var(--fs-display);
+  font-size: 40px;
+  font-weight: 500;
   line-height: 1.1;
   display: flex;
   align-items: center;
@@ -704,8 +766,9 @@ button.glance-card:hover {
   gap: var(--sp-4);
   align-items: center;
   width: 100%;
-  min-height: 46px;
+  min-height: 54px;
   padding: 0 var(--sp-3);
+  font-size: 16px;
   background: none;
   border: 0;
   border-radius: var(--r-sm);
@@ -826,6 +889,7 @@ button.glance-card:hover {
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
+  flex: 1;
 }
 .calm-page .tabs {
   margin: 0;
@@ -843,9 +907,21 @@ button.glance-card:hover {
   margin: 0;
   padding: 0;
   display: flex;
-  gap: var(--sp-5);
+  gap: var(--sp-3);
   color: var(--text-3);
-  font-size: var(--fs-small);
+  font-size: 15px;
+}
+/* A short rule joins each step to the next, as on the board. */
+.progress li + li::before {
+  content: "";
+  width: 34px;
+  height: 1.5px;
+  background: var(--border);
+  margin-right: var(--sp-1);
+}
+.progress li.done + li::before,
+.progress li.now::before {
+  background: var(--signal);
 }
 .progress li {
   display: flex;
@@ -853,25 +929,46 @@ button.glance-card:hover {
   gap: var(--sp-2);
 }
 .progress-dot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: 1.5px solid var(--border);
 }
 .progress li.done {
   color: var(--text-2);
 }
-.progress li.done .progress-dot {
-  background: var(--ok);
-  border-color: var(--ok);
-}
 .progress li.now {
   color: var(--text);
   font-weight: 600;
 }
 .progress li.now .progress-dot {
+  background: transparent;
+  border: 2px solid var(--signal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 25%, transparent);
+}
+.progress li.done .progress-dot {
   background: var(--signal);
   border-color: var(--signal);
+}
+.detail-card h2 + .progress {
+  margin-top: var(--sp-1);
+}
+/* Memory: what Jarvis keeps about the signed-in person. */
+.memory {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 760px;
+}
+.memory section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+.memory .quiet-list {
+  font-size: 16px;
+  gap: var(--sp-3);
 }
 .detail-card {
   background: var(--surface);
@@ -883,13 +980,13 @@ button.glance-card:hover {
   gap: var(--sp-4);
 }
 .detail-card h2 {
-  font-size: 22px;
+  font-size: 26px;
 }
 .detail-card p {
   margin: 0;
 }
 .detail-foot {
-  border-top: 1px solid var(--hairline);
+  margin-top: auto;
   padding-top: var(--sp-3);
 }
 .skill-grid {
@@ -939,8 +1036,18 @@ button.glance-card:hover {
 }
 
 /* ── House & budget ── */
+/* House & budget reads at a column's width, as on its board. */
+.house.calm-page {
+  max-width: 1140px;
+}
+.house .panel-flat {
+  border-color: transparent;
+}
+.house .quality p {
+  font-size: 18px;
+}
 .budget {
-  padding: var(--sp-6);
+  padding: 28px 32px;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
@@ -988,11 +1095,12 @@ button.glance-card:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-3);
-  border: 1px solid var(--hairline);
+  min-height: 40px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border);
   border-radius: var(--r-pill);
-  font-size: var(--fs-small);
-  color: var(--text-2);
+  font-size: 15px;
+  color: var(--text);
 }
 .health-pill svg {
   color: var(--ok);
@@ -1143,4 +1251,14 @@ button.glance-card:hover {
 .thread-head h2 {
   font-size: 22px;
   line-height: 1.25;
+}
+
+/* Conversations: the search field is a quiet filled box on the board, outlined only when focused. */
+.col-list .search input {
+  background: var(--surface);
+  border-color: transparent;
+  min-height: 44px;
+}
+.col-list .search input:focus {
+  border-color: var(--border);
 }

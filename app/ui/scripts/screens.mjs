@@ -14,7 +14,7 @@ mkdirSync(out, { recursive: true });
 const PORT = 4173;
 const BASE = `http://localhost:${PORT}/`;
 
-const MAIN = { width: 1280, height: 800 };
+const MAIN = process.env.SCREENS_WIDE ? { width: 1440, height: 900 } : { width: 1280, height: 800 };
 const PAGES = [
   "home",
   "approvals",

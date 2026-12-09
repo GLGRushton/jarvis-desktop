@@ -13,7 +13,7 @@ import type { Catalog } from "../data/types";
 import { useCore } from "../data/useCore";
 import { openApproval } from "../pages/Approvals";
 import { AccountSection, AppearanceSection, VoiceSection } from "../pages/Settings";
-import { whoAsked } from "../state/approvals";
+import { leftMs, titleOf } from "../state/approvals";
 import { useAddress, useCaption, useNow, usePending, useShortWindow } from "../state/hooks";
 import { href, type Route } from "../state/route";
 import { useDesk } from "../state/runtime";
@@ -31,8 +31,7 @@ function Held() {
       <Icon name="hourglass" size={18} stroke={2} />
       <span>
         <b>{pending.length === 1 ? "1 thing needs your yes" : `${pending.length} things need your yes`}:</b>{" "}
-        {first.summary} <span className="dim">({whoAsked(first)})</span> ·{" "}
-        <span className="mono">{countdown(Date.parse(first.expiresAt) - at)} left</span>
+        {titleOf(first)} · <span className="mono">{countdown(leftMs(first, at))} left</span>
         {note ? <span className="tone-bad small"> {note}</span> : null}
       </span>
       <button type="button" className="btn pri" onClick={async () => setNote(await openApproval(first.id))}>

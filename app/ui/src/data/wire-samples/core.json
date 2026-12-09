@@ -1,0 +1,884 @@
+{
+  "approvals": {
+    "approvals": [
+      {
+        "id": "A3",
+        "verb": "Upgrade the plugin",
+        "targets": ["timers at dddddddddddd"],
+        "kind": "plugin-upgrade",
+        "state": "pending",
+        "createdAt": "2026-12-08T12:00:00.000Z",
+        "expiresAt": "2026-12-09T12:00:00.000Z",
+        "risk": null,
+        "riskTitle": null
+      },
+      {
+        "id": "A2",
+        "verb": "Unlock",
+        "targets": ["Door 2"],
+        "kind": "protected-action",
+        "state": "pending",
+        "createdAt": "2026-12-08T12:00:00.000Z",
+        "expiresAt": "2026-12-08T12:02:00.000Z",
+        "risk": "critical",
+        "riskTitle": "Makes the house less secure"
+      },
+      {
+        "id": "A1",
+        "verb": "Unlock",
+        "targets": ["Door 1"],
+        "kind": "protected-action",
+        "state": "pending",
+        "createdAt": "2026-12-08T12:00:00.000Z",
+        "expiresAt": "2026-12-08T12:02:00.000Z",
+        "risk": "critical",
+        "riskTitle": "Makes the house less secure"
+      }
+    ]
+  },
+  "approvals_A1": {
+    "id": "A1",
+    "kind": "protected-action",
+    "verb": "Unlock",
+    "targets": ["Door 1"],
+    "risks": [
+      {
+        "title": "Makes the house less secure",
+        "detail": "Approving unlocks or opens a door, gate, garage door, window or valve, changes the alarm to another mode, or works a siren, a camera or another protected device. It stays that way until someone puts it back."
+      }
+    ],
+    "state": "pending",
+    "askedBy": {
+      "kind": "household",
+      "via": "ha_session"
+    },
+    "createdAt": "2026-12-08T12:00:00.000Z",
+    "expiresAt": "2026-12-08T12:02:00.000Z",
+    "outcome": null,
+    "turnId": "T-satellite",
+    "mayDecide": false,
+    "wantsCode": true
+  },
+  "approvals_upgrade": {
+    "id": "A3",
+    "kind": "plugin-upgrade",
+    "verb": "Upgrade the plugin",
+    "targets": ["timers at dddddddddddd"],
+    "risks": [],
+    "state": "pending",
+    "askedBy": {
+      "kind": "owner",
+      "via": "ha_session"
+    },
+    "createdAt": "2026-12-08T12:00:00.000Z",
+    "expiresAt": "2026-12-09T12:00:00.000Z",
+    "outcome": null,
+    "turnId": null,
+    "mayDecide": true,
+    "wantsCode": false
+  },
+  "budget": {
+    "month": "2026-12",
+    "rung": 0,
+    "capMicroUsd": 100000000,
+    "totalMicroUsd": 7000000,
+    "byLane": {
+      "quick": 7000000,
+      "background": 0,
+      "eval": 0
+    },
+    "spendLimitHit": false,
+    "next": {
+      "rung": 1,
+      "atMicroUsd": 60000000,
+      "remainingMicroUsd": 53000000,
+      "effect": "Evals weekly or on the cheap model; consolidation through Batches only."
+    }
+  },
+  "candidates": {
+    "acceptedThisWeek": 0,
+    "weeklyLimit": 5,
+    "nextAcceptanceMs": null,
+    "chainProblems": [],
+    "waiting": [],
+    "decided": []
+  },
+  "changelog": {
+    "kept": 2,
+    "changes": [
+      {
+        "id": "C-undone:revert",
+        "proposalId": "C-undone",
+        "entry": "revert",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "reverted",
+        "reason": null,
+        "title": "Kitchen timers",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": null
+      },
+      {
+        "id": "C-skill",
+        "proposalId": "C-skill",
+        "entry": "proposal",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "kept",
+        "reason": "trial_passed",
+        "title": "Say the tide",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": {
+          "can": false,
+          "why": "skill"
+        }
+      },
+      {
+        "id": "C-timers",
+        "proposalId": "C-timers",
+        "entry": "proposal",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "kept",
+        "reason": "trial_passed",
+        "title": "Kitchen timers",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": {
+          "can": true
+        }
+      },
+      {
+        "id": "C-ended",
+        "proposalId": "C-ended",
+        "entry": "proposal",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "rejected",
+        "reason": "gate_failed",
+        "title": "Bin day",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": null
+      }
+    ]
+  },
+  "evals": {
+    "runs": [
+      {
+        "id": "R1",
+        "atMs": 1796731195000,
+        "trigger": "manual",
+        "mode": "cassette",
+        "coreVersion": "test",
+        "costMicroUsd": 10,
+        "passed": 1,
+        "failed": 0,
+        "notScored": 0
+      }
+    ]
+  },
+  "gaps": {
+    "gaps": [
+      {
+        "key": "garage open",
+        "count": 1,
+        "counted": 0,
+        "firstMs": 1796731199000,
+        "lastMs": 1796731199000,
+        "latest": "open the garage",
+        "missing": "no_tool",
+        "suggestedRung": null,
+        "offer": false
+      }
+    ]
+  },
+  "health": {
+    "imageTag": "test-tag",
+    "integrationVersion": "1.0.0",
+    "budget": {
+      "monthToDateMicroUsd": 7000000,
+      "rung": 0
+    },
+    "safeMode": false,
+    "exposure": null,
+    "startupAudit": null,
+    "lastSweepMs": null,
+    "lastEvalRunMs": 1796731195000,
+    "disk": null,
+    "signals": null,
+    "nowMs": 1796731200000
+  },
+  "member_approvals": {
+    "approvals": [
+      {
+        "id": "A1",
+        "verb": "Unlock",
+        "targets": ["Door 1"],
+        "kind": "protected-action",
+        "state": "pending",
+        "createdAt": "2026-12-08T12:00:00.000Z",
+        "expiresAt": "2026-12-08T12:02:00.000Z",
+        "risk": "critical",
+        "riskTitle": "Makes the house less secure"
+      }
+    ]
+  },
+  "member_approvals_A1": {
+    "id": "A1",
+    "kind": "protected-action",
+    "verb": "Unlock",
+    "targets": ["Door 1"],
+    "risks": [
+      {
+        "title": "Makes the house less secure",
+        "detail": "Approving unlocks or opens a door, gate, garage door, window or valve, changes the alarm to another mode, or works a siren, a camera or another protected device. It stays that way until someone puts it back."
+      }
+    ],
+    "state": "pending",
+    "askedBy": {
+      "kind": "household",
+      "via": "ha_session"
+    },
+    "createdAt": "2026-12-08T12:00:00.000Z",
+    "expiresAt": "2026-12-08T12:02:00.000Z",
+    "outcome": null,
+    "turnId": null,
+    "mayDecide": true,
+    "wantsCode": true
+  },
+  "member_changelog": {
+    "kept": 2,
+    "changes": [
+      {
+        "id": "C-undone:revert",
+        "proposalId": "C-undone",
+        "entry": "revert",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "reverted",
+        "reason": null,
+        "title": "Kitchen timers",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": null
+      },
+      {
+        "id": "C-skill",
+        "proposalId": "C-skill",
+        "entry": "proposal",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "kept",
+        "reason": "trial_passed",
+        "title": "Say the tide",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": null
+      },
+      {
+        "id": "C-timers",
+        "proposalId": "C-timers",
+        "entry": "proposal",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "kept",
+        "reason": "trial_passed",
+        "title": "Kitchen timers",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": null
+      },
+      {
+        "id": "C-ended",
+        "proposalId": "C-ended",
+        "entry": "proposal",
+        "at": "2026-12-08T10:00:00.000Z",
+        "state": "rejected",
+        "reason": "gate_failed",
+        "title": "Bin day",
+        "subject": {
+          "kind": "plugin",
+          "name": "timers"
+        },
+        "revert": null
+      }
+    ]
+  },
+  "member_turns": {
+    "turns": [
+      {
+        "id": "T-draft",
+        "startedMs": 1796731200000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "satellite",
+        "principal": "owner",
+        "firstSpeakableMs": null,
+        "fullReplyMs": null,
+        "costMicroUsd": null,
+        "room": null,
+        "said": null,
+        "reply": null,
+        "wordsPrivate": false
+      },
+      {
+        "id": "T-owner",
+        "startedMs": 1796731199000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "ha_session",
+        "principal": "household",
+        "firstSpeakableMs": 900,
+        "fullReplyMs": 1800,
+        "costMicroUsd": 1500,
+        "room": null,
+        "said": null,
+        "reply": null,
+        "wordsPrivate": true
+      },
+      {
+        "id": "T-adult",
+        "startedMs": 1796731199000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "ha_session",
+        "principal": "household",
+        "firstSpeakableMs": 900,
+        "fullReplyMs": 1800,
+        "costMicroUsd": 1500,
+        "room": null,
+        "said": "Turn on the kettle (T-adult)",
+        "reply": "The kettle is on, sir.",
+        "wordsPrivate": false
+      },
+      {
+        "id": "T-satellite",
+        "startedMs": 1796731199000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "satellite",
+        "principal": "household",
+        "firstSpeakableMs": 900,
+        "fullReplyMs": 1800,
+        "costMicroUsd": 1500,
+        "room": null,
+        "said": "Turn on the kettle (T-satellite)",
+        "reply": "The kettle is on, sir.",
+        "wordsPrivate": false
+      }
+    ],
+    "nextBefore": null
+  },
+  "member_whoami": {
+    "isOwner": false,
+    "name": null,
+    "uiMode": "simple"
+  },
+  "plugins": {
+    "canFetch": true,
+    "running": [
+      {
+        "plugin": "timers",
+        "commit": "cccccccccccccccccccccccccccccccccccccccc",
+        "screens": true,
+        "status": "active",
+        "tools": ["timer_set"],
+        "upgradeWaiting": {
+          "approvalId": "A3",
+          "commit": "dddddddddddddddddddddddddddddddddddddddd"
+        }
+      },
+      {
+        "plugin": "shopping",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "screens": false,
+        "status": "trial",
+        "tools": [],
+        "upgradeWaiting": null
+      }
+    ],
+    "waiting": [
+      {
+        "approvalId": "A3",
+        "kind": "upgrade",
+        "plugin": "timers",
+        "commit": "dddddddddddddddddddddddddddddddddddddddd",
+        "previous": "cccccccccccccccccccccccccccccccccccccccc",
+        "tools": ["timer_set"],
+        "expiresAt": "2026-12-09T12:00:00.000Z"
+      }
+    ]
+  },
+  "proposals": {
+    "selfChange": "open",
+    "frozen": null,
+    "shut": null,
+    "loop": {
+      "promotionsLeft": 2,
+      "paused": null
+    },
+    "trial": {
+      "kind": "running",
+      "proposalId": "P-trial",
+      "id": "TR1",
+      "subject": {
+        "kind": "plugin",
+        "name": "timers",
+        "commit": "cccccccccccccccccccccccccccccccccccccccc"
+      },
+      "startedAt": "2026-12-07T12:00:00.000Z",
+      "endsAt": "2026-12-14T12:00:00.000Z",
+      "relevantTurns": 12,
+      "hardSignals": 1,
+      "extended": false
+    },
+    "proposals": [
+      {
+        "id": "P-gate",
+        "title": "Open the garage",
+        "state": "awaiting_approval",
+        "reason": null,
+        "held": null,
+        "tier": 2,
+        "rung": 5,
+        "subject": {
+          "kind": "plugin",
+          "name": "timers",
+          "commit": "dddddddddddddddddddddddddddddddddddddddd"
+        },
+        "createdAt": "2026-12-07T12:00:00.000Z",
+        "updatedAt": "2026-12-08T11:00:00.000Z",
+        "expiresAt": "2026-12-09T12:00:00.000Z",
+        "origin": {
+          "kind": "gap",
+          "groupKey": "95ab8d872c1d8c4b4cc99de3d5014125bcb6527b3357afbb853e3233c0f698b7",
+          "turnIds": ["T-satellite"]
+        },
+        "noticed": "open the garage",
+        "waitingForPlanTap": false,
+        "plan": null,
+        "gate": {
+          "reportId": "G1",
+          "outcome": "awaiting_approval",
+          "attempt": 1,
+          "checksPassed": 13,
+          "checksFailed": 0,
+          "checksTotal": 15,
+          "goldenBefore": 40,
+          "goldenAfter": 39,
+          "regressed": 1,
+          "fixed": 1,
+          "reviewer": "no_objection"
+        },
+        "trial": null,
+        "waitingApprovalIds": ["A3"]
+      },
+      {
+        "id": "P-trial",
+        "title": "Kitchen timers",
+        "state": "on_trial",
+        "reason": null,
+        "held": null,
+        "tier": 1,
+        "rung": 5,
+        "subject": {
+          "kind": "plugin",
+          "name": "timers",
+          "commit": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "createdAt": "2026-12-07T12:00:00.000Z",
+        "updatedAt": "2026-12-08T11:00:00.000Z",
+        "expiresAt": null,
+        "origin": {
+          "kind": "owner_request",
+          "turnId": "T-owner"
+        },
+        "noticed": null,
+        "waitingForPlanTap": false,
+        "plan": null,
+        "gate": null,
+        "trial": {
+          "id": "TR1",
+          "subject": {
+            "kind": "plugin",
+            "name": "timers",
+            "commit": "cccccccccccccccccccccccccccccccccccccccc"
+          },
+          "startedAt": "2026-12-07T12:00:00.000Z",
+          "endsAt": "2026-12-14T12:00:00.000Z",
+          "relevantTurns": 12,
+          "hardSignals": 1,
+          "extended": false
+        },
+        "waitingApprovalIds": []
+      },
+      {
+        "id": "P-plan",
+        "title": null,
+        "state": "awaiting_plan_approval",
+        "reason": null,
+        "held": null,
+        "tier": null,
+        "rung": 5,
+        "subject": null,
+        "createdAt": "2026-12-07T12:00:00.000Z",
+        "updatedAt": "2026-12-08T11:00:00.000Z",
+        "expiresAt": null,
+        "origin": {
+          "kind": "replan",
+          "proposalId": "P-ended"
+        },
+        "noticed": null,
+        "waitingForPlanTap": false,
+        "plan": {
+          "approvalId": "PA1",
+          "title": "Bin day, again",
+          "name": "bins",
+          "summary": "Says which bin goes out."
+        },
+        "gate": null,
+        "trial": null,
+        "waitingApprovalIds": []
+      },
+      {
+        "id": "P-lesson",
+        "title": null,
+        "state": "noticed",
+        "reason": null,
+        "held": null,
+        "tier": null,
+        "rung": 5,
+        "subject": null,
+        "createdAt": "2026-12-07T12:00:00.000Z",
+        "updatedAt": "2026-12-08T11:00:00.000Z",
+        "expiresAt": null,
+        "origin": {
+          "kind": "lesson",
+          "lessonId": "L1"
+        },
+        "noticed": "correction: Bins go out on Tuesday",
+        "waitingForPlanTap": true,
+        "plan": null,
+        "gate": null,
+        "trial": null,
+        "waitingApprovalIds": []
+      },
+      {
+        "id": "P-ended",
+        "title": "Bin day",
+        "state": "rejected",
+        "reason": "gate_failed",
+        "held": null,
+        "tier": null,
+        "rung": 5,
+        "subject": null,
+        "createdAt": "2026-12-07T12:00:00.000Z",
+        "updatedAt": "2026-12-08T11:00:00.000Z",
+        "expiresAt": null,
+        "origin": {
+          "kind": "owner_request",
+          "turnId": "T-owner"
+        },
+        "noticed": null,
+        "waitingForPlanTap": false,
+        "plan": null,
+        "gate": null,
+        "trial": null,
+        "waitingApprovalIds": []
+      }
+    ]
+  },
+  "turn_T-adult": {
+    "id": "T-adult",
+    "startedMs": 1796731199000,
+    "lane": "quick",
+    "status": "ok",
+    "source": "ha_session",
+    "principal": "household",
+    "band": null,
+    "room": null,
+    "thread": null,
+    "route": null,
+    "rung": null,
+    "hedge": null,
+    "winner": null,
+    "firstTokenMs": null,
+    "firstSpeakableMs": 900,
+    "fullReplyMs": 1800,
+    "modelCalls": null,
+    "toolCalls": null,
+    "costMicroUsd": 1500,
+    "coreVersion": "test",
+    "contentVisible": false,
+    "contentRemoved": false,
+    "spans": [
+      {
+        "name": "turn",
+        "offsetMs": 0,
+        "tookMs": 1,
+        "status": "ok",
+        "errorType": null,
+        "model": null,
+        "tool": null,
+        "attrs": null
+      },
+      {
+        "name": "jarvis.content",
+        "offsetMs": 0,
+        "tookMs": 0,
+        "status": "ok",
+        "errorType": null,
+        "model": null,
+        "tool": null,
+        "attrs": null
+      },
+      {
+        "name": "jarvis.content",
+        "offsetMs": 0,
+        "tookMs": 0,
+        "status": "ok",
+        "errorType": null,
+        "model": null,
+        "tool": null,
+        "attrs": null
+      }
+    ],
+    "content": []
+  },
+  "turn_T-owner": {
+    "id": "T-owner",
+    "startedMs": 1796731199000,
+    "lane": "quick",
+    "status": "ok",
+    "source": "ha_session",
+    "principal": "household",
+    "band": null,
+    "room": null,
+    "thread": null,
+    "route": null,
+    "rung": null,
+    "hedge": null,
+    "winner": null,
+    "firstTokenMs": null,
+    "firstSpeakableMs": 900,
+    "fullReplyMs": 1800,
+    "modelCalls": null,
+    "toolCalls": null,
+    "costMicroUsd": 1500,
+    "coreVersion": "test",
+    "contentVisible": true,
+    "contentRemoved": false,
+    "spans": [
+      {
+        "name": "turn",
+        "offsetMs": 0,
+        "tookMs": 1,
+        "status": "ok",
+        "errorType": null,
+        "model": null,
+        "tool": null,
+        "attrs": "{\"a\":\"ADULT-SAID-secret-kettle-words-attr\"}"
+      },
+      {
+        "name": "jarvis.content",
+        "offsetMs": 0,
+        "tookMs": 0,
+        "status": "ok",
+        "errorType": null,
+        "model": null,
+        "tool": null,
+        "attrs": "{\"jarvis.content.kind\":\"transcript\"}"
+      },
+      {
+        "name": "jarvis.content",
+        "offsetMs": 0,
+        "tookMs": 0,
+        "status": "ok",
+        "errorType": null,
+        "model": null,
+        "tool": null,
+        "attrs": "{\"jarvis.content.kind\":\"reply\"}"
+      }
+    ],
+    "content": [
+      {
+        "span": "turn",
+        "text": "T-owner:ADULT-SAID-secret-kettle-words"
+      },
+      {
+        "span": "jarvis.content",
+        "text": "Turn on the kettle (T-owner)"
+      },
+      {
+        "span": "jarvis.content",
+        "text": "The kettle is on, sir."
+      }
+    ]
+  },
+  "turns": {
+    "turns": [
+      {
+        "id": "T-draft",
+        "startedMs": 1796731200000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "satellite",
+        "principal": "owner",
+        "firstSpeakableMs": null,
+        "fullReplyMs": null,
+        "costMicroUsd": null,
+        "room": null,
+        "said": null,
+        "reply": null,
+        "wordsPrivate": false
+      },
+      {
+        "id": "T-owner",
+        "startedMs": 1796731199000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "ha_session",
+        "principal": "household",
+        "firstSpeakableMs": 900,
+        "fullReplyMs": 1800,
+        "costMicroUsd": 1500,
+        "room": null,
+        "said": "Turn on the kettle (T-owner)",
+        "reply": "The kettle is on, sir.",
+        "wordsPrivate": false
+      },
+      {
+        "id": "T-adult",
+        "startedMs": 1796731199000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "ha_session",
+        "principal": "household",
+        "firstSpeakableMs": 900,
+        "fullReplyMs": 1800,
+        "costMicroUsd": 1500,
+        "room": null,
+        "said": null,
+        "reply": null,
+        "wordsPrivate": true
+      },
+      {
+        "id": "T-satellite",
+        "startedMs": 1796731199000,
+        "lane": "quick",
+        "status": "ok",
+        "source": "satellite",
+        "principal": "household",
+        "firstSpeakableMs": 900,
+        "fullReplyMs": 1800,
+        "costMicroUsd": 1500,
+        "room": null,
+        "said": "Turn on the kettle (T-satellite)",
+        "reply": "The kettle is on, sir.",
+        "wordsPrivate": false
+      }
+    ],
+    "nextBefore": null
+  },
+  "whoami": {
+    "isOwner": true,
+    "name": null,
+    "uiMode": "full"
+  },
+  "home": {
+    "temperature": {
+      "value": 19.5,
+      "unit": "°C",
+      "where": "inside"
+    },
+    "memory": true,
+    "guest": true,
+    "locks": {
+      "total": 3,
+      "notLocked": 1,
+      "unknown": 0
+    },
+    "people": {
+      "count": 2,
+      "occupied": true
+    }
+  },
+  "member_home": {
+    "temperature": {
+      "value": 7,
+      "unit": "°C",
+      "where": "outside"
+    },
+    "memory": true
+  },
+  "memory": {
+    "role": "owner",
+    "pending": [
+      {
+        "id": "F2",
+        "text": "Is away next week.",
+        "kind": "event",
+        "learnt": "2026-12-08T11:00:00.000Z"
+      }
+    ],
+    "active": [
+      {
+        "id": "F1",
+        "text": "Likes tea with oat milk.",
+        "kind": "preference",
+        "learnt": "2026-12-07T09:00:00.000Z"
+      }
+    ]
+  },
+  "health_running": {
+    "imageTag": "test-tag",
+    "integrationVersion": "1.0.0",
+    "budget": {
+      "monthToDateMicroUsd": 7000000,
+      "rung": 0
+    },
+    "safeMode": false,
+    "exposure": {
+      "ok": true,
+      "checkedAtMs": 1796700000000
+    },
+    "startupAudit": {
+      "ok": true,
+      "notices": [],
+      "checkedAtMs": 1796700000000
+    },
+    "lastSweepMs": 1796700000000,
+    "lastEvalRunMs": 1796731195000,
+    "disk": {
+      "used": 0.5,
+      "alertFraction": 0.8
+    },
+    "signals": {
+      "lastRunMs": 1796700000000,
+      "overrides": "soft",
+      "detectors": ["tool_error@1"],
+      "weeks": [
+        {
+          "week": "2026-12-07",
+          "lane": "quick",
+          "turns": 10,
+          "flagged": 1,
+          "rates": {
+            "tool_error": 0.1
+          }
+        }
+      ]
+    },
+    "nowMs": 1796731200000
+  }
+}

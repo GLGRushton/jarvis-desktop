@@ -9,7 +9,7 @@ import { RiskBadge } from "../components/ui";
 import { HOUSE_PAGES } from "../data/routes";
 import { errorText } from "../shell/bridge";
 import { shell, soft } from "../shell/commands";
-import { severityOf, whoAsked } from "../state/approvals";
+import { leftMs, lineOf, severityOf, titleOf } from "../state/approvals";
 import { desk } from "../state/desk";
 import { useCaption, useNow, usePending } from "../state/hooks";
 import { applyQuiet, useDesk } from "../state/runtime";
@@ -140,12 +140,12 @@ export function Flyout() {
                   onClick={() => void soft(() => shell.openHousePage(HOUSE_PAGES.approval(a.id)))}
                 >
                   <span>
-                    <b>{a.summary}</b>
+                    <b>{titleOf(a)}</b>
                     <span className="small dim">
-                      <RiskBadge severity={severityOf(a)} /> {whoAsked(a).split(" · ")[0]}
+                      <RiskBadge severity={severityOf(a)} /> {lineOf(a)}
                     </span>
                   </span>
-                  <span className="mono small">{countdown(Date.parse(a.expiresAt) - at)}</span>
+                  <span className="mono small">{countdown(leftMs(a, at))}</span>
                 </button>
               </li>
             ))}

@@ -1,7 +1,8 @@
 // What the summon bar offers for a query: ask Jarvis, jump to a page, an approval waiting, a recent
 // line. Pure (tested in suggest.test.ts).
 
-import type { Approval } from "../data/types";
+import type { ApprovalRow } from "../data/types";
+import { titleOf } from "../state/approvals";
 import type { Line } from "../state/desk";
 
 export interface Suggestion {
@@ -73,7 +74,7 @@ export const JUMPS: { id: string; path: string; title: string; words: string[] }
 
 export function suggestions(
   query: string,
-  pending: readonly Approval[],
+  pending: readonly ApprovalRow[],
   lines: readonly Line[],
   opts: { simple?: boolean } = {},
 ): Suggestion[] {
@@ -105,7 +106,7 @@ export function suggestions(
         j.id === "approvals" && pending.length > 0
           ? pending
               .slice(0, 3)
-              .map((a) => a.summary)
+              .map((a) => titleOf(a))
               .join(" · ")
           : "Opens the Jarvis window",
       path: j.path,
@@ -116,7 +117,7 @@ export function suggestions(
       out.push({
         kind: "approval",
         id: `apr-${a.id}`,
-        title: `Needs your yes: ${a.summary}`,
+        title: `Needs your yes: ${titleOf(a)}`,
         detail: "Opens the house's approval page",
         approvalId: a.id,
       });

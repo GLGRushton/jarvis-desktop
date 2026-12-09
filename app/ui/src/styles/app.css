@@ -507,13 +507,13 @@ pre.code {
   min-height: 0;
 }
 .rail {
-  width: 216px;
+  width: 234px;
   flex: none;
   border-right: 1px solid var(--hairline);
-  padding: var(--sp-4) var(--sp-3);
+  padding: 20px 12px var(--sp-3);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   background: var(--bg-deep);
   overflow-y: auto;
 }
@@ -534,12 +534,12 @@ pre.code {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  min-height: 36px;
-  padding: 0 var(--sp-3);
+  min-height: 42px;
+  padding: 0 14px;
   border-radius: var(--r-sm);
   color: var(--text-2);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;
 }
 .nav:hover {
   background: var(--raised);

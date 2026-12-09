@@ -16,7 +16,7 @@ export interface Bar {
 
 export function kindOf(name: string): SpanKind {
   if (name.startsWith("invoke_agent")) return "root";
-  if (name.startsWith("chat ")) return "model";
+  if (name === "chat" || name.startsWith("chat ")) return "model";
   if (name.startsWith("execute_tool") || name === "jarvis.prefetch") return "tool";
   if (name.startsWith("jarvis.policy") || name === "jarvis.approval") return "policy";
   if (name.startsWith("jarvis.actuation")) return "house";
@@ -24,41 +24,34 @@ export function kindOf(name: string): SpanKind {
   return "other";
 }
 
-/** Depth-first order (children after their parent, by start time), with positions. */
+/** Bookkeeping spans the core writes that say nothing about what happened. */
+const QUIET = new Set(["jarvis.content", "jarvis.screen"]);
+
+/**
+ * The core's spans as bars, in start order. The core sends each span's offset from the turn's
+ * start and how long it took (no parent ids), so the turn's own span is the root and everything
+ * else sits one level under it.
+ */
 export function waterfall(spans: readonly Span[]): { bars: Bar[]; totalMs: number } {
-  if (spans.length === 0) return { bars: [], totalMs: 0 };
-  const start = Math.min(...spans.map((s) => s.startMs));
-  const end = Math.max(...spans.map((s) => s.endMs));
+  const shown = spans.filter((s) => !QUIET.has(s.name));
+  if (shown.length === 0) return { bars: [], totalMs: 0 };
+  const start = Math.min(...shown.map((s) => s.offsetMs));
+  const end = Math.max(...shown.map((s) => s.offsetMs + s.tookMs));
   const total = Math.max(1, end - start);
-  const ids = new Set(spans.map((s) => s.spanId));
-  const children = new Map<string | null, Span[]>();
-  for (const s of spans) {
-    const parent = s.parentSpanId && ids.has(s.parentSpanId) ? s.parentSpanId : null;
-    const list = children.get(parent) ?? [];
-    list.push(s);
-    children.set(parent, list);
-  }
-  for (const list of children.values()) list.sort((a, b) => a.startMs - b.startMs);
-  const bars: Bar[] = [];
-  const seen = new Set<string>();
-  const walk = (parent: string | null, depth: number) => {
-    for (const s of children.get(parent) ?? []) {
-      if (seen.has(s.spanId)) continue;
-      seen.add(s.spanId);
-      bars.push({
-        span: s,
-        depth,
-        kind: kindOf(s.name),
-        left: (s.startMs - start) / total,
-        width: Math.max(0.004, (s.endMs - s.startMs) / total),
-        durationMs: s.endMs - s.startMs,
-      });
-      walk(s.spanId, depth + 1);
-    }
-  };
-  walk(null, 0);
+  const bars = [...shown]
+    .sort((a, b) => a.offsetMs - b.offsetMs || kindRank(a) - kindRank(b))
+    .map((s) => ({
+      span: s,
+      depth: kindOf(s.name) === "root" ? 0 : 1,
+      kind: kindOf(s.name),
+      left: (s.offsetMs - start) / total,
+      width: Math.max(0.004, s.tookMs / total),
+      durationMs: s.tookMs,
+    }));
   return { bars, totalMs: end - start };
 }
+
+const kindRank = (s: Span) => (kindOf(s.name) === "root" ? 0 : 1);
 
 /** Median and 95th percentile of first-speech times, in ms (null when there are none). */
 export function percentiles(turns: readonly Turn[]): { p50: number | null; p95: number | null } {

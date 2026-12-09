@@ -1,0 +1,397 @@
+/* Plugin tiles and the docked screen (card D-8), drawn to the calm boards: Home's row of four
+   (HomeCalm) and the Your things grid (YourThingsCalm). The plugin's own parts inside them are the
+   core's renderer (vendor/jarvis-view/web/view/*.css); this file places them in the desk. */
+
+/* ── The tiles' island: a renderer root, but transparent and in the page's own type ── */
+.plugin-tiles.jv-root {
+  background: none;
+  font-size: var(--fs-body);
+}
+.pt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-4);
+}
+.pt-list-home {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.pt-list-things {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.pt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  color: var(--text);
+  min-inline-size: 0;
+}
+.pt:hover {
+  border-color: var(--border);
+}
+.pt-current {
+  border-color: var(--signal);
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+.pt-loading {
+  opacity: 0.6;
+}
+.plugin-tiles .pt-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-4);
+  flex: 1;
+  text-align: start;
+  inline-size: 100%;
+  padding: var(--sp-6) var(--sp-6) var(--sp-4);
+  border-radius: inherit;
+  color: inherit;
+}
+.pt-cap {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-2);
+  min-block-size: 20px;
+}
+.pt-icon {
+  display: inline-grid;
+  place-items: center;
+}
+.plugin-tiles .pt-icon .icon,
+.plugin-tiles .pt-cap > .icon {
+  inline-size: 16px;
+  block-size: 16px;
+}
+.pt-home .pt-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.pt-things .pt-name {
+  font-size: var(--fs-body);
+}
+.pt-badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--text);
+  background: var(--raised);
+  border-radius: var(--r-pill);
+  padding: 1px 7px;
+}
+.pt-things .pt-cap > .icon:last-child {
+  margin-inline-start: auto;
+  color: var(--text-3);
+  inline-size: 14px;
+  block-size: 14px;
+}
+.pt-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+.pt-things .pt-body {
+  margin-block-start: auto;
+}
+.pt-headline {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+.pt-home .pt-headline {
+  font-size: 1.25rem;
+}
+.pt-sub {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  line-height: var(--lh-ui);
+}
+.pt-home .pt-sub {
+  font-size: var(--fs-body);
+}
+
+/* What plays: the art and the words beside it (the Home board's Music card) */
+.pt-media {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.pt-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+.pt-art {
+  flex: none;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: var(--r-sm);
+  background:
+    radial-gradient(circle at 72% 30%, rgb(245 235 200 / 0.95) 0 5px, transparent 6px),
+    linear-gradient(160deg, #1b2a5a 0%, #3b3570 55%, #b0705e 100%);
+}
+.pt-home .pt-face-media .pt-headline {
+  font-size: var(--fs-body-touch);
+  font-weight: 600;
+}
+
+/* A countdown: what it is for, and the time, large (the Home board's Timers card) */
+.pt-timer-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.pt-label {
+  font-weight: 400;
+  font-size: var(--fs-body);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.pt-clock {
+  font-family: var(--font-mono);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
+}
+.pt-things .pt-clock {
+  font-size: var(--fs-lead);
+  color: var(--text);
+}
+.pt-bar {
+  display: block;
+  block-size: 4px;
+  border-radius: var(--r-pill);
+  background: var(--raised);
+  overflow: hidden;
+}
+.pt-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--signal);
+}
+.pt-w0 {
+  inline-size: 0%;
+}
+.pt-w5 {
+  inline-size: 5%;
+}
+.pt-w10 {
+  inline-size: 10%;
+}
+.pt-w15 {
+  inline-size: 15%;
+}
+.pt-w20 {
+  inline-size: 20%;
+}
+.pt-w25 {
+  inline-size: 25%;
+}
+.pt-w30 {
+  inline-size: 30%;
+}
+.pt-w35 {
+  inline-size: 35%;
+}
+.pt-w40 {
+  inline-size: 40%;
+}
+.pt-w45 {
+  inline-size: 45%;
+}
+.pt-w50 {
+  inline-size: 50%;
+}
+.pt-w55 {
+  inline-size: 55%;
+}
+.pt-w60 {
+  inline-size: 60%;
+}
+.pt-w65 {
+  inline-size: 65%;
+}
+.pt-w70 {
+  inline-size: 70%;
+}
+.pt-w75 {
+  inline-size: 75%;
+}
+.pt-w80 {
+  inline-size: 80%;
+}
+.pt-w85 {
+  inline-size: 85%;
+}
+.pt-w90 {
+  inline-size: 90%;
+}
+.pt-w95 {
+  inline-size: 95%;
+}
+.pt-w100 {
+  inline-size: 100%;
+}
+
+/* The one action, at the card's foot */
+.pt-foot {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-6) var(--sp-5);
+}
+.plugin-tiles .pt-foot .jv-btn {
+  border-radius: var(--r-sm);
+  min-block-size: 40px;
+  padding: 0 var(--sp-4);
+  font-weight: 500;
+}
+.plugin-tiles .pt-foot .jv-btn:hover {
+  background: var(--raised);
+}
+.plugin-tiles .pt-play {
+  inline-size: 48px;
+  block-size: 48px;
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+.plugin-tiles .pt-play:hover {
+  background: var(--signal);
+  filter: brightness(1.1);
+}
+.plugin-tiles .pt-play .icon {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.plugin-tiles .pt-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-block-size: 32px;
+  color: var(--signal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plugin-tiles .pt-open .icon {
+  inline-size: 12px;
+  block-size: 12px;
+}
+.plugin-tiles .pt-main:focus-visible,
+.plugin-tiles .pt-open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pt-home .pt-main {
+  min-block-size: 150px;
+}
+.pt-things .pt-main {
+  min-block-size: 190px;
+}
+
+/* The renderer's toast sits at the foot of the page, not across the whole window. */
+.plugin-tiles .jv-toast,
+.plugin-dock .jv-toast {
+  inset-inline: auto var(--sp-6);
+  inset-block-end: var(--sp-6);
+  max-inline-size: 420px;
+}
+
+/* ── Your things with a screen docked on the right ── */
+.things-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-inline-size: 0;
+}
+.page:has(> .things-docked) {
+  overflow: hidden;
+}
+.calm-page.things-docked {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  flex-direction: row;
+  block-size: 100%;
+}
+.things-docked > .things-main {
+  flex: 1;
+  overflow: auto;
+  padding: var(--sp-8) var(--sp-10) var(--sp-10);
+}
+.plugin-dock {
+  flex: none;
+  inline-size: clamp(340px, 34vw, 440px);
+  block-size: 100%;
+  overflow: auto;
+  border-inline-start: 1px solid var(--hairline);
+  background: var(--bg);
+  position: relative;
+}
+.plugin-dock > div,
+.plugin-dock-body {
+  min-block-size: 100%;
+  position: relative;
+}
+.plugin-dock .jv-screen {
+  min-block-size: 100%;
+  background: none;
+}
+/* The close sits where the board's panel has it; the header keeps clear of it. */
+.plugin-dock .jv-head {
+  padding-inline-end: 64px;
+}
+.plugin-close {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 12px;
+  z-index: 3;
+  inline-size: 44px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.plugin-close:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.plugin-close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.plugin-close .icon {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.plugin-wait {
+  min-block-size: 200px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt,
+  .plugin-dock * {
+    transition: none;
+    animation: none;
+  }
+}

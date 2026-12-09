@@ -1,8 +1,9 @@
 //! The core's read-only data through Home Assistant ingress (card D-6), as the signed-in person.
 //!
 //! Started by `house::restart` once there is a client, stopped on every restart, forgotten on
-//! sign-out and sign-in. Commands for the window: `core_get(route)` and
-//! `open_house_page(path)`; event `core_changed {topics}` from the core's invalidation stream.
+//! sign-out and sign-in. Commands for the window: `core_get(route)`, `core_act(tap)` (a tap on a
+//! plugin screen, card D-8), `core_image(route)` and `open_house_page(path)`; event
+//! `core_changed {topics}` from the core's invalidation stream.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -207,6 +208,32 @@ pub async fn get<R: Runtime>(app: &AppHandle<R>, route: &str) -> Result<Fetched,
         .await?
         .get_json(route)
         .await
+        .map_err(|e| e.code().to_owned())
+}
+
+/// `core_act`: one tap on a plugin screen, `{ref, key, value?}`, posted to `/ui/v1/act` as the
+/// signed-in person; the core's answer (`{result, toast?, undo?}`) comes back as it is. Anything
+/// that is not a tap is refused before a request is made.
+pub async fn act<R: Runtime>(
+    app: &AppHandle<R>,
+    tap: &serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let body = jarvis_core_client::act::tap_body(tap).ok_or(CoreError::RouteRefused.code())?;
+    client(app)
+        .await?
+        .act(jarvis_core_client::route::ACT_ROUTE, &body)
+        .await
+        .map_err(|e| e.code().to_owned())
+}
+
+/// `core_image`: one of a plugin screen's pictures from the core's image proxy, as a `data:` URL
+/// (the window's content security policy allows `img-src data:`).
+pub async fn image<R: Runtime>(app: &AppHandle<R>, route: &str) -> Result<String, String> {
+    client(app)
+        .await?
+        .get_image(route)
+        .await
+        .map(|p| p.data_url())
         .map_err(|e| e.code().to_owned())
 }
 

@@ -1,88 +1,99 @@
-// Your things (calm board "Your things: six plugin tiles"): at most six tiles, each a plugin's name
-// and one line; a tile opens the plugin's page in a sheet. The plugin view renderer is card D-8:
-// until it lands the sheet says what the plugin does and how to ask for it, nothing greyed out.
+// Your things (calm board "Your things: six plugin tiles"): at most six tiles, each its plugin's own
+// tile (card D-8). A tap docks the plugin's primary screen (its first with a desktop panel) on the
+// right, drawn by the core's renderer; a second tap on another replaces it. New plugins appear
+// when the catalogue changes (`plugins_changed`), without a release of the app.
 
-import { Drawer } from "../components/calm";
-import { Icon } from "../components/Icon";
+import { useMemo } from "react";
 import { Empty, Loaded, StaleNote } from "../components/ui";
-import { ROUTES } from "../data/routes";
-import type { Catalog, CatalogEntry } from "../data/types";
 import { useCore } from "../data/useCore";
+import { primaryScreen, screenById } from "../plugins/catalog";
+import { Island } from "../plugins/Island";
+import type { PanelProps, TilesProps } from "../plugins/island-api";
+import { thingOf, thingPath } from "../plugins/paths";
+import { MAX_THINGS, thingsLine } from "../plugins/things";
+import { useThings } from "../plugins/useThings";
 import { useAddress } from "../state/hooks";
-import { href, navigate } from "../state/route";
-import { pluginIcon } from "./Home";
+import { navigate } from "../state/route";
 
 /** Contract 4.6: at most six tiles for everyone. */
-export const TILE_LIMIT = 6;
+export const TILE_LIMIT = MAX_THINGS;
 
-function line(p: CatalogEntry): string {
-  const cmd = p.commands?.[0]?.title;
-  if (cmd) return `Try: “${cmd.toLowerCase()}”`;
-  const screen = p.screens?.[0]?.title;
-  return screen && screen !== p.title ? screen : "Ask Jarvis";
+function Docked({ props }: { props: Omit<PanelProps, "reply" | "onRetry"> }) {
+  const read = useCore<unknown>(`${props.screen.url}?size=regular`);
+  const reply = read.result ? read.result.data : read.error ? null : undefined;
+  const panel = useMemo(
+    (): PanelProps => ({
+      ...props,
+      reply,
+      stale: props.stale || Boolean(read.result?.stale),
+      onRetry: read.reload,
+    }),
+    [props, reply, read.result?.stale, read.reload],
+  );
+  return (
+    <aside className="plugin-dock wide-panel" aria-label={`${props.plugin.title}, docked`}>
+      <Island kind="panel" props={panel} key={props.screen.url} />
+    </aside>
+  );
 }
 
 export function ThingsPage({ plugin }: { plugin: string | null }) {
-  const entry = useCore<Catalog>(ROUTES.catalog);
+  const things = useThings();
   const address = useAddress();
   const sir = address ? `, ${address}` : "";
+  const want = thingOf(plugin);
+  const open = things.plugins?.find((p) => p.plugin === want?.plugin) ?? null;
+  const screen = open
+    ? ((want?.screen ? screenById(open, want.screen) : undefined) ?? primaryScreen(open) ?? null)
+    : null;
+  const shown = useMemo(() => things.slots.slice(0, TILE_LIMIT), [things.slots]);
+  const off = shown.filter((s) => s.failed).length;
+  const tiles = useMemo(
+    (): TilesProps => ({
+      variant: "things",
+      slots: shown,
+      stale: things.stale,
+      mode: "full",
+      current: open && screen ? open.plugin : null,
+      open: (p, s) => navigate(thingPath(p, s)),
+    }),
+    [shown, things.stale, open, screen],
+  );
+  const dock = useMemo(
+    () =>
+      open && screen
+        ? {
+            plugin: open,
+            screen,
+            stale: things.stale,
+            mode: "full" as const,
+            onClose: () => navigate("/things"),
+          }
+        : null,
+    [open, screen, things.stale],
+  );
   return (
-    <div className="calm-page things">
-      <header className="calm-head">
-        <h1 className="page-title">Your things</h1>
-        <p className="calm-line voice">All in hand{sir}.</p>
-      </header>
-      <StaleNote entry={entry} />
-      <Loaded entry={entry} reload={entry.reload} what="your things">
-        {(c) => {
-          const tiles = c.plugins.slice(0, TILE_LIMIT);
-          const open = c.plugins.find((p) => p.plugin === plugin);
-          return (
-            <>
-              {tiles.length === 0 ? (
-                <Empty>Nothing here yet. Plugins that draw a page appear by themselves.</Empty>
-              ) : (
-                <ul className="thing-grid">
-                  {tiles.map((t) => (
-                    <li key={t.plugin}>
-                      <a className="thing" href={href("things", t.plugin)} aria-label={`${t.title}: open`}>
-                        <span className="thing-name">
-                          <Icon name={pluginIcon(t)} size={16} />
-                          {t.title}
-                          <Icon name="chevron" size={14} className="thing-chev" />
-                        </span>
-                        <span className="thing-line small dim">{line(t)}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="small dim foot-note">
-                Pages come from each plugin and update with it. New ones appear here by themselves.
-              </p>
-              {open ? (
-                <Drawer label={open.title} head={<h2>{open.title}</h2>} onClose={() => navigate("/things")}>
-                  <p className="small dim">Drawn by the {open.title} plugin.</p>
-                  <p>
-                    Its page loads here once plugin pages arrive in Jarvis Desk. Until then it works by voice
-                    and in the summon bar.
-                  </p>
-                  {(open.commands ?? []).length > 0 ? (
-                    <ul className="quiet-list">
-                      {(open.commands ?? []).map((cmd) => (
-                        <li key={cmd.title}>“{cmd.title}”</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <a className="btn" href={href("things")}>
-                    Back to your things
-                  </a>
-                </Drawer>
-              ) : null}
-            </>
-          );
-        }}
-      </Loaded>
+    <div className={`calm-page things${dock ? " things-docked" : ""}`}>
+      <div className="things-main">
+        <header className="calm-head">
+          <h1 className="page-title">Your things</h1>
+          <p className="calm-line voice">{thingsLine(shown.length, off, sir)}</p>
+        </header>
+        <StaleNote entry={things.catalog} />
+        <Loaded entry={things.catalog} reload={things.reload} what="your things">
+          {() =>
+            shown.length === 0 ? (
+              <Empty>Nothing here yet. Plugins that draw a page appear by themselves.</Empty>
+            ) : (
+              <Island kind="tiles" props={tiles} className="things-tiles" />
+            )
+          }
+        </Loaded>
+        <p className="small dim foot-note">
+          Pages come from each plugin and update with it. New ones appear here by themselves.
+        </p>
+      </div>
+      {dock ? <Docked props={dock} /> : null}
     </div>
   );
 }

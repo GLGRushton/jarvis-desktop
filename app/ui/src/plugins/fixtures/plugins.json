@@ -1,0 +1,1862 @@
+{
+  "_meta": {
+    "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+    "ref": "v1.test-payload.test-signature"
+  },
+  "idle": {
+    "catalog": {
+      "status": 200,
+      "body": {
+        "vocabulary": "jarvis.view/1",
+        "mode": "full",
+        "role": "owner",
+        "plugins": [
+          {
+            "plugin": "media",
+            "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+            "title": "Music & books",
+            "icon": "music",
+            "accent": "cyan",
+            "tile": {
+              "url": "/ui/v1/tile/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "size": [
+                "1x1",
+                "2x1"
+              ]
+            },
+            "glance": {
+              "url": "/ui/v1/glance/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "kind": "now_playing"
+            },
+            "screens": [
+              {
+                "id": "player",
+                "title": "Music & books",
+                "url": "/ui/v1/view/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/player",
+                "desktop": {
+                  "panel": [
+                    "regular",
+                    "wide"
+                  ],
+                  "dock": "right"
+                },
+                "modes": [
+                  "full",
+                  "simple"
+                ]
+              },
+              {
+                "id": "browse",
+                "title": "Continue",
+                "url": "/ui/v1/view/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/browse",
+                "modes": [
+                  "full"
+                ]
+              }
+            ],
+            "commands": [],
+            "fallback": {
+              "ha_path": "/media-browser",
+              "label": "Open the music in Home Assistant"
+            }
+          },
+          {
+            "plugin": "shopping",
+            "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+            "title": "Shopping",
+            "icon": "cart",
+            "accent": "green",
+            "tile": {
+              "url": "/ui/v1/tile/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "size": [
+                "1x1",
+                "2x1"
+              ]
+            },
+            "screens": [
+              {
+                "id": "list",
+                "title": "Shopping",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/list",
+                "desktop": {
+                  "panel": [
+                    "regular",
+                    "wide"
+                  ],
+                  "dock": "right"
+                },
+                "modes": [
+                  "full",
+                  "simple",
+                  "store"
+                ]
+              },
+              {
+                "id": "store",
+                "title": "Shop mode",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/store",
+                "modes": [
+                  "store"
+                ]
+              },
+              {
+                "id": "staples",
+                "title": "Staples",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/staples",
+                "modes": [
+                  "full"
+                ]
+              },
+              {
+                "id": "item",
+                "title": "Item",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/item",
+                "modes": [
+                  "full"
+                ]
+              }
+            ],
+            "commands": [
+              {
+                "title": "Add to shopping list",
+                "tool": "ui_add",
+                "field": "text",
+                "action": {
+                  "call": "ui_add",
+                  "value_arg": "text",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              }
+            ],
+            "fallback": {
+              "ha_path": "/todo?entity_id=todo.shopping",
+              "label": "Open the list in Home Assistant"
+            }
+          },
+          {
+            "plugin": "timers",
+            "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+            "title": "Timers",
+            "icon": "timer",
+            "accent": "amber",
+            "tile": {
+              "url": "/ui/v1/tile/timers/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "size": [
+                "1x1"
+              ]
+            },
+            "glance": {
+              "url": "/ui/v1/glance/timers/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "kind": "countdown"
+            },
+            "screens": [
+              {
+                "id": "timers",
+                "title": "Timers & alarms",
+                "url": "/ui/v1/view/timers/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/timers",
+                "desktop": {
+                  "panel": [
+                    "compact",
+                    "regular"
+                  ],
+                  "dock": "right"
+                },
+                "modes": [
+                  "full",
+                  "simple"
+                ]
+              }
+            ],
+            "commands": [
+              {
+                "title": "Start a timer",
+                "tool": "ui_create",
+                "field": "text",
+                "action": {
+                  "call": "ui_create",
+                  "value_arg": "text",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "media.tile": {
+      "status": 200,
+      "body": {
+        "plugin": "media",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "tile",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Music & books",
+          "icon": "music",
+          "line": "No speakers set up"
+        }
+      }
+    },
+    "media.glance": {
+      "status": 200,
+      "body": {
+        "plugin": "media",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "glance",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Music & books",
+          "icon": "music",
+          "line": "No speakers set up"
+        }
+      }
+    },
+    "media.player": {
+      "status": 200,
+      "body": {
+        "plugin": "media",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.player",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Music & books"
+          },
+          "body": [
+            {
+              "type": "empty",
+              "text": "No speakers are set up yet."
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/media-browser",
+          "label": "Open the music in Home Assistant"
+        }
+      }
+    },
+    "shopping.tile": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "tile",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Shopping",
+          "line": "Fruit & veg, Meat & fish",
+          "badge": 4,
+          "icon": "cart",
+          "accent": "green",
+          "open": "list"
+        }
+      }
+    },
+    "shopping.list": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.list",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Shopping",
+            "subtitle": "4 to get",
+            "overflow": [
+              {
+                "label": "Shop mode",
+                "icon": "cart",
+                "action": {
+                  "open": "store",
+                  "present": "page"
+                }
+              },
+              {
+                "label": "Staples",
+                "mode": "full",
+                "action": {
+                  "open": "staples",
+                  "present": "page"
+                }
+              }
+            ]
+          },
+          "body": [
+            {
+              "type": "section",
+              "title": "Fruit & veg",
+              "sticky": true,
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "item-0001",
+                      "title": "Lemons",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "ui_act",
+                          "label": "Tick Lemons",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      },
+                      "open": {
+                        "open": "item",
+                        "present": "sheet",
+                        "params": {
+                          "item": "Lemons"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Meat & fish",
+              "sticky": true,
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "item-0002",
+                      "title": "Salmon fillets",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "ui_act",
+                          "label": "Tick Salmon fillets",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      },
+                      "open": {
+                        "open": "item",
+                        "present": "sheet",
+                        "params": {
+                          "item": "Salmon fillets"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Dairy & eggs",
+              "sticky": true,
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "item-0003",
+                      "title": "Oat milk",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "ui_act",
+                          "label": "Tick Oat milk",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      },
+                      "open": {
+                        "open": "item",
+                        "present": "sheet",
+                        "params": {
+                          "item": "Oat milk"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Other",
+              "sticky": true,
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "item-0004",
+                      "title": "Kitchen roll",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "ui_act",
+                          "label": "Tick Kitchen roll",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      },
+                      "open": {
+                        "open": "item",
+                        "present": "sheet",
+                        "params": {
+                          "item": "Kitchen roll"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "composer",
+              "label": "Add to the list",
+              "mic": true,
+              "preview_tool": "ui_preview",
+              "suggest": [],
+              "submit": {
+                "call": "ui_add",
+                "value_arg": "text",
+                "ref": "v1.test-payload.test-signature"
+              }
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "shopping.store": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.store",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Dairy",
+            "subtitle": "Aisle 3 of 7 · 13 left",
+            "back": true
+          },
+          "options": {
+            "keep_awake": true,
+            "large": true,
+            "hide_chrome": true
+          },
+          "body": [
+            {
+              "type": "progress",
+              "label": "Through the shop",
+              "value": 28,
+              "max": 100
+            },
+            {
+              "type": "notice",
+              "kind": "info",
+              "text": "Sam added eggs to Dairy",
+              "action": {
+                "label": "Go back",
+                "action": {
+                  "call": "ui_store_goto",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              }
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "type": "item",
+                  "id": "oat-milk",
+                  "title": "Oat milk",
+                  "qty": {
+                    "value": 2
+                  },
+                  "check": {
+                    "checked": false,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                },
+                {
+                  "type": "item",
+                  "id": "cheddar",
+                  "title": "Mature cheddar",
+                  "check": {
+                    "checked": false,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                },
+                {
+                  "type": "item",
+                  "id": "yoghurt",
+                  "title": "Greek yoghurt",
+                  "qty": {
+                    "value": 500,
+                    "unit": "g"
+                  },
+                  "check": {
+                    "checked": false,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                },
+                {
+                  "type": "item",
+                  "id": "eggs",
+                  "title": "Eggs",
+                  "qty": {
+                    "value": 12
+                  },
+                  "check": {
+                    "checked": true,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "actions",
+              "buttons": [
+                {
+                  "label": "Next aisle: Meat and fish",
+                  "style": "primary",
+                  "action": {
+                    "call": "ui_store_goto",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "Done shopping",
+                  "style": "quiet",
+                  "action": {
+                    "call": "ui_store_done",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "shopping.staples": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.staples",
+        "error": "error",
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "shopping.item": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.item",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Oat milk"
+          },
+          "body": [
+            {
+              "type": "input",
+              "label": "Quantity",
+              "kind": "number",
+              "value": 2,
+              "min": 1,
+              "max": 99,
+              "step": 1,
+              "action": {
+                "call": "update",
+                "value_arg": "quantity",
+                "optimistic": "qty",
+                "ref": "v1.test-payload.test-signature"
+              }
+            },
+            {
+              "type": "text",
+              "style": "caption",
+              "text": "Dairy · added by Sam, by voice in the kitchen, 18:04",
+              "importance": "detail"
+            },
+            {
+              "type": "actions",
+              "buttons": [
+                {
+                  "label": "Remove",
+                  "style": "danger",
+                  "action": {
+                    "call": "remove",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "Done",
+                  "style": "primary",
+                  "action": {
+                    "call": "ui_close",
+                    "label": "Done",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "timers.tile": {
+      "status": 200,
+      "body": {
+        "plugin": "timers",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "tile",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Timers",
+          "icon": "timer",
+          "accent": "amber",
+          "line": "Nothing running"
+        }
+      }
+    },
+    "timers.glance": {
+      "status": 200,
+      "body": {
+        "plugin": "timers",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "glance",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Timers",
+          "icon": "timer",
+          "accent": "amber",
+          "line": "Nothing running"
+        }
+      }
+    },
+    "timers.timers": {
+      "status": 200,
+      "body": {
+        "plugin": "timers",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.timers",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Timers & alarms"
+          },
+          "body": [
+            {
+              "type": "empty",
+              "text": "No timers or alarms. Ask Jarvis, or start one below."
+            },
+            {
+              "type": "composer",
+              "label": "New timer or alarm",
+              "placeholder": "Pasta 10 min, or alarm 6:30 weekdays",
+              "mic": true,
+              "preview_tool": "ui_preview",
+              "suggest": [
+                {
+                  "label": "5 min",
+                  "action": {
+                    "call": "ui_create",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "10 min",
+                  "action": {
+                    "call": "ui_create",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "30 min",
+                  "action": {
+                    "call": "ui_create",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                }
+              ],
+              "submit": {
+                "call": "ui_create",
+                "value_arg": "text",
+                "ref": "v1.test-payload.test-signature"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "busy": {
+    "catalog": {
+      "status": 200,
+      "body": {
+        "vocabulary": "jarvis.view/1",
+        "mode": "full",
+        "role": "owner",
+        "plugins": [
+          {
+            "plugin": "media",
+            "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+            "title": "Music & books",
+            "icon": "music",
+            "accent": "cyan",
+            "tile": {
+              "url": "/ui/v1/tile/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "size": [
+                "1x1",
+                "2x1"
+              ]
+            },
+            "glance": {
+              "url": "/ui/v1/glance/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "kind": "now_playing"
+            },
+            "screens": [
+              {
+                "id": "player",
+                "title": "Music & books",
+                "url": "/ui/v1/view/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/player",
+                "desktop": {
+                  "panel": [
+                    "regular",
+                    "wide"
+                  ],
+                  "dock": "right"
+                },
+                "modes": [
+                  "full",
+                  "simple"
+                ]
+              },
+              {
+                "id": "browse",
+                "title": "Continue",
+                "url": "/ui/v1/view/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/browse",
+                "modes": [
+                  "full"
+                ]
+              }
+            ],
+            "commands": [],
+            "fallback": {
+              "ha_path": "/media-browser",
+              "label": "Open the music in Home Assistant"
+            }
+          },
+          {
+            "plugin": "shopping",
+            "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+            "title": "Shopping",
+            "icon": "cart",
+            "accent": "green",
+            "tile": {
+              "url": "/ui/v1/tile/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "size": [
+                "1x1",
+                "2x1"
+              ]
+            },
+            "screens": [
+              {
+                "id": "list",
+                "title": "Shopping",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/list",
+                "desktop": {
+                  "panel": [
+                    "regular",
+                    "wide"
+                  ],
+                  "dock": "right"
+                },
+                "modes": [
+                  "full",
+                  "simple",
+                  "store"
+                ]
+              },
+              {
+                "id": "store",
+                "title": "Shop mode",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/store",
+                "modes": [
+                  "store"
+                ]
+              },
+              {
+                "id": "staples",
+                "title": "Staples",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/staples",
+                "modes": [
+                  "full"
+                ]
+              },
+              {
+                "id": "item",
+                "title": "Item",
+                "url": "/ui/v1/view/shopping/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/item",
+                "modes": [
+                  "full"
+                ]
+              }
+            ],
+            "commands": [
+              {
+                "title": "Add to shopping list",
+                "tool": "ui_add",
+                "field": "text",
+                "action": {
+                  "call": "ui_add",
+                  "value_arg": "text",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              }
+            ],
+            "fallback": {
+              "ha_path": "/todo?entity_id=todo.shopping",
+              "label": "Open the list in Home Assistant"
+            }
+          },
+          {
+            "plugin": "timers",
+            "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+            "title": "Timers",
+            "icon": "timer",
+            "accent": "amber",
+            "tile": {
+              "url": "/ui/v1/tile/timers/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "size": [
+                "1x1"
+              ]
+            },
+            "glance": {
+              "url": "/ui/v1/glance/timers/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+              "kind": "countdown"
+            },
+            "screens": [
+              {
+                "id": "timers",
+                "title": "Timers & alarms",
+                "url": "/ui/v1/view/timers/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/timers",
+                "desktop": {
+                  "panel": [
+                    "compact",
+                    "regular"
+                  ],
+                  "dock": "right"
+                },
+                "modes": [
+                  "full",
+                  "simple"
+                ]
+              }
+            ],
+            "commands": [
+              {
+                "title": "Start a timer",
+                "tool": "ui_create",
+                "field": "text",
+                "action": {
+                  "call": "ui_create",
+                  "value_arg": "text",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "media.tile": {
+      "status": 200,
+      "body": {
+        "plugin": "media",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "tile",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Music & books",
+          "line": "Kitchen · paused",
+          "icon": "music",
+          "accent": "brass",
+          "media": {
+            "state": "paused",
+            "title": "The Long Way Home",
+            "room": "Kitchen"
+          },
+          "action": {
+            "label": "Play, Kitchen",
+            "action": {
+              "call": "play_pause",
+              "optimistic": "transport",
+              "ref": "v1.test-payload.test-signature"
+            }
+          }
+        }
+      }
+    },
+    "media.glance": {
+      "status": 200,
+      "body": {
+        "plugin": "media",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "glance",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Night Drive",
+          "line": "Playing · Living room",
+          "media": {
+            "state": "playing",
+            "title": "Night Drive",
+            "room": "Living room"
+          },
+          "volume": {
+            "value": 35,
+            "action": {
+              "call": "set_volume",
+              "value_arg": "level",
+              "ref": "v1.test-payload.test-signature"
+            }
+          },
+          "action": {
+            "label": "Pause",
+            "action": {
+              "call": "pause",
+              "ref": "v1.test-payload.test-signature"
+            }
+          }
+        }
+      }
+    },
+    "media.player": {
+      "status": 200,
+      "body": {
+        "plugin": "media",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.player",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Music & books",
+            "back": true,
+            "action": {
+              "icon": "speaker",
+              "label": "Choose a room",
+              "action": {
+                "open": "rooms",
+                "present": "sheet"
+              }
+            }
+          },
+          "body": [
+            {
+              "type": "media",
+              "kind": "book",
+              "state": "playing",
+              "room": {
+                "id": "kitchen",
+                "name": "Kitchen"
+              },
+              "title": "The Long Way Home",
+              "subtitle": "Ada Merriweather",
+              "image": {
+                "asset": "cover-long-way-home"
+              },
+              "position": {
+                "value": 22864,
+                "at": "2026-12-08T18:00:00Z",
+                "rate": 1
+              },
+              "duration": 41602,
+              "volume": {
+                "value": 35,
+                "action": {
+                  "call": "volume_set",
+                  "value_arg": "level",
+                  "label": "Kitchen volume",
+                  "optimistic": "slider",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              },
+              "controls": {
+                "play_pause": {
+                  "call": "play_pause",
+                  "label": "Pause, Kitchen",
+                  "optimistic": "transport",
+                  "ref": "v1.test-payload.test-signature"
+                },
+                "back_30": {
+                  "call": "media_seek",
+                  "label": "Back 30 seconds",
+                  "ref": "v1.test-payload.test-signature"
+                },
+                "forward_30": {
+                  "call": "media_seek",
+                  "label": "Forward 30 seconds",
+                  "ref": "v1.test-payload.test-signature"
+                },
+                "seek": {
+                  "call": "media_seek",
+                  "value_arg": "to",
+                  "label": "Position",
+                  "ref": "v1.test-payload.test-signature"
+                },
+                "chapters": {
+                  "open": "chapters",
+                  "present": "sheet",
+                  "label": "Chapters"
+                }
+              },
+              "browse": {
+                "open": "browse",
+                "present": "sheet",
+                "label": "Browse"
+              }
+            },
+            {
+              "type": "text",
+              "style": "caption",
+              "text": "or say \"play my book in the bedroom\""
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/media-browser",
+          "label": "Open the music in Home Assistant"
+        }
+      }
+    },
+    "shopping.tile": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "tile",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Shopping",
+          "line": "Oat milk just added",
+          "badge": 12,
+          "icon": "cart",
+          "accent": "green",
+          "open": "list"
+        }
+      }
+    },
+    "shopping.list": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.list",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Shopping",
+            "subtitle": "9 to get",
+            "overflow": [
+              {
+                "label": "Shop mode",
+                "icon": "cart",
+                "action": {
+                  "open": "store",
+                  "present": "page"
+                }
+              },
+              {
+                "label": "Staples",
+                "action": {
+                  "open": "staples",
+                  "present": "page"
+                },
+                "mode": "full"
+              },
+              {
+                "label": "History",
+                "action": {
+                  "open": "history",
+                  "present": "page"
+                },
+                "mode": "full"
+              },
+              {
+                "label": "Settings",
+                "icon": "settings",
+                "action": {
+                  "open": "settings",
+                  "present": "page"
+                },
+                "mode": "full"
+              }
+            ]
+          },
+          "body": [
+            {
+              "type": "section",
+              "title": "Fruit and veg",
+              "sticky": true,
+              "reorder": {
+                "action": {
+                  "call": "ui_reorder",
+                  "value_arg": "before",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              },
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "bananas",
+                      "title": "Bananas",
+                      "qty": {
+                        "value": 6
+                      },
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      },
+                      "open": {
+                        "open": "item",
+                        "present": "sheet",
+                        "params": {
+                          "item": "bananas"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "spinach",
+                      "title": "Baby spinach",
+                      "meta": {
+                        "by": "S",
+                        "pending": true
+                      },
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      },
+                      "open": {
+                        "open": "item",
+                        "present": "sheet",
+                        "params": {
+                          "item": "spinach"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "lemons",
+                      "title": "Lemons",
+                      "qty": {
+                        "value": 2
+                      },
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      },
+                      "open": {
+                        "open": "item",
+                        "present": "sheet",
+                        "params": {
+                          "item": "lemons"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Bakery",
+              "sticky": true,
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "sourdough",
+                      "title": "Sourdough loaf",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Dairy",
+              "sticky": true,
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "oat-milk",
+                      "title": "Oat milk",
+                      "qty": {
+                        "value": 2
+                      },
+                      "meta": {
+                        "changed_by": "Sam"
+                      },
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "cheddar",
+                      "title": "Mature cheddar",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "yoghurt",
+                      "title": "Greek yoghurt",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Cupboard",
+              "sticky": true,
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "tomatoes",
+                      "title": "Chopped tomatoes",
+                      "qty": {
+                        "value": 4
+                      },
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "orzo",
+                      "title": "Orzo",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "In the trolley",
+              "tray": {
+                "collapsed": true,
+                "count": 2,
+                "clear": {
+                  "call": "ui_clear_trolley",
+                  "label": "Clear trolley",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              },
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "teabags",
+                      "title": "Teabags",
+                      "check": {
+                        "checked": true,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "butter",
+                      "title": "Butter",
+                      "check": {
+                        "checked": true,
+                        "action": {
+                          "call": "update",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "composer",
+              "label": "Add to the list",
+              "placeholder": "Add an item",
+              "mic": true,
+              "preview_tool": "ui_preview",
+              "suggest": [
+                {
+                  "label": "Coffee beans",
+                  "action": {
+                    "call": "add",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "Toilet roll",
+                  "action": {
+                    "call": "add",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "Bin bags",
+                  "action": {
+                    "call": "add",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                }
+              ],
+              "submit": {
+                "call": "add",
+                "value_arg": "text",
+                "label": "Add",
+                "ref": "v1.test-payload.test-signature"
+              }
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "shopping.store": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.store",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Dairy",
+            "subtitle": "Aisle 3 of 7 · 13 left",
+            "back": true
+          },
+          "options": {
+            "keep_awake": true,
+            "large": true,
+            "hide_chrome": true
+          },
+          "body": [
+            {
+              "type": "progress",
+              "label": "Through the shop",
+              "value": 28,
+              "max": 100
+            },
+            {
+              "type": "notice",
+              "kind": "info",
+              "text": "Sam added eggs to Dairy",
+              "action": {
+                "label": "Go back",
+                "action": {
+                  "call": "ui_store_goto",
+                  "ref": "v1.test-payload.test-signature"
+                }
+              }
+            },
+            {
+              "type": "list",
+              "items": [
+                {
+                  "type": "item",
+                  "id": "oat-milk",
+                  "title": "Oat milk",
+                  "qty": {
+                    "value": 2
+                  },
+                  "check": {
+                    "checked": false,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                },
+                {
+                  "type": "item",
+                  "id": "cheddar",
+                  "title": "Mature cheddar",
+                  "check": {
+                    "checked": false,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                },
+                {
+                  "type": "item",
+                  "id": "yoghurt",
+                  "title": "Greek yoghurt",
+                  "qty": {
+                    "value": 500,
+                    "unit": "g"
+                  },
+                  "check": {
+                    "checked": false,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                },
+                {
+                  "type": "item",
+                  "id": "eggs",
+                  "title": "Eggs",
+                  "qty": {
+                    "value": 12
+                  },
+                  "check": {
+                    "checked": true,
+                    "action": {
+                      "call": "update",
+                      "value_arg": "done",
+                      "optimistic": "check",
+                      "ref": "v1.test-payload.test-signature"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "actions",
+              "buttons": [
+                {
+                  "label": "Next aisle: Meat and fish",
+                  "style": "primary",
+                  "action": {
+                    "call": "ui_store_goto",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "Done shopping",
+                  "style": "quiet",
+                  "action": {
+                    "call": "ui_store_done",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "shopping.staples": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.staples",
+        "error": "error",
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "shopping.item": {
+      "status": 200,
+      "body": {
+        "plugin": "shopping",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.item",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Oat milk"
+          },
+          "body": [
+            {
+              "type": "input",
+              "label": "Quantity",
+              "kind": "number",
+              "value": 2,
+              "min": 1,
+              "max": 99,
+              "step": 1,
+              "action": {
+                "call": "update",
+                "value_arg": "quantity",
+                "optimistic": "qty",
+                "ref": "v1.test-payload.test-signature"
+              }
+            },
+            {
+              "type": "text",
+              "style": "caption",
+              "text": "Dairy · added by Sam, by voice in the kitchen, 18:04",
+              "importance": "detail"
+            },
+            {
+              "type": "actions",
+              "buttons": [
+                {
+                  "label": "Remove",
+                  "style": "danger",
+                  "action": {
+                    "call": "remove",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                },
+                {
+                  "label": "Done",
+                  "style": "primary",
+                  "action": {
+                    "call": "ui_close",
+                    "label": "Done",
+                    "ref": "v1.test-payload.test-signature"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "fallback": {
+          "ha_path": "/todo?entity_id=todo.shopping",
+          "label": "Open the list in Home Assistant"
+        }
+      }
+    },
+    "timers.tile": {
+      "status": 200,
+      "body": {
+        "plugin": "timers",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "tile",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Timers",
+          "line": "Pasta · 6 min left",
+          "badge": 1,
+          "icon": "timer",
+          "accent": "amber",
+          "timer": {
+            "value": 372,
+            "at": "2026-12-08T18:00:00Z",
+            "rate": -1
+          }
+        }
+      }
+    },
+    "timers.glance": {
+      "status": 200,
+      "body": {
+        "plugin": "timers",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "glance",
+        "mode": "full",
+        "tile": {
+          "schema": "jarvis.tile/1",
+          "title": "Pasta",
+          "line": "Kitchen timer",
+          "timer": {
+            "value": 372,
+            "at": "2026-12-08T18:00:00Z",
+            "rate": -1
+          }
+        }
+      }
+    },
+    "timers.timers": {
+      "status": 200,
+      "body": {
+        "plugin": "timers",
+        "commit": "f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7",
+        "surface": "screen.timers",
+        "mode": "full",
+        "view": {
+          "schema": "jarvis.view/1",
+          "header": {
+            "title": "Timers & reminders"
+          },
+          "body": [
+            {
+              "type": "section",
+              "title": "Timers",
+              "subtitle": "2 running",
+              "children": [
+                {
+                  "type": "timer",
+                  "id": "pasta",
+                  "label": "Pasta",
+                  "subtitle": "Kitchen speaker",
+                  "style": "ring",
+                  "total": 600,
+                  "remaining": {
+                    "value": 372,
+                    "at": "2026-12-08T18:00:00Z",
+                    "rate": -1
+                  },
+                  "actions": [
+                    {
+                      "label": "+1 min",
+                      "style": "secondary",
+                      "action": {
+                        "call": "timer_add",
+                        "ref": "v1.test-payload.test-signature"
+                      }
+                    },
+                    {
+                      "label": "Stop",
+                      "style": "quiet",
+                      "action": {
+                        "call": "timer_stop",
+                        "ref": "v1.test-payload.test-signature"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "timer",
+                  "id": "bread",
+                  "label": "Bread proving",
+                  "subtitle": "Started by Sam · Living room",
+                  "style": "plain",
+                  "remaining": {
+                    "value": 2280,
+                    "at": "2026-12-08T18:00:00Z",
+                    "rate": -1
+                  }
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "title": "Reminders",
+              "subtitle": "3 upcoming",
+              "children": [
+                {
+                  "type": "list",
+                  "items": [
+                    {
+                      "type": "item",
+                      "id": "bins",
+                      "title": "Bins out",
+                      "subtitle": "Tomorrow 7:00",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "reminder_done",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "vet",
+                      "title": "Call the vet",
+                      "subtitle": "Fri 10:00",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "reminder_done",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    },
+                    {
+                      "type": "item",
+                      "id": "plants",
+                      "title": "Water the plants",
+                      "subtitle": "Sun 9:00 · from Sam",
+                      "check": {
+                        "checked": false,
+                        "action": {
+                          "call": "reminder_done",
+                          "value_arg": "done",
+                          "optimistic": "check",
+                          "ref": "v1.test-payload.test-signature"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "composer",
+              "label": "New timer or reminder",
+              "placeholder": "Try: \"remind me to call the vet on Friday at 10\"",
+              "mic": true,
+              "preview_tool": "ui_preview",
+              "submit": {
+                "call": "create",
+                "value_arg": "text",
+                "ref": "v1.test-payload.test-signature"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -10,7 +10,9 @@
 //! - [`IngressSession`]: finds the Jarvis app, gets a session, keeps it alive, replaces it on a 401.
 //! - [`CoreClient::get_json`]: one allow-listed route, with an honest error and an offline cache.
 //! - [`sse::subscribe`]: the core's invalidation stream, reconnecting with `Last-Event-ID`.
+//! - [`CoreClient::act`]: one tap on a plugin screen, the only POST the app makes (card D-8).
 
+pub mod act;
 pub mod cache;
 pub mod client;
 pub mod error;
@@ -19,7 +21,7 @@ pub mod session;
 pub mod sse;
 
 pub use cache::Cache;
-pub use client::{CoreClient, Fetched};
+pub use client::{CoreClient, Fetched, Picture};
 pub use error::CoreError;
 pub use route::AllowList;
 pub use session::{Clock, Commands, IngressSession, SystemClock, Ticket};

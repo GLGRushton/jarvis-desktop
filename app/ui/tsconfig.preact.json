@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "jsxImportSource": "preact",
+    "paths": {}
+  },
+  "include": ["vendor/jarvis-view", "src/plugins/preact"],
+  "exclude": []
+}

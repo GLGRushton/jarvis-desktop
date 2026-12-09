@@ -66,6 +66,8 @@ const SAMPLE: Partial<Record<keyof typeof shell, unknown[]>> = {
   openMainAt: ["/home"],
   setMuted: [true],
   setDoNotDisturb: [false],
+  coreAct: [{ ref: "v1.test-payload.test-signature", key: "test-key-0001" }],
+  coreImage: ["/ui/v1/image/media/f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7/asset/cover"],
 };
 
 beforeEach(() => {

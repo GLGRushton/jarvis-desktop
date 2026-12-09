@@ -225,6 +225,132 @@ async fn routes_off_the_list_are_refused_without_a_request() {
     assert_eq!(r.ha.sup.lock().unwrap().created, 0);
 }
 
+// ---- taps on plugin screens and their pictures (card D-8) ----
+
+/// What the window sends for a tap: the reference exactly as the core signed it, a key and a value.
+fn tap() -> serde_json::Value {
+    json!({ "ref": "v1.test-payload.test-signature", "key": "test-key-0001", "value": true })
+}
+
+#[tokio::test]
+async fn a_tap_posts_the_reference_unchanged_as_json_through_ingress() {
+    let r = rig("act", 1 << 20).await;
+    r.ha.route("/ui/v1/act", 200, r#"{"result":"done","toast":"Ticked"}"#);
+    let got = r.client.act("/ui/v1/act", &tap()).await.unwrap();
+    assert_eq!(got, json!({"result": "done", "toast": "Ticked"}));
+    let hits = r.ha.hits();
+    assert_eq!(hits.len(), 1);
+    let hit = &hits[0];
+    assert_eq!(hit.method, "POST");
+    assert_eq!(hit.path, format!("/api/hassio_ingress/{TOKEN}/ui/v1/act"));
+    assert_eq!(hit.content_type.as_deref(), Some("application/json"));
+    assert_eq!(cookie_of(hit), "ingress_session=TEST-SESSION-1");
+    let sent: serde_json::Value = serde_json::from_slice(&hit.body).unwrap();
+    assert_eq!(sent, tap());
+    // Nothing a tap answers is kept: there is no cache entry to fall back to.
+    assert!(std::fs::read_dir(&r.dir).unwrap().next().is_none());
+}
+
+#[tokio::test]
+async fn nothing_but_the_act_route_is_posted_to() {
+    let r = rig("act-allow", 1 << 20).await;
+    for bad in [
+        "/ui/v1/catalog",
+        "/ui/v1/act?x=1",
+        "/ui/v1/act.json",
+        "/ui/v1/act/",
+        "/approvals/decide",
+        "/safe-mode/exit",
+        "/api/v1/turns",
+    ] {
+        assert_eq!(
+            r.client.act(bad, &tap()).await,
+            Err(CoreError::RouteRefused),
+            "{bad}"
+        );
+    }
+    assert!(r.ha.hits().is_empty());
+    assert_eq!(r.ha.sup.lock().unwrap().created, 0);
+}
+
+#[tokio::test]
+async fn a_refused_tap_is_an_error_and_an_oversized_one_is_not_sent() {
+    let r = rig("act-refused", 1 << 20).await;
+    r.ha.route(
+        "/ui/v1/act",
+        403,
+        r#"{"error":"reference","reason":"expired"}"#,
+    );
+    assert_eq!(
+        r.client.act("/ui/v1/act", &tap()).await,
+        Err(CoreError::NotAllowed)
+    );
+    r.ha.route("/ui/v1/act", 409, "{}");
+    assert_eq!(
+        r.client.act("/ui/v1/act", &tap()).await.unwrap_err().code(),
+        "core_error"
+    );
+    let before = r.ha.hits().len();
+    let big = json!({ "ref": "x".repeat(9000), "key": "test-key-0001" });
+    assert_eq!(
+        r.client.act("/ui/v1/act", &big).await.unwrap_err().code(),
+        "core_error"
+    );
+    assert_eq!(r.ha.hits().len(), before);
+}
+
+#[tokio::test]
+async fn a_tap_on_a_lapsed_session_is_sent_again_once_with_a_new_one() {
+    let r = rig("act-401", 1 << 20).await;
+    r.ha.route("/ui/v1/act", 200, r#"{"result":"done"}"#);
+    r.client.act("/ui/v1/act", &tap()).await.unwrap();
+    r.ha.expire_sessions();
+    r.client.act("/ui/v1/act", &tap()).await.unwrap();
+    let hits = r.ha.hits();
+    assert_eq!(hits.len(), 3);
+    assert_eq!(cookie_of(&hits[1]), "ingress_session=TEST-SESSION-1");
+    assert_eq!(cookie_of(&hits[2]), "ingress_session=TEST-SESSION-2");
+    // The Supervisor refused the second before the core saw it, so the core acted twice in all,
+    // once per tap; the idempotency key would make even a repeat harmless.
+    assert_eq!(hits.iter().filter(|h| h.method == "POST").count(), 3);
+}
+
+#[tokio::test]
+async fn pictures_come_from_the_image_proxy_only_as_png_jpeg_or_webp() {
+    let r = rig("image", 1 << 20).await;
+    let route = "/ui/v1/image/media/0123456789abcdef0123456789abcdef01234567/asset/cover";
+    r.ha.typed(route, 200, "image/png", "PNGBYTES");
+    let got = r.client.get_image(route).await.unwrap();
+    assert_eq!(got.content_type, "image/png");
+    assert_eq!(got.bytes, b"PNGBYTES");
+
+    let svg = "/ui/v1/image/media/0123456789abcdef0123456789abcdef01234567/asset/svg";
+    r.ha.typed(svg, 200, "image/svg+xml", "<svg/>");
+    assert_eq!(
+        r.client.get_image(svg).await.unwrap_err().code(),
+        "core_error"
+    );
+    let big = "/ui/v1/image/media/0123456789abcdef0123456789abcdef01234567/asset/big";
+    r.ha.typed(big, 200, "image/jpeg", &"x".repeat(600 * 1024));
+    assert_eq!(
+        r.client.get_image(big).await.unwrap_err().code(),
+        "core_error"
+    );
+    let before = r.ha.hits().len();
+    for bad in [
+        "/ui/v1/catalog",
+        "/api/v1/health",
+        "/ui/v1/image/../catalog",
+    ] {
+        assert_eq!(
+            r.client.get_image(bad).await,
+            Err(CoreError::RouteRefused),
+            "{bad}"
+        );
+    }
+    assert_eq!(r.ha.hits().len(), before);
+}
+
 // ---- the offline cache ----
 
 #[tokio::test]

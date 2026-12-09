@@ -4,9 +4,10 @@
 //   ?status=signed_out|unreachable|certificate_refused|not_set_up|connecting
 //   ?voice=listening|thinking|speaking   ?who=member   ?safe=1   ?update=available|installing
 //   ?held=0 (no pending approvals)   ?stale=1 (core answers are stale)   ?core=unreachable|not_allowed
-//   ?muted=1   ?dnd=1   ?wake=on
+//   ?muted=1   ?dnd=1   ?wake=on   ?plugins=busy|none|broken (plugins/fixtures.ts)
 
 import { fixtureCoreGet } from "../data/fixtures";
+import { pluginFixtureAct, pluginFixtureGet, pluginFixtureImage } from "../plugins/fixtures";
 import type { HotkeyStatus, Quiet, Settings, Status, UpdateEvent, VoicePhase } from "./types";
 
 type Handler = (payload: unknown) => void;
@@ -190,8 +191,14 @@ class MockShell {
       case "install_update":
         this.emit("update", { kind: "installing", version: "0.4.2" } satisfies UpdateEvent);
         return result(undefined);
-      case "core_get":
-        return result(await fixtureCoreGet(String(args?.route ?? ""), p));
+      case "core_get": {
+        const route = String(args?.route ?? "");
+        return result(pluginFixtureGet(route, p) ?? (await fixtureCoreGet(route, p)));
+      }
+      case "core_act":
+        return result(pluginFixtureAct(args?.tap));
+      case "core_image":
+        return result(pluginFixtureImage(String(args?.route ?? "")));
       case "open_house_page":
       case "open_main_at":
       case "summon_hide":

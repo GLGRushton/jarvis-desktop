@@ -1,0 +1,98 @@
+/* The plugin screens and Talk on the desktop layout (home/Wide.tsx), drawn to the desk boards of the
+   plugin-UI canvas: the docked panel of DesktopHome (from 1200 px), and DesktopMedia's full page
+   when a screen takes the stage's place (900 to 1199 px). The phone's look is view.css; this file
+   only changes what the desk boards draw differently. Loaded after home/wide.css. */
+
+/* The desk boards draw the menu as three dots in a row. */
+.wide-panel .jv-head [aria-haspopup="menu"] .icon { transform: rotate(90deg); }
+/* The rail is the way back to Home, so a screen in the stage's place has no arrow of its own. */
+.wide-instead .jv-screen:not(.jv-large) .jv-head > button[aria-label="Back to Home"] { display: none; }
+.wide-instead .jv-screen:not(.jv-large) .jv-head-text:first-child { padding-inline-start: var(--sp-2); }
+
+/* ── Docked: the DesktopHome panel's denser list ── */
+/* The 22 px box sits 20 px in and the words 56 px in, as the board's rows; the 44 px tap target
+   stays centred on the box. */
+.wide-panel:not(.wide-instead) .jv-head { min-block-size: 72px; }
+.wide-panel:not(.wide-instead) .jv-large .jv-head { padding-block-start: 20px; }
+.wide-panel:not(.wide-instead) .jv-item { gap: 14px; padding-block: 0; padding-inline: 20px; }
+.wide-panel:not(.wide-instead) .jv-check { margin-inline: -11px; }
+.wide-panel:not(.wide-instead) .jv-item-main { gap: 14px; }
+/* The row is the way in; the board draws no chevron on it. */
+.wide-panel:not(.wide-instead) .jv-item-tap > .icon:last-child { display: none; }
+.wide-panel:not(.wide-instead) .jv-section + .jv-section > .jv-sec-head { padding-block-start: 20px; }
+.wide-panel:not(.wide-instead) .jv-sec-head > :last-child:not(.jv-sec-title) { margin-inline-end: 0; }
+/* The done tray: a quiet row, the chevron first, no tick. */
+.wide-panel:not(.wide-instead) .jv-tray { margin-block-start: 12px; }
+.wide-panel:not(.wide-instead) .jv-tray-head { gap: 14px; min-block-size: 44px; padding: 4px 20px; color: var(--text-3); font-size: var(--fs-body); }
+.wide-panel:not(.wide-instead) .jv-tray-head > .jv-check-box { display: none; }
+.wide-panel:not(.wide-instead) .jv-tray-label { font-weight: 400; }
+.wide-panel:not(.wide-instead) .jv-tray-head > .icon:last-child { order: -1; transform: rotate(-90deg); }
+.wide-panel:not(.wide-instead) .jv-tray[open] > .jv-tray-head > .icon:last-child { transform: none; }
+.wide-panel:not(.wide-instead) .jv-tray > .jv-btn { margin-inline: 20px; }
+.wide-panel:not(.wide-instead) .jv-composer { padding: 12px 16px 20px; }
+.wide-panel:not(.wide-instead) .jv-empty { align-items: center; gap: 16px; margin: 0; padding: 40px 32px; text-align: center; font-size: var(--fs-body); border-radius: 0; }
+/* The words keep to a short measure; the one action is the board's small button. */
+.wide-panel:not(.wide-instead) .jv-empty > p { max-inline-size: 30ch; text-wrap: balance; }
+.wide-panel:not(.wide-instead) .jv-empty > .jv-btn { min-block-size: 36px; padding: 0 14px; font-size: 0.875rem; }
+.wide-panel:not(.wide-instead) .jv-text { padding-inline: 24px; font-size: var(--fs-body); }
+.wide-panel:not(.wide-instead) .jv-text-caption { font-size: var(--fs-small); }
+
+/* Timers: the running one as the board's centred ring, the rest as quiet rows. */
+.wide-panel:not(.wide-instead) .jv-timer { margin: 0; background: none; border: 0; clip-path: none; }
+.wide-panel:not(.wide-instead) .jv-timer-ring { flex-direction: column; gap: 16px; padding: 24px 24px 20px; }
+.wide-panel:not(.wide-instead) .jv-timer-ring .jv-ring { inline-size: 180px; block-size: 180px; }
+.wide-panel:not(.wide-instead) .jv-timer-ring .jv-timer-time { font-size: var(--fs-display); }
+.wide-panel:not(.wide-instead) .jv-timer-ring .jv-timer-main { align-items: center; text-align: center; gap: 16px; }
+.wide-panel:not(.wide-instead) .jv-timer-ring .jv-item-text b { font-size: var(--fs-body); font-weight: 600; }
+.wide-panel:not(.wide-instead) .jv-timer-ring .jv-actions { flex-direction: row; justify-content: center; gap: 12px; }
+.wide-panel:not(.wide-instead) .jv-timer-plain, .wide-panel:not(.wide-instead) .jv-timer-bar { min-block-size: 44px; padding: 4px 20px; }
+.wide-panel:not(.wide-instead) .jv-timer-plain .jv-item-text b, .wide-panel:not(.wide-instead) .jv-timer-bar .jv-item-text b { font-size: var(--fs-body); font-weight: 400; }
+.wide-panel:not(.wide-instead) .jv-timer-plain > .jv-timer-time, .wide-panel:not(.wide-instead) .jv-timer-bar > .jv-timer-time { font-family: var(--font-mono); font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; color: var(--text-2); }
+.wide-panel:not(.wide-instead) .jv-section > .jv-timer + .jv-timer { margin-block-start: 0; box-shadow: inset 0 1px 0 var(--hairline); }
+
+/* Media: the room, the art the panel's width, the title at the start, then the transport. */
+.wide-panel:not(.wide-instead) .jv-media { gap: 20px; padding: 16px 24px; }
+.wide-panel:not(.wide-instead) .jv-room-chip { align-self: flex-start; margin-block: -12px -4px; padding: 0; border: 0; border-radius: 0; font-size: var(--fs-small); color: var(--text-2); }
+.wide-panel:not(.wide-instead) .jv-room-chip .icon { inline-size: 14px; block-size: 14px; }
+.wide-panel:not(.wide-instead) .jv-art { inline-size: 100%; max-block-size: 300px; }
+.wide-panel:not(.wide-instead) .jv-media-text { text-align: start; }
+.wide-panel:not(.wide-instead) .jv-media-title { font-size: var(--fs-lead); }
+.wide-panel:not(.wide-instead) .jv-media-text .jv-sub { margin-block-start: 0; }
+
+/* ── Talk beside the stage or in its place: the board's sheet, its words kept to a column ── */
+/* Its auto margins would shrink it to its words inside the panel's column; it takes the width. */
+.wide-panel > .talk { inline-size: 100%; margin: 0; }
+.wide-instead > .talk > * { padding-inline: max(20px, calc((100% - 40rem) / 2)); }
+
+/* ── In the stage's place: the DesktopMedia board, rooms in a column beside the player ── */
+.jv-media-side { display: none; }
+@media (min-width: 980px) {
+  .wide-instead > .jv-root:has(.jv-media-side) { max-inline-size: none; }
+  .wide-instead .jv-head:has(+ .jv-body .jv-media-side) { position: relative; z-index: 1; padding: 28px 24px 0 32px; }
+  .wide-instead .jv-head:has(+ .jv-body .jv-media-side) .jv-title { font-size: var(--fs-title); }
+  .wide-instead .jv-head:has(+ .jv-body .jv-media-side) .jv-head-sub { display: none; }
+  .wide-instead .jv-body:has(.jv-media-side) { padding-inline-start: 320px; }
+  .wide-instead .jv-media-side {
+    display: block; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 320px;
+    padding: 100px 16px 28px; border-inline-end: 1px solid var(--hairline); overflow-y: auto;
+  }
+  .wide-instead .jv-media-side .jv-item { min-block-size: 56px; padding: 0 16px; border-radius: var(--r-md); box-shadow: none; font-size: var(--fs-body-touch); }
+  .wide-instead .jv-media-side .jv-item + .jv-item { margin-block-start: 6px; }
+  .wide-instead .jv-media-side .jv-item[aria-current] { background: var(--raised); }
+  .wide-instead .jv-media-side .jv-item-text b { font-weight: 400; }
+  .wide-instead .jv-media-side .jv-item-text small { font-size: var(--fs-small); color: var(--text-3); }
+  .wide-instead .jv-media-side .jv-room-playing .jv-item-text small { color: var(--brass); }
+  .wide-instead .jv-media-side .jv-room-paused .jv-item-text small { color: var(--text-2); }
+  .wide-instead .jv-media-side .jv-trailing { display: none; }
+  .wide-instead .jv-media:has(> .jv-media-side) { flex: 1; align-items: center; justify-content: center; gap: 28px; padding: 0 64px 48px; }
+  .wide-instead .jv-media:has(> .jv-media-side) > .jv-room-chip { display: none; }
+  .wide-instead .jv-media:has(> .jv-media-side) > .jv-art { inline-size: 320px; }
+  .wide-instead .jv-media:has(> .jv-media-side) .jv-media-title { font-size: 1.75rem; }
+  .wide-instead .jv-media:has(> .jv-media-side) > .jv-position { inline-size: min(480px, 100%); }
+  .wide-instead .jv-media:has(> .jv-media-side) > .jv-volume { inline-size: min(320px, 100%); }
+}
+
+/* A sub-view opened as a page (shop mode, staples, "Open the list") stays inside the panel or the
+   stage's place on the desk, as the board's screens do; only a phone gives it the whole window. */
+.wide-panel { position: relative; }
+.wide-panel .jv-page-wrap { position: absolute; inset: 0; z-index: 4; }

@@ -5,6 +5,13 @@
 import { invoke } from "./bridge";
 import type { HotkeyStatus, Quiet, Settings, Status, ToastOutcome, WindowMaterial } from "./types";
 
+/** One tap on a plugin screen (card D-8): the core's signed reference unchanged, a fresh key, a value. */
+export interface TapBody {
+  ref: string;
+  key: string;
+  value?: unknown;
+}
+
 export const shell = {
   getStatus: () => invoke<Status>("get_status"),
   sendText: (text: string) => invoke<void>("send_text", { text }),
@@ -22,6 +29,11 @@ export const shell = {
   hotkeyLabel: () => invoke<string | null>("hotkey_label"),
   checkForUpdate: () => invoke<void>("check_for_update"),
   installUpdate: () => invoke<void>("install_update"),
+
+  /** D-8: post one tap to the core's `/ui/v1/act`; resolves the core's `{result, toast?, undo?}`. */
+  coreAct: (tap: TapBody) => invoke<unknown>("core_act", { tap }),
+  /** D-8: one of a plugin screen's pictures (`/ui/v1/image/...`) as a `data:` URL. */
+  coreImage: (route: string) => invoke<string>("core_image", { route }),
 
   /** Open one of the house's own pages (an approval, the safe-mode exit). Decisions happen only there. */
   openHousePage: (path: string) => invoke<void>("open_house_page", { path }),

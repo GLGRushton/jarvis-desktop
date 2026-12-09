@@ -11,8 +11,9 @@ import { Orb } from "../components/Orb";
 import { TrustCard } from "../components/Trust";
 import { money } from "../components/ui";
 import { ROUTES } from "../data/routes";
-import type { Budget, Catalog, CatalogEntry, Health } from "../data/types";
+import type { Budget, CatalogEntry, Health } from "../data/types";
 import { useCore } from "../data/useCore";
+import { HomeTiles } from "../plugins/HomeTiles";
 import { SEVERITY_WORD, severityOf } from "../state/approvals";
 import { useAddress, useCaption, useNow, usePending } from "../state/hooks";
 import { summary } from "../state/house";
@@ -104,28 +105,6 @@ function NeedsYou() {
   );
 }
 
-function Things() {
-  const catalog = useCore<Catalog>(ROUTES.catalog);
-  const tiles = (catalog.result?.data.plugins ?? []).filter((p) => p.tile).slice(0, HOME_TILES);
-  if (tiles.length === 0) return null;
-  return (
-    <section className="home-things" aria-label="Your things">
-      {tiles.map((t) => (
-        <a key={t.plugin} className="tile-card" href={href("things", t.plugin)}>
-          <span className="cap dim tile-cap">
-            <Icon name={pluginIcon(t)} size={14} />
-            {t.title}
-          </span>
-          <span className="tile-title">{t.screens?.[0]?.title ?? t.title}</span>
-          <span className="tile-open small">
-            Open <Icon name="chevron" size={12} stroke={2} />
-          </span>
-        </a>
-      ))}
-    </section>
-  );
-}
-
 function Footer({ onConversation }: { onConversation: () => void }) {
   const lines = useDesk((s) => s.lines);
   const status = useDesk((s) => s.status);
@@ -188,7 +167,7 @@ export function HomePage() {
     <div className="home calm-page">
       <Stage />
       <NeedsYou />
-      <Things />
+      <HomeTiles />
       <Footer onConversation={() => setConvo(true)} />
       {convo ? (
         <Drawer label="This conversation" head={<h2>This conversation</h2>} onClose={() => setConvo(false)}>

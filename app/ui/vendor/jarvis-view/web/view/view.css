@@ -1,0 +1,306 @@
+/* The view renderer's stylesheet (plan-ui W-03). It draws the plugin UI kit (plugin-ui canvas,
+   jarvis-ui.css): colours, spacing, type and radii are var()s from styles/tokens.css, so light, dark
+   and Home Assistant's theme all follow; the few component sizes the kit fixes (a 28 px tick, a
+   72 px play button) are written as the kit writes them. Every control carries .jv-hit, which
+   keeps it at least --target-min (44 px) each way. */
+
+.jv-root { position: relative; color: var(--text); background: var(--bg); font-family: var(--font-ui); font-size: var(--fs-body-touch); line-height: var(--lh-ui); -webkit-font-smoothing: antialiased; }
+/* :where() keeps these resets below every component rule, whatever its order. */
+:where(.jv-root) button, :where(.jv-root) input { font: inherit; color: inherit; }
+:where(.jv-root) button { cursor: pointer; background: transparent; border: 0; padding: 0; }
+.jv-root button:disabled, .jv-root input:disabled { cursor: not-allowed; opacity: 0.55; }
+.jv-root :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.jv-root .icon { inline-size: 22px; block-size: 22px; }
+.jv-root p { margin: 0; }
+.jv-screen { min-block-size: 100dvh; display: flex; flex-direction: column; }
+.jv-body { flex: 1; display: flex; flex-direction: column; gap: var(--sp-2); padding-block-end: var(--sp-6); }
+.jv-body:has(> .jv-composer:last-child), .jv-body:has(> .jv-dock:last-child) { padding-block-end: 0; }
+/* The screen's one primary, docked at the foot like the composer (the kit's store footer). */
+.jv-dock { position: sticky; inset-block-end: 0; z-index: 2; margin-block-start: auto; padding: var(--sp-2) 0 max(20px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 24%); }
+.jv-body > .jv-dock > .jv-actions { flex-direction: column; align-items: stretch; padding-block: 0; }
+.jv-dock .jv-btn { min-block-size: 56px; }
+.jv-large .jv-dock .jv-btn { border-radius: 20px; }
+/* A chamfered card: the cut top-right corner of the kit's .j-card. */
+.jv-tile, .jv-timer, .jv-media-card, .jv-mode-simple .jv-tray-head, .jv-cell { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-xs); clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%); }
+
+/* header: back, title, the count beside it, then the one icon action and the menu */
+.jv-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-3) var(--sp-2) var(--sp-2); min-block-size: 60px; position: relative; }
+.jv-head-text { flex: 1; min-inline-size: 0; display: flex; align-items: baseline; gap: var(--sp-2); }
+.jv-head-text:first-child { padding-inline-start: var(--sp-2); }
+.jv-title { flex: 1; min-inline-size: 0; font-size: var(--fs-title); font-weight: 600; line-height: var(--lh-tight); margin: 0; }
+h2.jv-title { font-size: var(--fs-lead); }
+.jv-head-sub { font-size: var(--fs-small); color: var(--text-2); padding-inline-end: var(--sp-1); white-space: nowrap; }
+.jv-sub, .jv-sec-sub { font-size: var(--fs-small); color: var(--text-2); }
+.jv-large .jv-head { flex-wrap: wrap; align-items: flex-start; padding: 10px var(--sp-4) 14px; }
+.jv-large .jv-head > .jv-icon-btn:first-child { margin-inline-start: calc(-1 * var(--sp-3)); }
+.jv-large .jv-head-text { flex-basis: 100%; flex-direction: column; align-items: flex-start; gap: 0; padding: 0; }
+.jv-large .jv-head-text .jv-title { font-size: var(--fs-display); margin-block-start: 6px; }
+.jv-icon-btn { display: inline-grid; place-items: center; border-radius: var(--r-pill); color: var(--text-2); }
+.jv-icon-btn:hover { background: var(--raised); }
+.jv-flip .icon { transform: scaleX(-1); }
+.jv-up .icon { transform: rotate(90deg); }
+.jv-down .icon { transform: rotate(-90deg); }
+.jv-menu { position: absolute; inset-block-start: 58px; inset-inline-end: var(--sp-3); z-index: 8; min-inline-size: 200px; display: flex; flex-direction: column; padding: 6px; background: var(--raised); border: 1px solid var(--border); border-radius: 12px; }
+.jv-menu-item { display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); border-radius: var(--r-sm); text-align: start; font-size: var(--fs-body); }
+.jv-menu-item:hover { background: var(--surface); }
+
+/* words */
+.jv-text { padding: 0 var(--sp-5); line-height: var(--lh-read); }
+.jv-text-lead { font-size: var(--fs-lead); }
+.jv-text-caption { font-size: var(--fs-small); color: var(--text-2); line-height: 1.45; }
+.jv-mode-simple .jv-text-caption { text-align: center; }
+.jv-facts { margin: 0; padding: 0 var(--sp-5); display: grid; gap: var(--sp-2); }
+.jv-fact { display: flex; justify-content: space-between; gap: var(--sp-4); }
+.jv-fact dt { color: var(--text-2); }
+.jv-fact dd { margin: 0; font-family: var(--font-mono); }
+.jv-notice, .jv-error, .jv-empty, .jv-fallback { display: flex; align-items: center; gap: var(--sp-3); margin: 0 var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: 12px; }
+.jv-notice p, .jv-error p { flex: 1; }
+.jv-notice-info, .jv-notice-ok { background: var(--info-bg); }
+.jv-notice-warning { background: var(--warn-bg); color: var(--warn); }
+.jv-notice-error, .jv-error { background: var(--bad-bg); }
+.jv-empty, .jv-fallback { flex-direction: column; align-items: flex-start; color: var(--text-2); }
+/* The one action keeps the button's own colour, not the muted words'. The core's link into Home
+   Assistant is drawn as that button. */
+.jv-empty > .jv-btn { color: var(--text); }
+.jv-empty > .jv-way { text-decoration: none; }
+.jv-update { font-size: var(--fs-small); color: var(--text-3); }
+.jv-image { display: block; max-inline-size: 100%; border-radius: var(--r-sm); margin: 0 var(--sp-4); }
+.jv-loading { padding: var(--sp-4); color: var(--text-2); }
+
+/* sections: a sticky caps label with its count at the end */
+.jv-section { display: flex; flex-direction: column; }
+.jv-sec-head { display: flex; align-items: center; gap: 10px; padding: var(--sp-3) var(--sp-3) 6px var(--sp-5); min-block-size: 36px; background: var(--bg); }
+.jv-sticky { position: sticky; inset-block-start: 0; z-index: 1; }
+.jv-sec-title { flex: 1; margin: 0; font-family: var(--font-display); font-size: var(--fs-micro); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-3); }
+.jv-sec-head .jv-sec-sub, .jv-count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-3); }
+.jv-sec-head > :last-child:not(.jv-sec-title) { margin-inline-end: var(--sp-2); }
+.jv-section > .jv-timer + .jv-timer { margin-block-start: 10px; }
+/* the done tray (A2): a quiet row in full mode, a card in simple mode */
+.jv-tray { margin-block-start: 10px; }
+.jv-tray-head { display: flex; align-items: center; gap: 14px; min-block-size: 56px; padding: 6px var(--sp-3) 6px var(--sp-5); color: var(--text-2); cursor: pointer; list-style: none; }
+.jv-tray-head::-webkit-details-marker { display: none; }
+.jv-tray-label { flex: 1; font-weight: 500; }
+.jv-tray-head > .icon:last-child { color: var(--text-3); inline-size: 20px; block-size: 20px; stroke-width: 2; }
+.jv-tray[open] > .jv-tray-head > .icon:last-child { transform: rotate(180deg); }
+.jv-mode-simple .jv-tray-head { margin: var(--sp-5) var(--sp-4) var(--sp-2); padding: var(--sp-4); gap: var(--sp-3); color: var(--text); font-size: var(--fs-lead); }
+.jv-tray > .jv-btn { align-self: flex-start; margin: var(--sp-2) var(--sp-5); padding: 0; }
+
+/* rows: the tick, the title and one quiet line, the quantity, the way in */
+.jv-list, .jv-grid, .jv-tiles { list-style: none; margin: 0; padding: 0; }
+.jv-item { display: flex; align-items: center; gap: 14px; min-block-size: 56px; padding: 6px var(--sp-3) 6px var(--sp-5); }
+.jv-item + .jv-item { box-shadow: inset 0 1px 0 var(--hairline); }
+.jv-item:has(> .jv-check) { min-block-size: 68px; font-size: 1.1875rem; }
+.jv-item-main { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 14px; text-align: start; }
+.jv-item-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.jv-item-text b { font-weight: 500; }
+.jv-item-text small { font-size: var(--fs-small); color: var(--text-3); margin-block-start: 2px; }
+.jv-item-tap > .icon:last-child { color: var(--text-3); inline-size: 20px; block-size: 20px; stroke-width: 2; margin-inline-end: var(--sp-1); }
+.jv-done .jv-item-text b { color: var(--text-3); text-decoration: line-through; }
+.jv-large .jv-item, .jv-large .jv-toggle { min-block-size: var(--sp-16); font-size: 1.25rem; }
+/* The tick: a real checkbox the size of a fingertip, over the 28 px box that is drawn. */
+.jv-check { display: inline-grid; place-items: center; flex: none; margin-inline-start: calc(-1 * var(--sp-2)); }
+.jv-mode-simple .jv-check { margin-inline-end: calc(-1 * var(--sp-2)); }
+.jv-check-input { grid-area: 1 / 1; margin: 0; appearance: none; background: transparent; border-radius: var(--r-sm); cursor: pointer; }
+.jv-check-box { grid-area: 1 / 1; inline-size: 28px; block-size: 28px; flex: none; display: grid; place-items: center; border: 2px solid var(--border); border-radius: var(--r-sm); pointer-events: none; color: var(--bg); }
+.jv-check-box .icon { inline-size: 18px; block-size: 18px; stroke-width: 3; }
+.jv-large .jv-check-box { inline-size: 32px; block-size: 32px; }
+.jv-check-input:checked + .jv-check-box, .jv-check-box.jv-on { background: var(--ok); border-color: var(--ok); }
+.jv-qty, .jv-trailing { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-2); flex: none; }
+.jv-qty { padding: 2px var(--sp-2); border-radius: var(--r-sm); background: var(--raised); }
+.jv-large .jv-qty { font-size: var(--fs-body); }
+.jv-initial { inline-size: 22px; block-size: 22px; border-radius: var(--r-pill); display: grid; place-items: center; font-size: var(--fs-micro); font-weight: 700; background: var(--held-bg); color: var(--held); }
+.jv-pending { inline-size: var(--sp-2); block-size: var(--sp-2); border-radius: var(--r-pill); background: var(--warn); }
+.jv-thumb { inline-size: 40px; block-size: 40px; border-radius: var(--r-sm); object-fit: cover; flex: none; }
+.jv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); padding: 0 var(--sp-4); }
+.jv-cell { padding: var(--sp-3) 14px; }
+.jv-grid .jv-item + .jv-item { box-shadow: none; }
+
+/* controls */
+.jv-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-block-size: 48px; padding: 0 var(--sp-5); border-radius: var(--r-pill); border: 1px solid var(--border); font-size: var(--fs-body); font-weight: 600; }
+.jv-btn .icon { inline-size: 18px; block-size: 18px; stroke-width: 2; }
+.jv-root .jv-btn-secondary { border: 1px solid var(--border); }
+.jv-root .jv-btn-primary { background: var(--signal); color: var(--signal-ink); border: 1px solid var(--signal); }
+.jv-root .jv-btn-quiet { border-color: transparent; color: var(--signal); }
+.jv-root .jv-btn-danger { color: var(--bad); border: 1px solid var(--bad); }
+/* A lone secondary that opens a page: the kit's row, words at the start, chevron at the end. */
+.jv-root .jv-actions > .jv-go { justify-content: space-between; inline-size: 100%; min-block-size: 56px; padding: 0 var(--sp-5); border-radius: var(--r-lg); }
+.jv-root .jv-go > span { flex: 1; text-align: start; }
+.jv-root.jv-large .jv-actions > .jv-go { min-block-size: 56px; font-size: var(--fs-body); }
+.jv-btn-sm { min-block-size: 36px; padding: 0 14px; font-size: 0.875rem; }
+.jv-actions, .jv-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: 0 var(--sp-4); }
+.jv-mode-simple .jv-actions, .jv-large .jv-actions { flex-direction: column; align-items: stretch; gap: 14px; padding-block: 6px; }
+.jv-mode-simple .jv-actions > .jv-btn { min-block-size: 56px; font-size: 1.0625rem; }
+.jv-large .jv-actions > .jv-btn { min-block-size: var(--sp-16); font-size: var(--fs-lead); border-radius: var(--r-lg); }
+.jv-root .jv-chip { display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--border); font-size: 0.875rem; white-space: nowrap; }
+.jv-chip .icon { inline-size: 16px; block-size: 16px; stroke-width: 2; }
+.jv-root .jv-chip.jv-on { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
+.jv-tag { display: inline-flex; align-items: center; gap: var(--sp-1); block-size: 22px; padding: 0 var(--sp-2); border-radius: var(--r-pill); font-size: 0.75rem; font-weight: 600; background: var(--raised); color: var(--text-2); }
+.jv-live { background: var(--bad-bg); color: var(--bad); align-self: flex-start; }
+.jv-toggle { display: flex; align-items: center; gap: var(--sp-3); min-block-size: 56px; padding: 0 var(--sp-4) 0 var(--sp-5); }
+.jv-switch { display: inline-grid; place-items: center; }
+.jv-switch::before { content: ""; inline-size: 44px; block-size: 26px; border-radius: var(--r-pill); border: 2px solid var(--border); background: var(--raised); }
+.jv-switch.jv-on::before { background: var(--signal); border-color: var(--signal); }
+/* The thumb: both pseudo-elements share the one grid cell, so the thumb sits on the track. */
+.jv-switch::before, .jv-switch::after { grid-area: 1 / 1; }
+.jv-switch::after { content: ""; inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--text-2); justify-self: start; margin-inline-start: 4px; transition: transform var(--dur-quick) var(--ease-out); }
+.jv-switch.jv-on::after { background: var(--signal-ink); transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) { .jv-switch::after { transition: none; } }
+.jv-input { display: flex; flex-direction: column; gap: var(--sp-1); padding: 0 var(--sp-4); }
+.jv-input-label { font-size: var(--fs-small); color: var(--text-2); }
+.jv-field { border-radius: 14px; border: 1px solid var(--border); background: var(--raised); padding: 0 var(--sp-4); font-size: var(--fs-body-touch); }
+.jv-range { accent-color: var(--signal); inline-size: 100%; }
+/* the composer (A4): pinned to the foot of the screen, over a fade of the page behind it */
+.jv-composer { position: sticky; inset-block-end: 0; z-index: 2; margin-block-start: auto; display: flex; flex-direction: column; gap: var(--sp-2); padding: 10px var(--sp-3) 14px; background: linear-gradient(transparent, var(--bg) 24%); }
+.jv-composer-field { display: flex; align-items: center; gap: var(--sp-2); min-block-size: 52px; border-radius: 14px; background: var(--raised); border: 1px solid var(--border); padding: 0 var(--sp-1) 0 var(--sp-4); }
+.jv-composer-field:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.jv-composer-field .jv-field { flex: 1; min-inline-size: 0; border: 0; background: transparent; padding: 0; }
+.jv-composer-field .jv-field:focus-visible { outline: none; }
+.jv-composer-field .jv-field::placeholder { color: var(--text-3); }
+.jv-mode-simple .jv-composer-field { min-block-size: var(--sp-16); border-radius: 20px; font-size: var(--fs-lead); }
+.jv-preview { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; font-size: var(--fs-small); color: var(--text-2); padding: 0 var(--sp-1); }
+
+/* progress, timers (A11), steps (A8) */
+.jv-progress { display: flex; flex-direction: column; gap: 6px; padding: 0 var(--sp-5); font-size: var(--fs-small); color: var(--text-2); }
+.jv-bar, .jv-track progress { appearance: none; inline-size: 100%; block-size: 6px; border: 0; border-radius: 3px; background: var(--raised); color: var(--brass); }
+.jv-bar::-webkit-progress-bar, .jv-track progress::-webkit-progress-bar { background: var(--raised); border-radius: 3px; }
+.jv-bar::-webkit-progress-value, .jv-track progress::-webkit-progress-value { background: var(--jv-fill, var(--brass)); border-radius: 3px; }
+.jv-bar::-moz-progress-bar, .jv-track progress::-moz-progress-bar { background: var(--jv-fill, var(--brass)); border-radius: 3px; }
+.jv-num { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.jv-timer { margin: 0 var(--sp-4); display: flex; align-items: center; gap: 18px; padding: 18px; }
+.jv-timer-plain, .jv-timer-bar { gap: 14px; padding: var(--sp-3) 14px; }
+.jv-timer-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 10px; }
+.jv-timer-main .jv-item-text b { font-weight: 600; }
+.jv-timer-ring .jv-item-text b { font-size: var(--fs-lead); }
+.jv-timer-main .jv-item-text small { color: var(--text-2); margin: 0; }
+.jv-timer-time { font-size: 1.25rem; white-space: nowrap; }
+.jv-timer .jv-actions { flex-direction: column; align-items: stretch; padding: 0; gap: 10px; }
+.jv-ring { position: relative; inline-size: 132px; block-size: 132px; flex: none; display: grid; place-items: center; }
+.jv-ring svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.jv-ring-track, .jv-ring-fill { fill: none; stroke-width: 8; }
+.jv-ring-track { stroke: var(--raised); }
+.jv-ring-fill { stroke: var(--warn); }
+.jv-ring-text { position: relative; display: flex; flex-direction: column; align-items: center; }
+.jv-ring .jv-timer-time { font-size: 2rem; }
+.jv-ring-sm { inline-size: 48px; block-size: 48px; }
+.jv-ring-sm .jv-ring-track, .jv-ring-sm .jv-ring-fill { stroke-width: 20; }
+.jv-ring-sm .jv-ring-fill { stroke: var(--held); } /* the kit's blue accent, as .jv-accent-blue */
+.jv-ring-of { font-family: var(--font-display); font-size: 0.625rem; font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-3); }
+.jv-steps { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); font-size: var(--fs-lead); }
+.jv-steps-count { font-family: var(--font-display); font-size: var(--fs-micro); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-3); }
+.jv-steps-title { margin: 0; font-size: var(--fs-title); }
+.jv-steps-text { line-height: var(--lh-read); }
+.jv-steps-nav { display: flex; justify-content: space-between; gap: var(--sp-3); }
+
+/* media (A9, A10): art, title, the track, the transport, the volume */
+.jv-media { display: flex; flex-direction: column; gap: 22px; padding: var(--sp-1) 28px var(--sp-3); }
+.jv-room-chip { align-self: center; min-block-size: 44px; font-size: var(--fs-body-touch); gap: var(--sp-2); }
+.jv-eq { display: inline-flex; gap: 2px; align-items: flex-end; block-size: 12px; }
+.jv-eq i { inline-size: 3px; block-size: 6px; background: var(--brass); border-radius: 1px; }
+.jv-eq i:nth-child(2) { block-size: 12px; }
+.jv-eq i:nth-child(3) { block-size: 8px; }
+.jv-art { inline-size: 240px; max-inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); align-self: center; flex: none; }
+.jv-art-none { display: grid; place-items: center; color: var(--text-2); background: linear-gradient(135deg, var(--raised) 25%, var(--brass) 140%); }
+.jv-root .jv-art-none .icon { inline-size: 40%; block-size: 40%; stroke-width: 1; opacity: 0.5; }
+.jv-media-text { text-align: center; }
+.jv-media-title { margin: 0; font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
+.jv-media-text .jv-sub { margin-block-start: var(--sp-1); }
+.jv-position { display: flex; flex-direction: column; gap: 6px; }
+.jv-times { display: flex; justify-content: space-between; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-small); color: var(--text-2); }
+.jv-track { display: grid; align-items: center; min-block-size: 16px; }
+.jv-track > * { grid-area: 1 / 1; }
+.jv-track-quiet { --jv-fill: var(--text-2); }
+.jv-track input { appearance: none; inline-size: 100%; margin: 0; background: transparent; cursor: pointer; }
+.jv-track input::-webkit-slider-runnable-track { background: transparent; block-size: 16px; }
+.jv-track input::-webkit-slider-thumb { appearance: none; inline-size: 16px; block-size: 16px; border-radius: var(--r-pill); background: var(--text); }
+.jv-track input::-moz-range-track { background: transparent; }
+.jv-track input::-moz-range-thumb { inline-size: 16px; block-size: 16px; border: 0; border-radius: var(--r-pill); background: var(--text); }
+.jv-transport { display: flex; align-items: center; justify-content: center; gap: var(--sp-5); }
+.jv-root .jv-skip { position: relative; display: inline-grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: var(--r-pill); border: 1px solid var(--border); flex: none; }
+.jv-root .jv-skip .icon { inline-size: 26px; block-size: 26px; }
+.jv-skip em { position: absolute; inset-block-end: 10px; font-style: normal; font-size: 0.625rem; font-weight: 700; }
+.jv-root .jv-play { display: inline-grid; place-items: center; inline-size: 72px; block-size: 72px; border-radius: var(--r-pill); background: var(--brass); color: var(--bg); flex: none; }
+.jv-root .jv-play .icon { inline-size: 30px; block-size: 30px; fill: currentColor; stroke: none; }
+/* The pause glyph is two strokes: drawn 4 wide with square ends they are the kit's two 4 x 14 bars. */
+.jv-root .jv-playing .icon { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: butt; }
+.jv-volume { display: flex; align-items: center; gap: var(--sp-3); }
+.jv-volume > .icon { color: var(--text-3); }
+.jv-volume > .jv-track { flex: 1; }
+.jv-volume > .jv-num { inline-size: 28px; text-align: end; }
+.jv-media-extras { justify-content: center; padding: 0; }
+.jv-root .jv-media-browse { align-self: center; }
+.jv-media + .jv-text-caption { text-align: center; color: var(--text-3); }
+.jv-rooms .jv-item { padding-inline: 0; min-block-size: 60px; }
+.jv-rooms .jv-item-text b { font-weight: 600; }
+.jv-rooms .jv-item-text small { color: var(--text-2); }
+/* simple mode: one card that says where, then what, then big controls */
+.jv-media-card { margin: var(--sp-1) var(--sp-4) 6px; padding: 18px; gap: var(--sp-4); }
+.jv-media-where { display: flex; align-items: center; gap: var(--sp-2); font-size: 1.0625rem; font-weight: 600; }
+.jv-media-row { display: flex; align-items: center; gap: var(--sp-4); }
+.jv-media-row .jv-art { inline-size: 120px; }
+.jv-media-row .jv-media-text { text-align: start; min-inline-size: 0; }
+.jv-media-card .jv-media-title { font-size: 1.25rem; }
+.jv-media-card .jv-media-text .jv-sub { font-size: var(--fs-body); }
+.jv-media-card .jv-media-left { font-size: var(--fs-small); margin-block-start: var(--sp-2); }
+.jv-media-card .jv-play { inline-size: 80px; block-size: 80px; }
+.jv-volume-mid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.jv-volume-mid .jv-num { font-size: 1.375rem; }
+.jv-volume-mid .jv-track { inline-size: 100%; }
+.jv-size-wide .jv-media { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); align-items: start; }
+.jv-size-wide .jv-media > :not(.jv-art) { grid-column: 2; }
+.jv-size-wide .jv-art { grid-row: 1 / span 6; }
+
+/* tiles: a chamfered card, the accent badge, the count in the corner */
+.jv-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.jv-size-wide .jv-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.jv-tile { display: flex; flex-direction: column; gap: 10px; padding: 14px; min-block-size: 116px; }
+.jv-tile-main { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px; text-align: start; position: relative; }
+.jv-tile-name { font-weight: 600; font-size: var(--fs-body-touch); }
+.jv-tile .jv-item-text small { color: var(--text-2); line-height: 1.3; margin: 0; }
+.jv-tile-value { font-size: var(--fs-title); }
+.jv-tile .jv-count { position: absolute; inset-block-start: 0; inset-inline-end: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.375rem; color: var(--text); }
+.jv-tile .jv-ring { inline-size: 64px; block-size: 64px; }
+.jv-tile .jv-ring-text { font-size: var(--fs-small); }
+.jv-tile-error { color: var(--text-3); font-size: var(--fs-small); }
+.jv-badge-ic { inline-size: 40px; block-size: 40px; flex: none; border-radius: var(--r-pill); display: grid; place-items: center; position: relative; isolation: isolate; color: var(--jv-accent); }
+/* The tint is the accent itself, faded: no colour is mixed here, so a theme change follows. */
+.jv-badge-ic::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--jv-accent); opacity: 0.16; }
+.jv-accent-cyan { --jv-accent: var(--signal); }
+.jv-accent-brass { --jv-accent: var(--brass); }
+.jv-accent-green { --jv-accent: var(--ok); }
+.jv-accent-amber { --jv-accent: var(--warn); }
+.jv-accent-red { --jv-accent: var(--bad); }
+.jv-accent-blue { --jv-accent: var(--held); }
+.jv-accent-neutral { --jv-accent: var(--text-2); }
+
+/* the parts the core draws: sheet, page, confirm, toast */
+.jv-scrim, .jv-page-wrap { position: fixed; inset: 0; z-index: 6; background: var(--overlay); display: flex; align-items: flex-end; }
+.jv-page-wrap { background: var(--bg); align-items: stretch; }
+.jv-sheet { inline-size: 100%; max-block-size: 85%; overflow: auto; background: var(--surface); border-block-start: 1px solid var(--hairline); border-radius: 20px 20px 0 0; padding: 10px 0 var(--sp-6); }
+.jv-grab { display: block; inline-size: 40px; block-size: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 14px; }
+.jv-sheet-title { margin: 0 var(--sp-5) var(--sp-1); font-size: var(--fs-lead); font-weight: 600; }
+.jv-sheet .jv-rooms { padding: 0 var(--sp-5); }
+.jv-page { inline-size: 100%; overflow: auto; }
+.jv-size-wide .jv-scrim { justify-content: flex-end; align-items: stretch; }
+.jv-size-wide .jv-sheet { inline-size: min(420px, 100%); max-block-size: none; border-radius: 0; border-block-start: 0; border-inline-start: 1px solid var(--hairline); }
+.jv-dialog { inline-size: 100%; display: flex; flex-direction: column; gap: 18px; padding: var(--sp-6) var(--sp-5); background: var(--surface); border-block-start: 1px solid var(--hairline); border-radius: 20px 20px 0 0; }
+.jv-dialog-text { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+.jv-dialog .jv-actions { flex-direction: row; flex-wrap: nowrap; gap: var(--sp-3); padding: 0; }
+.jv-dialog .jv-actions > .jv-btn { flex: 1; min-block-size: 52px; }
+.jv-sheet .jv-actions { flex-wrap: nowrap; gap: 10px; padding: var(--sp-2) var(--sp-5) 0; }
+.jv-sheet .jv-actions > .jv-btn { flex: 1; }
+.jv-size-wide .jv-scrim:has(.jv-dialog) { align-items: center; justify-content: center; }
+.jv-size-wide .jv-dialog { max-inline-size: 400px; border: 1px solid var(--hairline); border-radius: 12px; }
+.jv-toast { position: fixed; inset-inline: var(--sp-3); inset-block-end: 92px; z-index: 8; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-2) var(--sp-3) var(--sp-4); border-radius: 12px; background: var(--text); color: var(--bg); font-size: var(--fs-body); }
+.jv-toast span { flex: 1; }
+.jv-toast-undo { font-weight: 700; font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.06em; text-decoration: underline; padding: 0 var(--sp-3); }
+
+/* sizes */
+.jv-size-compact .jv-item { min-block-size: var(--target-min); }
+.jv-size-compact .jv-head { min-block-size: var(--target-min); padding-block: var(--sp-1); }
+.jv-size-wide .jv-body { max-inline-size: 960px; }
+
+@media (prefers-reduced-motion: reduce) { .jv-root * { scroll-behavior: auto; } }
+@media (forced-colors: active) { .jv-check-box, .jv-switch::before, .jv-switch::after, .jv-tile, .jv-cell, .jv-timer, .jv-media-card { border-color: CanvasText; } }
+
+/* Last, and above any component rule: no control is smaller than a fingertip (tokens: --target-min). */
+.jv-root .jv-hit { min-block-size: var(--target-min); min-inline-size: var(--target-min); }

@@ -8,18 +8,22 @@ import { countdown, dayMonth, hhmm } from "../clock";
 import { Disclosure, Headline } from "../components/calm";
 import { Icon } from "../components/Icon";
 import { Empty, Loaded, StaleNote } from "../components/ui";
-import { HOUSE_PAGES, ROUTES } from "../data/routes";
-import type { Approval, ApprovalsPage as Page } from "../data/types";
+import { approvalRoute, HOUSE_PAGES, ROUTES } from "../data/routes";
+import type { ApprovalDetail, ApprovalRow, ApprovalsPage as Page } from "../data/types";
 import { useCore } from "../data/useCore";
 import { errorText } from "../shell/bridge";
 import { shell } from "../shell/commands";
 import {
+  bySeverity,
   decided,
   KIND_WORD,
+  leftMs,
   pendingNow,
-  riskLines,
+  SEVERITY_SHORT,
   SEVERITY_WORD,
   severityOf,
+  subjectOf,
+  titleOf,
   whoAsked,
 } from "../state/approvals";
 import { useAddress, useNow } from "../state/hooks";
@@ -35,21 +39,24 @@ export async function openApproval(id: string): Promise<string | null> {
   }
 }
 
+/** "1:47", or "22 h" once it is more than an hour. */
+function shortLeft(ms: number): string {
+  return ms >= 3_600_000 ? `${Math.floor(ms / 3_600_000)} h` : countdown(ms);
+}
+
 const NUMBER = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
 /** "Three things need you, sir. The alarm is the most urgent." */
-export function needsLine(pending: readonly Approval[], address: string | null): string {
+export function needsLine(pending: readonly ApprovalRow[], address: string | null): string {
   const sir = address ? `, ${address}` : "";
   if (pending.length === 0) return `Nothing needs you${sir}.`;
   const first = pending[0];
-  if (pending.length === 1 && first) return `One thing needs you${sir}: ${first.summary.toLowerCase()}.`;
+  if (pending.length === 1 && first) return `One thing needs you${sir}: ${titleOf(first)}.`;
   const n = NUMBER[pending.length] ?? String(pending.length);
-  const urgent = [...pending].sort((x, y) => rank(severityOf(y)) - rank(severityOf(x)))[0];
-  return `${n} things need you${sir}. ${urgent ? `${urgent.summary} is the most urgent.` : ""}`.trim();
-}
-
-function rank(s: string): number {
-  return { low: 0, self: 1, medium: 1, high: 2, critical: 3 }[s] ?? 0;
+  const urgent = bySeverity(pending)[0];
+  if (!urgent) return `${n} things need you${sir}.`;
+  const what = subjectOf(urgent);
+  return `${n} things need you${sir}. ${what[0]?.toUpperCase() ?? ""}${what.slice(1)} is the most urgent.`;
 }
 
 const OUTCOME_WORD: Record<string, string> = {
@@ -58,13 +65,14 @@ const OUTCOME_WORD: Record<string, string> = {
   expired: "Expired",
 };
 
-function Selected({ a, at }: { a: Approval; at: number }) {
+function Selected({ a, at }: { a: ApprovalRow; at: number }) {
   const [note, setNote] = useState<string | null>(null);
+  const entry = useCore<ApprovalDetail>(approvalRoute(a.id));
+  const d = entry.result?.data;
   const sev = severityOf(a);
-  const pending = a.state === "pending" && Date.parse(a.expiresAt) > at;
-  const left = Date.parse(a.expiresAt) - at;
-  const risks = riskLines(a);
-  const turnId = a.requestedBy?.turnId;
+  const left = leftMs(a, at);
+  const pending = a.state === "pending" && left > 0;
+  const risks = d?.risks ?? [];
   const first = risks[0];
   return (
     <article className={`decision brackets sev-${sev}`} aria-labelledby="decision-title">
@@ -72,15 +80,19 @@ function Selected({ a, at }: { a: Approval; at: number }) {
         <span className={`sev-glyph sev-${sev}`} aria-hidden="true" /> {SEVERITY_WORD[sev]}
       </div>
       <h2 id="decision-title" className="decision-title">
-        {a.summary}
+        {titleOf(a)}
       </h2>
-      {first?.detail ? <p className="decision-effect">{first.detail}</p> : null}
+      {first ? (
+        <p className="decision-effect">{first.detail || first.title}</p>
+      ) : a.riskTitle ? (
+        <p className="decision-effect">{a.riskTitle}</p>
+      ) : null}
       {risks.length > 1 ? (
         <ul className="decision-risks">
           {risks.slice(1).map((r) => (
-            <li key={r.id}>
-              <span className={`sev-glyph sev-${r.severity ?? "medium"}`} aria-hidden="true" />
-              {r.title ?? r.id.replace(/_/g, " ")}
+            <li key={r.title}>
+              <span className={`sev-glyph sev-${sev}`} aria-hidden="true" />
+              {r.title}
             </li>
           ))}
         </ul>
@@ -89,7 +101,7 @@ function Selected({ a, at }: { a: Approval; at: number }) {
         <div>
           <div className="cap dim">Who asked</div>
           <p>
-            {whoAsked(a)}, at {hhmm(Date.parse(a.createdAt))}.
+            {d ? whoAsked(d) : "Jarvis"}, at {hhmm(Date.parse(a.createdAt))}.
           </p>
         </div>
         <div className="right">
@@ -118,9 +130,11 @@ function Selected({ a, at }: { a: Approval; at: number }) {
           </button>
           <p className="small dim">
             {note ??
-              (a.wantsCode
-                ? "Opens the house's page, signed in as you. The code is typed there, never said aloud."
-                : "Opens the house's page, signed in as you. Approve or decline there.")}
+              (d && !d.mayDecide
+                ? "Opens the house's page. Someone else decides this one; you can see where it stands."
+                : d?.wantsCode
+                  ? "Opens the house's page, signed in as you. The code is typed there, never said aloud."
+                  : "Opens the house's page, signed in as you. Approve or decline there.")}
           </p>
         </div>
       ) : null}
@@ -128,27 +142,27 @@ function Selected({ a, at }: { a: Approval; at: number }) {
         <Disclosure label="Technical details">
           <dl className="facts small">
             <dt>Kind</dt>
-            <dd>{KIND_WORD[a.kind] ?? a.kind}</dd>
+            <dd>{a.kind ? (KIND_WORD[a.kind] ?? a.kind) : "Protected action"}</dd>
             <dt>Id</dt>
             <dd className="mono">{a.id}</dd>
-            {a.subject?.action ? (
+            <dt>Asks to</dt>
+            <dd className="mono">
+              {a.verb}
+              {a.targets.length > 0 ? ` · ${a.targets.join(", ")}` : ""}
+            </dd>
+            {risks.length > 0 ? (
               <>
-                <dt>Calls</dt>
-                <dd className="mono">
-                  {a.subject.action.domain}.{a.subject.action.service} ·{" "}
-                  {(a.subject.action.entityIds ?? []).join(", ")}
-                </dd>
+                <dt>Risks</dt>
+                <dd>{risks.map((r) => r.title).join("; ")}</dd>
               </>
             ) : null}
-            <dt>Risks</dt>
-            <dd className="mono">{risks.map((r) => r.id).join(", ")}</dd>
             <dt>Window</dt>
             <dd className="mono">
-              {hhmm(Date.parse(a.createdAt))} to {hhmm(Date.parse(a.expiresAt))}
+              {hhmm(Date.parse(a.createdAt))} to {a.expiresAt ? hhmm(Date.parse(a.expiresAt)) : "–"}
             </dd>
           </dl>
-          {turnId ? (
-            <a className="link small" href={href("activity", turnId)}>
+          {d?.turnId ? (
+            <a className="link small" href={href("activity", d.turnId)}>
               The turn that asked, in Activity
             </a>
           ) : null}
@@ -165,7 +179,7 @@ export function ApprovalsPage({ selected }: { selected: string | null }) {
   const [history, setHistory] = useState(false);
   const all = entry.result?.data.approvals ?? [];
   const pending = pendingNow(all, at);
-  const done = decided(all, at).filter((a) => at - Date.parse(a.decidedAt ?? a.expiresAt) < 7 * 86_400_000);
+  const done = decided(all, at).filter((a) => at - Date.parse(a.createdAt) < 7 * 86_400_000);
   const current = all.find((a) => a.id === selected) ?? pending[0];
 
   return (
@@ -191,9 +205,9 @@ export function ApprovalsPage({ selected }: { selected: string | null }) {
                           aria-current={on ? "true" : undefined}
                         >
                           <span className={`sev-glyph sev-${sev}`} aria-hidden="true" />
-                          <span className="pick-title">{a.summary}</span>
-                          <span className={`small sev-text-${sev}`}>{SEVERITY_WORD[sev]}</span>
-                          <span className="mono small dim">{countdown(Date.parse(a.expiresAt) - at)}</span>
+                          <span className="pick-title">{titleOf(a)}</span>
+                          <span className={`small sev-text-${sev}`}>{SEVERITY_SHORT[sev]}</span>
+                          <span className="mono small dim">{shortLeft(leftMs(a, at))}</span>
                         </a>
                       </li>
                     );
@@ -214,11 +228,10 @@ export function ApprovalsPage({ selected }: { selected: string | null }) {
                     <ul className="quiet-list small">
                       {done.map((a) => (
                         <li key={a.id}>
-                          <a href={href("approvals", a.id)}>{a.summary}</a>
+                          <a href={href("approvals", a.id)}>{titleOf(a)}</a>
                           <span className="dim">
                             {" "}
-                            · {OUTCOME_WORD[a.state] ?? a.state} ·{" "}
-                            {dayMonth(Date.parse(a.decidedAt ?? a.expiresAt))}
+                            · {OUTCOME_WORD[a.state] ?? a.state} · {dayMonth(Date.parse(a.createdAt))}
                           </span>
                         </li>
                       ))}

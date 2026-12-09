@@ -1,7 +1,8 @@
 // Jarvis (calm board "Jarvis: upgrades, skills, memory"): what Jarvis is changing about himself,
 // what he can do, and what he remembers, as three tabs. Each tab shows a short list and one
-// selected thing; gate checks, permissions and files sit behind "Technical details". Installing an
-// upgrade is decided on the house's approval page, like every other approval.
+// selected thing; gate checks, tools and commits sit behind "Technical details". Installing an
+// upgrade is decided on the house's approval page, like every other approval. Everything here
+// reads the core's own JSON (proposals, changelog, plugins, memory; core PR 203) as it is sent.
 
 import { useState } from "react";
 import { countdown, dayMonth } from "../clock";
@@ -10,7 +11,17 @@ import { Disclosure, Drawer, Headline } from "../components/calm";
 import { Icon, type IconName } from "../components/Icon";
 import { Empty, Loaded, StaleNote } from "../components/ui";
 import { HOUSE_PAGES, ROUTES } from "../data/routes";
-import type { ChangelogEntry, Gap, Plugin, PluginsPage, Proposal, ProposalsPage } from "../data/types";
+import type {
+  Catalog,
+  Change,
+  ChangelogPage,
+  Gap,
+  MemoryFact,
+  MemoryPage,
+  PluginsPage,
+  Proposal,
+  ProposalsPage,
+} from "../data/types";
 import { useCore } from "../data/useCore";
 import { errorText } from "../shell/bridge";
 import { shell } from "../shell/commands";
@@ -41,22 +52,43 @@ export function stepOf(state: string): number {
   }
 }
 
+/** The core's end states: these leave the list and show in "What changed recently". */
+const ENDED = new Set(["kept", "reverted", "rejected", "declined", "blocked", "expired"]);
+
 export interface Word {
   word: string;
   tone: "held" | "info" | "ok" | "bad" | "muted";
   icon: IconName;
 }
 
-export function stateWord(p: Pick<Proposal, "state" | "trial" | "expiresAt">, at: number): Word {
+/** Whether the proposal waits on the owner: a plan, the gate's result, a credential, or a lesson's tap. */
+export function waitsOnOwner(p: Pick<Proposal, "state" | "waitingForPlanTap">): boolean {
+  return (
+    p.waitingForPlanTap ||
+    p.state === "awaiting_approval" ||
+    p.state === "awaiting_plan_approval" ||
+    p.state === "awaiting_secret" ||
+    p.state === "offered"
+  );
+}
+
+export function stateWord(
+  p: Pick<Proposal, "state" | "expiresAt" | "waitingForPlanTap"> & { trial: { endsAt: string } | null },
+  at: number,
+): Word {
+  if (p.waitingForPlanTap) return { word: "Ready to plan", tone: "held", icon: "hourglass" };
   switch (p.state) {
     case "awaiting_approval":
     case "awaiting_plan_approval":
+    case "offered":
       return { word: "Ready for your yes", tone: "held", icon: "hourglass" };
+    case "awaiting_secret":
+      return { word: "Needs a password", tone: "held", icon: "key" };
     case "on_trial": {
       const ends = p.trial?.endsAt ?? p.expiresAt;
       const days = ends ? Math.max(0, Math.ceil((Date.parse(ends) - at) / 86_400_000)) : null;
       return {
-        word: days === null ? "On trial" : `On trial, ${days} days left`,
+        word: days === null ? "On trial" : `On trial, ${days} ${days === 1 ? "day" : "days"} left`,
         tone: "info",
         icon: "flask",
       };
@@ -68,7 +100,12 @@ export function stateWord(p: Pick<Proposal, "state" | "trial" | "expiresAt">, at
     case "building":
     case "gating":
     case "planning":
+    case "loading":
       return { word: "Being built", tone: "info", icon: "refresh" };
+    case "waiting_for_owner":
+      return { word: "Someone else said yes", tone: "held", icon: "hourglass" };
+    case "noticed":
+      return { word: "Idea", tone: "muted", icon: "ring" };
     default:
       return { word: p.state.replace(/_/g, " "), tone: "muted", icon: "ring" };
   }
@@ -78,38 +115,65 @@ function title(s: string): string {
   return s ? (s[0]?.toUpperCase() ?? "") + s.slice(1) : s;
 }
 
+/** A lesson's noticed line is "kind: text" (core proposals page); keep the text. */
+function lessonText(noticed: string): string {
+  const i = noticed.indexOf(": ");
+  return i > 0 && i < 20 ? noticed.slice(i + 2) : noticed;
+}
+
+/** The proposal's name: its title, its plan's title, what it changes, or what was noticed. */
+export function proposalName(p: Proposal): string {
+  const raw =
+    p.title ??
+    p.plan?.title ??
+    p.subject?.name.replace(/[-_]/g, " ") ??
+    (p.noticed ? (p.origin.kind === "lesson" ? lessonText(p.noticed) : p.noticed) : null) ??
+    "An upgrade";
+  return title(raw);
+}
+
 /** One line in the Upgrades list: a proposal, an idea Jarvis could build, or something undone. */
-interface Item {
+export interface Item {
   id: string;
   name: string;
   word: Word;
   proposal?: Proposal;
   gap?: Gap;
-  undone?: ChangelogEntry;
+  undone?: Change;
 }
 
-export function upgradeItems(d: ProposalsPage, gaps: readonly Gap[], at: number): Item[] {
-  const items: Item[] = d.proposals.map((p) => ({
+export function upgradeItems(
+  d: ProposalsPage,
+  changes: readonly Change[],
+  gaps: readonly Gap[],
+  at: number,
+): Item[] {
+  const live = d.proposals.filter((p) => !ENDED.has(p.state));
+  const items: Item[] = live.map((p) => ({
     id: p.id,
-    name: title(p.title),
+    name: proposalName(p),
     word: stateWord(p, at),
     proposal: p,
   }));
-  const taken = new Set(d.proposals.map((p) => p.origin?.groupKey));
+  // Things it waits on first, then what is being built or tried, then ideas.
+  const order = (i: Item) => (i.word.tone === "held" ? 0 : i.word.tone === "info" ? 1 : 2);
+  items.sort((a, b) => order(a) - order(b));
+  const said = new Set(d.proposals.map((p) => p.noticed).filter(Boolean));
   for (const g of gaps) {
-    if (taken.has(g.key) || g.offer) continue;
+    if (g.offer || !g.latest || said.has(g.latest)) continue;
     items.push({
-      id: g.key,
-      name: title(g.key.split(":")[1] ?? g.key),
+      id: `gap-${g.key}`,
+      name: title(g.latest),
       word: { word: "Idea", tone: "muted", icon: "ring" },
       gap: g,
     });
   }
-  for (const c of d.changelog) {
-    if (c.outcome !== "reverted") continue;
+  const week = 14 * 86_400_000;
+  for (const c of changes) {
+    if (c.state !== "reverted" || at - Date.parse(c.at) > week) continue;
     items.push({
-      id: `undone-${c.proposal ?? c.title}`,
-      name: title(c.title),
+      id: `undone-${c.id}`,
+      name: title(c.title ?? c.subject?.name ?? "A change"),
       word: { word: `Undone, ${dayMonth(Date.parse(c.at))}`, tone: "bad", icon: "undo" },
       undone: c,
     });
@@ -119,6 +183,7 @@ export function upgradeItems(d: ProposalsPage, gaps: readonly Gap[], at: number)
 
 function Progress({ state }: { state: string }) {
   const at = stepOf(state);
+  if (at < 0) return null;
   return (
     <ol className="progress" aria-label="Progress">
       {STEPS.map((s, i) => (
@@ -136,13 +201,49 @@ function Progress({ state }: { state: string }) {
   );
 }
 
-function noticed(p: Proposal, gaps: readonly Gap[], address: string | null): string {
+/** "You've asked me when the bins go out 4 times since 14 Nov, sir." */
+export function noticedLine(p: Proposal, gaps: readonly Gap[], address: string | null): string {
   const sir = address ? `, ${address}` : "";
-  const g = gaps.find((x) => x.key === p.origin?.groupKey);
-  if (g?.firstMs)
-    return `You've asked me about ${p.title} ${g.count} times since ${dayMonth(g.firstMs)}${sir}.`;
-  if (p.origin?.kind === "gap") return `You asked for this and I couldn't do it${sir}.`;
-  return `You asked me for this${sir}.`;
+  switch (p.origin.kind) {
+    case "gap": {
+      const g = gaps.find((x) => x.latest === p.noticed);
+      const what = p.noticed ? `“${p.noticed}”` : "for this";
+      if (g?.firstMs && g.count > 1)
+        return `You've asked me ${what} ${g.count} times since ${dayMonth(g.firstMs)}${sir}.`;
+      return `You asked me ${what} and I couldn't do it${sir}.`;
+    }
+    case "lesson":
+      return p.noticed ? `You told me: ${lessonText(p.noticed)}` : `You corrected me${sir}.`;
+    case "replan":
+      return `You sent my last plan back with a note${sir}. This is the new one.`;
+    case "retrial":
+      return `I undid this by mistake${sir}, so it gets one more trial.`;
+    default:
+      return `You asked me for this${sir}.`;
+  }
+}
+
+const CHANGE_WORD: Record<string, string> = {
+  kept: "kept",
+  reverted: "undone",
+  rejected: "didn't pass its checks",
+  declined: "you said no",
+  blocked: "blocked",
+  expired: "lapsed",
+};
+
+export function changeWord(c: Pick<Change, "state" | "reason" | "entry">): string {
+  if (c.state === "rejected" && c.reason && c.reason !== "gate_failed") return "not kept";
+  return CHANGE_WORD[c.state] ?? c.state.replace(/_/g, " ");
+}
+
+async function openPage(path: string, setNote: (n: string | null) => void) {
+  try {
+    await shell.openHousePage(path);
+    setNote(null);
+  } catch (e) {
+    setNote(errorText(e));
+  }
 }
 
 function UpgradeDetail({ item, gaps }: { item: Item; gaps: readonly Gap[] }) {
@@ -156,33 +257,31 @@ function UpgradeDetail({ item, gaps }: { item: Item; gaps: readonly Gap[] }) {
     return (
       <section className="detail-card" aria-label={item.name}>
         <h2>
-          {item.name} <span className={`small tone-${item.word.tone}`}>{item.word.word}</span>
+          {item.name}{" "}
+          <span className={`small tone-${item.word.tone}`}>
+            <Icon name={item.word.icon} size={13} stroke={2} /> {item.word.word}
+          </span>
         </h2>
-        {c ? <p>{c.note ?? "I undid this change; everything is as it was before it."}</p> : null}
+        {c ? <p>I undid this change; everything is as it was before it.</p> : null}
         {g ? (
           <>
             <div className="cap dim">What I noticed</div>
-            <p className="voice">“{g.latest}”</p>
-            <p className="small dim">
-              Asked {g.count} {g.count === 1 ? "time" : "times"}. I'll offer to learn it if it keeps coming
-              up.
+            <p className="voice">
+              {g.count > 1 && g.firstMs
+                ? `You've asked me this ${g.count} times since ${dayMonth(g.firstMs)}.`
+                : "You asked me this and I couldn't do it."}
             </p>
+            <p className="small dim">I'll offer to learn it if it keeps coming up.</p>
           </>
         ) : null}
       </section>
     );
   }
-  const g = p.gateReport;
-  const checks = g?.checks ?? [];
-  const ran = checks.filter((c) => c.result !== "not_run");
-  const passed = ran.filter((c) => c.result === "pass").length;
-  const approval = (p.approvalIds ?? [])
-    .map((x) => x.split("(")[0]?.trim() ?? "")
-    .filter((x) => x.startsWith("apr_") && !x.includes(" "))
-    .pop();
-  const waiting = p.state.startsWith("awaiting");
-  const net =
-    (p.plan?.permissions?.net as { host: string; port: number; methods?: string[] }[] | undefined) ?? [];
+  const g = p.gate;
+  const ran = g ? g.checksPassed + g.checksFailed : 0;
+  const approval = p.plan?.approvalId ?? p.waitingApprovalIds[0];
+  const waiting = waitsOnOwner(p);
+  const target = p.waitingForPlanTap || !approval ? HOUSE_PAGES.proposals : HOUSE_PAGES.approval(approval);
   return (
     <section className="detail-card" aria-label={item.name}>
       <h2>
@@ -193,42 +292,31 @@ function UpgradeDetail({ item, gaps }: { item: Item; gaps: readonly Gap[] }) {
       </h2>
       <Progress state={p.state} />
       <div className="cap dim">What I noticed</div>
-      <p className="voice">{noticed(p, gaps, address)}</p>
+      <p className="voice">{noticedLine(p, gaps, address)}</p>
       {p.plan?.summary ? (
         <>
           <div className="cap dim">What I'd change</div>
           <p>{p.plan.summary}</p>
         </>
       ) : null}
-      {ran.length > 0 ? (
-        <p className={passed === ran.length ? "tone-ok" : "tone-bad"}>
-          <Icon name={passed === ran.length ? "check" : "cross"} size={14} stroke={2.4} />{" "}
-          {passed === ran.length
-            ? `Tested: all ${ran.length} checks passed${g?.golden?.regressed.length === 0 ? ", nothing got worse" : ""}.`
-            : `Tested: ${ran.length - passed} of ${ran.length} checks failed.`}
+      {g && ran > 0 ? (
+        <p className={g.checksFailed === 0 ? "tone-ok" : "tone-bad"}>
+          <Icon name={g.checksFailed === 0 ? "check" : "cross"} size={14} stroke={2.4} />{" "}
+          {g.checksFailed === 0
+            ? `Tested: all ${ran} checks passed${g.regressed === 0 ? ", nothing got worse" : ""}.`
+            : `Tested: ${g.checksFailed} of ${ran} checks failed.`}
         </p>
       ) : null}
       {p.trial ? (
         <p>
-          On trial: {p.trial.relevantTurns ?? 0} turns used it so far
-          {p.trial.endsAt ? `; it ends ${dayMonth(Date.parse(p.trial.endsAt))}` : ""}.
+          On trial: {p.trial.relevantTurns} {p.trial.relevantTurns === 1 ? "turn" : "turns"} used it so far;
+          it ends {dayMonth(Date.parse(p.trial.endsAt))}.
         </p>
       ) : null}
       {waiting ? (
         <div className="decision-actions">
-          <button
-            type="button"
-            className="btn pri"
-            onClick={async () => {
-              try {
-                await shell.openHousePage(approval ? HOUSE_PAGES.approval(approval) : HOUSE_PAGES.approvals);
-                setNote(null);
-              } catch (e) {
-                setNote(errorText(e));
-              }
-            }}
-          >
-            Approve on the house's page…
+          <button type="button" className="btn pri" onClick={() => void openPage(target, setNote)}>
+            {p.waitingForPlanTap ? "Plan it on the house's page…" : "Approve on the house's page…"}
           </button>
           <span className="small dim">
             {note ?? (p.expiresAt ? `The offer stands for ${countdown(Date.parse(p.expiresAt) - at)}.` : "")}
@@ -240,46 +328,46 @@ function UpgradeDetail({ item, gaps }: { item: Item; gaps: readonly Gap[] }) {
           <dl className="facts small">
             <dt>Proposal</dt>
             <dd className="mono">
-              {p.id} · tier {p.tier ?? "?"}
-              {p.attempt ? ` · attempt ${p.attempt}` : ""}
+              {p.id}
+              {p.tier !== null ? ` · tier ${p.tier}` : ""}
+              {g ? ` · attempt ${g.attempt}` : ""}
             </dd>
-            <dt>Changes</dt>
-            <dd className="mono">
-              {p.subject?.kind} {p.subject?.name}
-              {p.diffStat ? ` · ${p.diffStat.files} files, +${p.diffStat.insertions}` : ""}
-            </dd>
-            {ran.length > 0 ? (
+            {p.subject ? (
+              <>
+                <dt>Changes</dt>
+                <dd className="mono">
+                  {p.subject.kind} {p.subject.name}
+                  {p.subject.commit ? ` · ${p.subject.commit.slice(0, 7)}` : ""}
+                </dd>
+              </>
+            ) : null}
+            {g ? (
               <>
                 <dt>Gate</dt>
                 <dd className="mono">
-                  {passed}/{ran.length} passed
-                  {g?.golden ? ` · golden ${g.golden.passedBefore}→${g.golden.passedAfter}` : ""}
-                  {g?.evalCostUsd !== undefined ? ` · $${g.evalCostUsd.toFixed(2)} to test` : ""}
+                  {g.checksPassed}/{g.checksTotal} passed · golden {g.goldenBefore}→{g.goldenAfter}
+                  {g.regressed > 0 ? ` · ${g.regressed} worse` : ""}
+                  {g.fixed > 0 ? ` · ${g.fixed} fixed` : ""}
                 </dd>
+                {g.reviewer ? (
+                  <>
+                    <dt>Reviewer</dt>
+                    <dd>{g.reviewer.replace(/_/g, " ")}</dd>
+                  </>
+                ) : null}
               </>
             ) : null}
-            {g?.budgets?.firstSpeakableDeltaPct !== undefined ? (
+            {p.trial ? (
               <>
-                <dt>Budgets</dt>
+                <dt>Trial</dt>
                 <dd className="mono">
-                  first word +{g.budgets.firstSpeakableDeltaPct}% · cost +{g.budgets.costDeltaPct ?? 0}%
+                  {p.trial.relevantTurns} turns · {p.trial.hardSignals} hard signals
+                  {p.trial.extended ? " · extended" : ""}
                 </dd>
               </>
             ) : null}
-            {net.length > 0 ? (
-              <>
-                <dt>Network</dt>
-                <dd className="mono">
-                  {net.map((n) => `${(n.methods ?? ["GET"]).join(",")} ${n.host}:${n.port}`).join("; ")}
-                </dd>
-              </>
-            ) : null}
-            {g?.attemptHistory ? (
-              <>
-                <dt>Earlier</dt>
-                <dd>{g.attemptHistory}</dd>
-              </>
-            ) : null}
+            <dt>Started</dt>
+            <dd className="mono">{dayMonth(Date.parse(p.createdAt))}</dd>
           </dl>
         </Disclosure>
       </div>
@@ -287,20 +375,56 @@ function UpgradeDetail({ item, gaps }: { item: Item; gaps: readonly Gap[] }) {
   );
 }
 
+/** Why self-change is shut or frozen, in plain words; null while it is open. */
+export function selfChangeNote(d: Pick<ProposalsPage, "shut" | "frozen" | "selfChange">): string | null {
+  if (d.shut === "key_not_wrapped")
+    return "I can't change myself until the house's recovery contact is set. It's one setting in Home Assistant.";
+  if (d.shut) return `I can't change myself just now (${d.shut.replace(/_/g, " ")}).`;
+  if (d.frozen) return "Changes to me are paused. Nothing new is built or tried until they're resumed.";
+  return null;
+}
+
+function ChangeLog({ onClose }: { onClose: () => void }) {
+  const entry = useCore<ChangelogPage>(ROUTES.changelog);
+  return (
+    <Drawer label="What changed recently" head={<h2>What changed recently</h2>} onClose={onClose}>
+      <Loaded entry={entry} reload={entry.reload} what="what changed">
+        {(d) =>
+          d.changes.length === 0 ? (
+            <Empty>Nothing has changed yet.</Empty>
+          ) : (
+            <ul className="quiet-list">
+              {d.changes.map((c) => (
+                <li key={c.id}>
+                  <span className="mono small dim">{dayMonth(Date.parse(c.at))}</span>{" "}
+                  {title(c.title ?? c.subject?.name ?? "A change")}: {changeWord(c)}.
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </Loaded>
+    </Drawer>
+  );
+}
+
 function Upgrades({ selected }: { selected: string | null }) {
   const entry = useCore<ProposalsPage>(ROUTES.proposals);
   const gapsEntry = useCore<{ gaps: Gap[] }>(ROUTES.gaps);
+  const changes = useCore<ChangelogPage>(ROUTES.changelog);
   const at = useNow(60_000);
   const [log, setLog] = useState(false);
   const gaps = gapsEntry.result?.data.gaps ?? [];
   return (
     <Loaded entry={entry} reload={entry.reload} what="upgrades">
       {(d) => {
-        const items = upgradeItems(d, gaps, at);
+        const items = upgradeItems(d, changes.result?.data.changes ?? [], gaps, at);
         const current = items.find((i) => i.id === selected) ?? items[0];
+        const shut = selfChangeNote(d);
         return (
           <div className="two-col">
             <section className="col-list" aria-label="Upgrades">
+              {shut ? <p className="small tone-held">{shut}</p> : null}
               {items.length === 0 ? (
                 <Empty>
                   Nothing in progress. When I can't do something you ask often, I offer to learn it here.
@@ -327,24 +451,7 @@ function Upgrades({ selected }: { selected: string | null }) {
               </button>
             </section>
             <div className="col-detail">{current ? <UpgradeDetail item={current} gaps={gaps} /> : null}</div>
-            {log ? (
-              <Drawer
-                label="What changed recently"
-                head={<h2>What changed recently</h2>}
-                onClose={() => setLog(false)}
-              >
-                <ul className="quiet-list">
-                  {[...d.changelog]
-                    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-                    .map((c) => (
-                      <li key={`${c.at}-${c.title}`}>
-                        <span className="mono small dim">{dayMonth(Date.parse(c.at))}</span> {title(c.title)}:{" "}
-                        {stateWord({ state: c.outcome }, at).word.toLowerCase()}.
-                      </li>
-                    ))}
-                </ul>
-              </Drawer>
-            ) : null}
+            {log ? <ChangeLog onClose={() => setLog(false)} /> : null}
           </div>
         );
       }}
@@ -352,23 +459,22 @@ function Upgrades({ selected }: { selected: string | null }) {
   );
 }
 
-export function skillStatus(p: Plugin): { word: string; tone: Word["tone"] } {
-  switch (p.status) {
-    case "active":
-      return { word: "Working", tone: "ok" };
-    case "trial":
-      return { word: "On trial", tone: "info" };
-    case "quarantined":
-      return { word: "Paused: it misbehaved", tone: "bad" };
-    case "revoked":
-      return { word: "Removed", tone: "muted" };
-    default:
-      return { word: p.status, tone: "muted" };
-  }
+type Running = PluginsPage["running"][number];
+
+export function skillStatus(p: Pick<Running, "status" | "upgradeWaiting">): {
+  word: string;
+  tone: Word["tone"];
+} {
+  if (p.status === "quarantined") return { word: "Paused: it misbehaved", tone: "bad" };
+  if (p.upgradeWaiting) return { word: "Upgrade ready for your yes", tone: "held" };
+  if (p.status === "trial") return { word: "On trial", tone: "info" };
+  if (p.status === "active") return { word: "Working", tone: "ok" };
+  return { word: p.status.replace(/_/g, " "), tone: "muted" };
 }
 
-function skillName(p: Plugin): string {
-  return title(p.name.replace(/-/g, " "));
+/** A tool name as words: `timer_set` → "Timer set". */
+function toolWords(t: string): string {
+  return title(t.replace(/^[a-z]+\./, "").replace(/_/g, " "));
 }
 
 /** What a gap needs, as one action. */
@@ -380,25 +486,30 @@ function gapAction(g: Gap): string {
 
 function Skills({ selected }: { selected: string | null }) {
   const entry = useCore<PluginsPage>(ROUTES.plugins);
+  const catalog = useCore<Catalog>(ROUTES.catalog);
   const gapsEntry = useCore<{ gaps: Gap[] }>(ROUTES.gaps);
-  const gaps = (gapsEntry.result?.data.gaps ?? []).filter((g) => !g.offer);
+  const [note, setNote] = useState<string | null>(null);
+  const gaps = (gapsEntry.result?.data.gaps ?? []).filter((g) => !g.offer && g.latest);
+  const names = new Map((catalog.result?.data.plugins ?? []).map((c) => [c.plugin, c.title]));
+  const nameOf = (plugin: string) => names.get(plugin) ?? title(plugin.replace(/[-_]/g, " "));
   return (
     <Loaded entry={entry} reload={entry.reload} what="skills">
       {(d) => {
-        const current = d.plugins.find((p) => p.name === selected);
+        const current = d.running.find((p) => p.plugin === selected);
+        const fresh = d.waiting.filter((w) => w.kind === "new");
         return (
           <>
             <ul className="skill-grid">
-              {d.plugins.map((p) => {
+              {d.running.map((p) => {
                 const st = skillStatus(p);
                 return (
-                  <li key={p.name} className={`skill ${p.status === "quarantined" ? "bad" : ""}`}>
+                  <li key={p.plugin} className={`skill ${p.status === "quarantined" ? "bad" : ""}`}>
                     <a
                       className="skill-main"
-                      href={jarvisHref("skills", p.name)}
-                      aria-label={`${skillName(p)}: details`}
+                      href={jarvisHref("skills", p.plugin)}
+                      aria-label={`${nameOf(p.plugin)}: details`}
                     >
-                      <b>{skillName(p)}</b>
+                      <b>{nameOf(p.plugin)}</b>
                       <span className={`small tone-${st.tone}`}>{st.word}</span>
                     </a>
                     {p.status === "quarantined" ? (
@@ -406,7 +517,7 @@ function Skills({ selected }: { selected: string | null }) {
                         type="button"
                         className="btn small-btn"
                         onClick={() => {
-                          void ask(`The ${p.name} plugin was paused. Can you fix it?`);
+                          void ask(`The ${nameOf(p.plugin)} plugin was paused. Can you fix it?`);
                           navigate("/home");
                         }}
                       >
@@ -416,7 +527,23 @@ function Skills({ selected }: { selected: string | null }) {
                   </li>
                 );
               })}
+              {fresh.map((w) => (
+                <li key={w.approvalId} className="skill">
+                  <button
+                    type="button"
+                    className="skill-main"
+                    onClick={() => void openPage(HOUSE_PAGES.approval(w.approvalId), setNote)}
+                  >
+                    <b>{nameOf(w.plugin)}</b>
+                    <span className="small tone-held">New, waiting for your yes</span>
+                  </button>
+                </li>
+              ))}
             </ul>
+            {note ? <p className="small tone-bad">{note}</p> : null}
+            {d.running.length === 0 && fresh.length === 0 ? (
+              <Empty>No skills are installed yet.</Empty>
+            ) : null}
             {gaps.length > 0 ? (
               <section className="cant" aria-labelledby="cant-h">
                 <h2 id="cant-h" className="cap dim">
@@ -443,49 +570,46 @@ function Skills({ selected }: { selected: string | null }) {
             ) : null}
             {current ? (
               <Drawer
-                label={skillName(current)}
-                head={<h2>{skillName(current)}</h2>}
+                label={nameOf(current.plugin)}
+                head={<h2>{nameOf(current.plugin)}</h2>}
                 onClose={() => navigate(jarvisHref("skills"))}
               >
                 <p className={`tone-${skillStatus(current).tone}`}>{skillStatus(current).word}</p>
-                {current.lastEvent?.why ? <p>{title(current.lastEvent.why)}.</p> : null}
-                {(current.tools ?? []).length > 0 ? (
+                {current.upgradeWaiting ? (
+                  <div className="decision-actions">
+                    <button
+                      type="button"
+                      className="btn pri"
+                      onClick={() =>
+                        void openPage(HOUSE_PAGES.approval(current.upgradeWaiting?.approvalId ?? ""), setNote)
+                      }
+                    >
+                      Approve the upgrade on the house's page…
+                    </button>
+                  </div>
+                ) : null}
+                {current.tools.length > 0 ? (
                   <>
                     <div className="cap dim">What it can do</div>
                     <ul className="quiet-list">
-                      {(current.tools ?? []).map((t) => (
-                        <li key={t.name}>{t.effect ?? t.name.replace(/_/g, " ")}</li>
+                      {current.tools.map((t) => (
+                        <li key={t}>{toolWords(t)}</li>
                       ))}
                     </ul>
                   </>
-                ) : null}
-                {current.usage7d ? (
-                  <p className="small dim">
-                    Used {current.usage7d.calls ?? 0} times this week
-                    {current.usage7d.errors ? `, ${current.usage7d.errors} went wrong` : ""}.
-                  </p>
-                ) : null}
+                ) : (
+                  <p className="small dim">It shows things on screens and asks me nothing.</p>
+                )}
                 <Disclosure label="Technical details">
                   <dl className="facts small">
-                    <dt>Kind</dt>
-                    <dd>{current.kind}</dd>
-                    <dt>Version</dt>
-                    <dd className="mono">
-                      {current.version}
-                      {current.commit ? ` · ${current.commit.slice(0, 7)}` : ""}
-                    </dd>
-                    {current.host ? (
-                      <>
-                        <dt>Host</dt>
-                        <dd className="mono">{current.host}</dd>
-                      </>
-                    ) : null}
-                    {current.usage7d?.p50Ms ? (
-                      <>
-                        <dt>Typical call</dt>
-                        <dd className="mono">{current.usage7d.p50Ms} ms</dd>
-                      </>
-                    ) : null}
+                    <dt>Plugin</dt>
+                    <dd className="mono">{current.plugin}</dd>
+                    <dt>Commit</dt>
+                    <dd className="mono">{current.commit.slice(0, 7)}</dd>
+                    <dt>Screens</dt>
+                    <dd>{current.screens ? "Yes" : "No"}</dd>
+                    <dt>Tools</dt>
+                    <dd className="mono">{current.tools.join(", ") || "none"}</dd>
                   </dl>
                 </Disclosure>
               </Drawer>
@@ -497,36 +621,73 @@ function Skills({ selected }: { selected: string | null }) {
   );
 }
 
-interface MemoryFact {
-  id: string;
-  text: string;
-  sourceKind?: string;
-  recordedAt?: string;
+const FACT_KIND: Record<string, string> = {
+  preference: "Likes",
+  event: "Coming up",
+  person: "People",
+  routine: "Routine",
+};
+
+function FactList({ facts }: { facts: readonly MemoryFact[] }) {
+  return (
+    <ul className="quiet-list">
+      {facts.map((f) => (
+        <li key={f.id}>
+          {f.text}
+          <span className="small dim">
+            {" "}
+            · {FACT_KIND[f.kind] ?? title(f.kind.replace(/_/g, " "))} · since {dayMonth(Date.parse(f.learnt))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
+/** The signed-in person's own memory (`/api/v1/memory`: role, pending, active). */
 function Memory() {
-  const entry = useCore<{ facts?: MemoryFact[] }>(ROUTES.memory);
+  const entry = useCore<MemoryPage>(ROUTES.memory);
+  const [note, setNote] = useState<string | null>(null);
   return (
     <Loaded entry={entry} reload={entry.reload} what="what I remember">
-      {(d) =>
-        (d.facts ?? []).length === 0 ? (
-          <Empty>I don't remember anything about you yet.</Empty>
-        ) : (
-          <ul className="quiet-list">
-            {(d.facts ?? []).map((f) => (
-              <li key={f.id}>
-                {f.text}
-                {f.recordedAt ? (
-                  <span className="small dim"> · since {dayMonth(Date.parse(f.recordedAt))}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )
-      }
+      {(d) => (
+        <div className="memory">
+          {d.role === "guest" ? (
+            <p className="small dim">Guest mode is on: I'm not learning anything new just now.</p>
+          ) : null}
+          {d.pending.length > 0 ? (
+            <section aria-labelledby="mem-pending-h">
+              <h2 id="mem-pending-h" className="cap tone-held">
+                Waiting for your yes
+              </h2>
+              <FactList facts={d.pending} />
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void openPage(HOUSE_PAGES.memory, setNote)}
+              >
+                Keep or forget on the house's page…
+              </button>
+              {note ? <p className="small tone-bad">{note}</p> : null}
+            </section>
+          ) : null}
+          <section aria-labelledby="mem-active-h">
+            <h2 id="mem-active-h" className="cap dim">
+              What I remember about you
+            </h2>
+            {d.active.length === 0 ? (
+              <Empty>I don't remember anything about you yet.</Empty>
+            ) : (
+              <FactList facts={d.active} />
+            )}
+          </section>
+        </div>
+      )}
     </Loaded>
   );
 }
+
+const NUMBER_WORD = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
 const TAB_LABEL: Record<JarvisTab, string> = { upgrades: "Upgrades", skills: "Skills", memory: "Memory" };
 
@@ -534,11 +695,20 @@ const TAB_LABEL: Record<JarvisTab, string> = { upgrades: "Upgrades", skills: "Sk
 export function jarvisLine(d: ProposalsPage | undefined, address: string | null): string {
   const sir = address ? `, ${address}` : "";
   if (!d) return `Reading what I'm working on${sir}…`;
-  const ready = d.proposals.filter((p) => p.state.startsWith("awaiting")).length;
+  const note = selfChangeNote(d);
+  if (note && d.proposals.length === 0) return note;
+  const ready = d.proposals.filter(waitsOnOwner).length;
   const trial = d.proposals.filter((p) => p.state === "on_trial").length;
   const parts: string[] = [];
-  if (ready) parts.push(`${ready === 1 ? "One upgrade is" : `${ready} upgrades are`} ready for you${sir}`);
-  if (trial) parts.push(`${trial === 1 ? "one is" : `${trial} are`} on trial`);
+  const word = (n: number) => NUMBER_WORD[n] ?? String(n);
+  if (ready)
+    parts.push(`${ready === 1 ? "One upgrade is" : `${word(ready)} upgrades are`} ready for you${sir}`);
+  if (trial) {
+    const t = ready ? word(trial).toLowerCase() : word(trial);
+    parts.push(
+      `${t} ${trial === 1 ? (ready ? "is" : "upgrade is") : ready ? "are" : "upgrades are"} on trial`,
+    );
+  }
   if (parts.length === 0) return `Nothing waiting on you${sir}. I'm working as I am.`;
   return `${parts.join(", and ")}.`;
 }

@@ -6,6 +6,7 @@ import { Icon } from "../components/Icon";
 import { StateGlyph } from "../components/Orb";
 import { HOUSE_PAGES } from "../data/routes";
 import { shell, soft } from "../shell/commands";
+import { leftMs, titleOf } from "../state/approvals";
 import type { OrbState } from "../state/caption";
 import { useCaption, useNow, usePending } from "../state/hooks";
 import { useAppInfo, useDesk } from "../state/runtime";
@@ -36,7 +37,7 @@ export function Pill() {
           : state === "held"
             ? "Approve on your phone or here"
             : "";
-  const line = state === "held" && held && voice === "idle" ? held.summary : c.caption;
+  const line = state === "held" && held && voice === "idle" ? titleOf(held) : c.caption;
   return (
     <div className={`pill-surface st-${state}`} role="status" aria-live="polite">
       <span className={`pill-glyph st-${state}`}>
@@ -65,7 +66,7 @@ export function Pill() {
           >
             Review
           </button>
-          <span className="mono small">{countdown(Date.parse(held.expiresAt) - at)}</span>
+          <span className="mono small">{countdown(leftMs(held, at))}</span>
         </div>
       ) : null}
     </div>

@@ -7,13 +7,13 @@ import { useState } from "react";
 import { hhmm } from "../clock";
 import { Disclosure } from "../components/calm";
 import { Icon } from "../components/Icon";
-import { CoreErrorPanel, Loaded, money, StaleNote, seconds } from "../components/ui";
+import { CoreErrorPanel, Loaded, money, StaleNote } from "../components/ui";
 import { HOUSE_PAGES, ROUTES } from "../data/routes";
 import type { Budget, Evals, Health } from "../data/types";
 import { useCore } from "../data/useCore";
 import { errorText } from "../shell/bridge";
 import { shell } from "../shell/commands";
-import { useAddress, useMode } from "../state/hooks";
+import { useAddress, useMode, useNow } from "../state/hooks";
 import { checks, notices, spentFraction, summary } from "../state/house";
 import { href } from "../state/route";
 import { useDesk } from "../state/runtime";
@@ -37,15 +37,35 @@ function monthName(ym: string): string {
   return MONTHS[Number(ym.slice(5, 7)) - 1] ?? ym;
 }
 
+/** The core's ladder: the fractions of the cap where rungs 1 to 3 start (budget/meter.ts). */
+const MARKS = [0.6, 0.8, 0.95];
+
+const LANE_WORD: Record<string, string> = {
+  quick: "Answers",
+  deep: "Deep work",
+  local: "Local",
+  ui: "Screens",
+  eval: "Nightly checks",
+  evals: "Nightly checks",
+  none: "Other",
+};
+
+/** Straight-line month-end projection from the spend so far; undefined in the first day. */
+export function projectUsd(b: Budget, now: number): number | undefined {
+  const d = new Date(now);
+  const day = d.getDate() - 1 + d.getHours() / 24;
+  if (day < 1) return undefined;
+  const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return (b.totalMicroUsd / 1_000_000 / day) * days;
+}
+
 function BudgetCard({ b }: { b: Budget }) {
+  const at = useNow(60_000);
   const pct = spentFraction(b);
-  const fr = (b.rungFractions ?? [0.6, 0.8, 0.95, 1]).filter((f) => f < 1);
-  const projected = b.projectedMonthEndUsd;
+  const projected = projectUsd(b, at);
   const capUsd = b.capMicroUsd / 1_000_000;
-  const onTrack = projected === undefined || projected < capUsd * (fr[0] ?? 0.6);
-  const daily = b.daily ?? [];
-  const max = Math.max(0.01, ...daily.map((d) => d.usd));
-  const split = (rec: Record<string, number> | undefined) => Object.entries(rec ?? {});
+  const onTrack = projected === undefined || projected < capUsd * (MARKS[0] ?? 0.6);
+  const lanes = Object.entries(b.byLane).filter(([, v]) => v > 0);
   return (
     <section className="panel-flat budget" aria-labelledby="budget-h">
       <h2 id="budget-h" className="cap dim">
@@ -56,7 +76,11 @@ function BudgetCard({ b }: { b: Budget }) {
           <span className="hero-num mono">{money(b.totalMicroUsd)}</span>{" "}
           <span className="dim">of {money(b.capMicroUsd, 0)} this month</span>
         </p>
-        {projected !== undefined ? (
+        {b.spendLimitHit ? (
+          <p className="tone-bad">
+            <Icon name="cross" size={14} stroke={2.2} /> The provider's spend limit was hit
+          </p>
+        ) : projected !== undefined ? (
           <p className={onTrack ? "tone-ok" : "tone-warn"}>
             <Icon name={onTrack ? "check" : "info"} size={14} stroke={2.2} />{" "}
             {onTrack ? "On track for about" : "Heading for about"}{" "}
@@ -67,14 +91,14 @@ function BudgetCard({ b }: { b: Budget }) {
       <div
         className="budget-bar"
         role="img"
-        aria-label={`${Math.round(pct * 100)}% of the monthly budget spent${projected !== undefined ? `; projected ${Math.round((projected / capUsd) * 100)}% by month end` : ""}. Marks at ${fr.map((f) => `${Math.round(f * 100)}%`).join(", ")}.`}
-        title={`Marks at ${fr.map((f) => `${Math.round(f * 100)}%`).join(", ")}: where I start spending less.`}
+        aria-label={`${Math.round(pct * 100)}% of the monthly budget spent${projected !== undefined ? `; projected ${Math.round((projected / capUsd) * 100)}% by month end` : ""}. Marks at ${MARKS.map((f) => `${Math.round(f * 100)}%`).join(", ")}.`}
+        title={`Marks at ${MARKS.map((f) => `${Math.round(f * 100)}%`).join(", ")}: where I start spending less.`}
       >
         {projected !== undefined ? (
           <span className="budget-proj" style={{ width: `${Math.min(100, (projected / capUsd) * 100)}%` }} />
         ) : null}
         <span className="budget-fill" style={{ width: `${Math.min(100, pct * 100)}%` }} />
-        {fr.map((f) => (
+        {MARKS.map((f) => (
           <span key={f} className="budget-mark" style={{ left: `${f * 100}%` }} />
         ))}
       </div>
@@ -84,46 +108,30 @@ function BudgetCard({ b }: { b: Budget }) {
             <li>At 60%, nightly checks run weekly. Answers unchanged.</li>
             <li>At 80%, answers start on the smaller model.</li>
             <li>At 95%, I answer locally only, until the 1st.</li>
+            {b.next ? (
+              <li>
+                Next: {b.next.effect} in <span className="mono">{money(b.next.remainingMicroUsd)}</span>.
+              </li>
+            ) : null}
           </ul>
         </Disclosure>
-        <Disclosure label="Breakdown">
-          <div className="breakdown">
-            {daily.length > 0 ? (
+        {lanes.length > 0 ? (
+          <Disclosure label="Breakdown">
+            <div className="breakdown">
               <div>
-                <div className="small dim">Each day</div>
-                <ol className="bars" aria-label="Spend per day">
-                  {daily.map((d) => (
-                    <li key={d.day} title={`${d.day}: $${d.usd.toFixed(2)}`}>
-                      <span
-                        className="bar"
-                        style={{ height: `${Math.max(3, (d.usd / max) * 60)}px` }}
-                        aria-hidden="true"
-                      />
-                      <span className="mono small dim">{d.day.slice(8)}</span>
-                      <span className="visually-hidden">${d.usd.toFixed(2)}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ) : null}
-            {[
-              ["By work", b.byWork],
-              ["By model", b.byModel],
-            ].map(([label, rec]) => (
-              <div key={label as string}>
-                <div className="small dim">{label as string}</div>
+                <div className="small dim">By work</div>
                 <dl className="facts small">
-                  {split(rec as Record<string, number>).map(([k, v]) => (
+                  {lanes.map(([k, v]) => (
                     <div key={k} className="fact-pair">
-                      <dt>{k}</dt>
+                      <dt>{LANE_WORD[k] ?? k}</dt>
                       <dd className="mono">{money(v)}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
-            ))}
-          </div>
-        </Disclosure>
+            </div>
+          </Disclosure>
+        ) : null}
       </div>
     </section>
   );
@@ -153,10 +161,8 @@ function HealthSection({ h }: { h: Health }) {
         <div className="notice brackets" role="status">
           <Icon name="shield" size={20} />
           <div>
-            <b>Safe mode on{h.safeModeSince ? ` since ${hhmm(Date.parse(h.safeModeSince))}` : ""}</b>
-            <div className="small">
-              {h.safeModeReason ? `After ${h.safeModeReason}. ` : ""}Only you can let me out.
-            </div>
+            <b>Safe mode on</b>
+            <div className="small">I only answer locally and touch nothing. Only you can let me out.</div>
           </div>
           {who?.isOwner !== false ? (
             <button
@@ -193,60 +199,38 @@ function HealthSection({ h }: { h: Health }) {
 }
 
 function Quality({ e }: { e: Evals }) {
-  const r = e.run;
+  const r = e.runs[0];
   if (!r) return null;
   const total = r.passed + r.failed;
-  const failing = r.failing ?? [];
   return (
     <section aria-labelledby="quality-h" className="quality">
       <h2 id="quality-h" className="cap dim">
         Quality
       </h2>
       <p>
-        Last night's checks: {r.passed} of {total} passed.
-        {r.latency?.firstSpeakableP50Ms
-          ? ` Replies took ${seconds(r.latency.firstSpeakableP50Ms).replace(/\.(\d)\d s$/, ".$1 s")} typically.`
-          : ""}
+        {r.trigger === "nightly" ? "Last night's checks" : `The last checks (${hhmm(r.atMs)})`}: {r.passed} of{" "}
+        {total} passed.
+        {r.notScored > 0 ? ` ${r.notScored} could not be scored.` : ""}
       </p>
       <div className="disc-row">
-        {failing.length > 0 ? (
-          <Disclosure label={`See the ${failing.length} that failed`}>
-            <ul className="quiet-list small">
-              {failing.map((f) => (
-                <li key={f.caseId}>
-                  {f.critique && f.critique !== "(held out)"
-                    ? f.critique
-                    : "A held-out check (hidden on purpose)."}
-                </li>
-              ))}
-            </ul>
-          </Disclosure>
-        ) : null}
         <Disclosure label="Technical details">
           <dl className="facts small">
             <dt>Run</dt>
             <dd className="mono">
-              {r.runId} · {r.trigger ?? ""} {r.mode ?? ""}
+              {r.id} · {r.trigger} {r.mode}
             </dd>
-            {Object.entries(r.bySplit ?? {}).map(([k, v]) => (
-              <div key={k} className="fact-pair">
-                <dt>{k}</dt>
-                <dd className="mono">
-                  {v.passed} passed · {v.failed} failed
-                </dd>
-              </div>
-            ))}
-            {r.judgeAgreement !== undefined ? (
+            <dt>Core</dt>
+            <dd className="mono">{r.coreVersion}</dd>
+            <dt>Cost</dt>
+            <dd className="mono">{money(r.costMicroUsd)}</dd>
+            {e.runs.length > 1 ? (
               <>
-                <dt>Judge agrees</dt>
-                <dd className="mono">{r.judgeAgreement}</dd>
-              </>
-            ) : null}
-            {r.latency ? (
-              <>
-                <dt>First speech</dt>
+                <dt>Before</dt>
                 <dd className="mono">
-                  p50 {seconds(r.latency.firstSpeakableP50Ms)} · p95 {seconds(r.latency.firstSpeakableP95Ms)}
+                  {e.runs
+                    .slice(1, 4)
+                    .map((x) => `${x.passed}/${x.passed + x.failed}`)
+                    .join(" · ")}
                 </dd>
               </>
             ) : null}

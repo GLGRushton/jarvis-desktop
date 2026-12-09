@@ -3,7 +3,7 @@ import { now } from "../clock";
 import { ROUTES } from "../data/routes";
 import type { ApprovalsPage, Health, WhoAmI } from "../data/types";
 import { useCore } from "../data/useCore";
-import { pendingNow } from "./approvals";
+import { pendingNow, titleOf } from "./approvals";
 import { type Caption, caption } from "./caption";
 import { loadModePref, type Mode, type ModePref, resolveMode, saveModePref } from "./prefs";
 import { useAppInfo, useDesk } from "./runtime";
@@ -86,7 +86,7 @@ export function useCaption(at: number): Caption {
     wake,
     muted,
     safeMode,
-    held: first ? { summary: first.summary } : null,
+    held: first ? { summary: titleOf(first) } : null,
     lines,
     hotkey: talkHotkey,
     holding,

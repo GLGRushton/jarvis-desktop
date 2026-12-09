@@ -160,24 +160,18 @@ describe("fixture core", () => {
     expect(r.stale).toBe(true);
     expect(r.data).toMatchObject({ isOwner: false });
     expect(r.stale_reason).toBe("unreachable");
-    await expect(fixtureCoreGet(ROUTES.memory, new URLSearchParams())).rejects.toBe("not_found");
+    await expect(fixtureCoreGet(ROUTES.memory, new URLSearchParams("memory=off"))).rejects.toBe("not_found");
     await expect(fixtureCoreGet("/api/v1/budget", new URLSearchParams("core=signed_out"))).rejects.toBe(
       "signed_out",
     );
   });
 
-  it("shows a member only her own approvals and not the owner's words", async () => {
+  it("shows a member only their own approvals, and the turn pages not at all (administrators only)", async () => {
     const q = new URLSearchParams("who=member");
     const a = (await fixtureCoreGet(ROUTES.approvals, q)).data as { approvals: unknown[] };
     expect(a.approvals).toHaveLength(1);
-    const t = (await fixtureCoreGet(ROUTES.turns, q)).data as {
-      turns: { principal: string; transcript?: string | null; reply?: string | null }[];
-    };
-    const owners = t.turns.filter((x) => x.principal === "owner");
-    expect(owners.length).toBeGreaterThan(0);
-    for (const turn of owners) {
-      expect(turn.transcript ?? null).toBeNull();
-      expect(turn.reply ?? null).toBeNull();
-    }
+    await expect(fixtureCoreGet(ROUTES.turns, q)).rejects.toBe("not_allowed");
+    const m = (await fixtureCoreGet(ROUTES.memory, q)).data as { active: unknown[]; pending: unknown[] };
+    expect(m.pending).toEqual([]);
   });
 });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { Approval } from "../data/types";
+import type { ApprovalRow } from "../data/types";
 import type { Line } from "../state/desk";
 import { suggestions } from "./suggest";
 
-const held = [{ id: "apr-1", summary: "Unlock: Front Door" }] as Approval[];
+const held = [{ id: "apr-1", verb: "Unlock", targets: ["Front Door"] }] as ApprovalRow[];
 const lines: Line[] = [
   { id: 1, who: "you", text: "Lights off", at: 1, via: "typed" },
   { id: 2, who: "jarvis", text: "Done.", at: 2, via: "typed" },

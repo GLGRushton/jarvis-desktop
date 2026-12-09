@@ -11,13 +11,13 @@ import { Orb } from "../components/Orb";
 import { TrustCard } from "../components/Trust";
 import { money } from "../components/ui";
 import { ROUTES } from "../data/routes";
-import type { Budget, CatalogEntry, Health } from "../data/types";
+import type { Budget, CatalogEntry, Health, TurnsPage } from "../data/types";
 import { useCore } from "../data/useCore";
 import { HomeTiles } from "../plugins/HomeTiles";
-import { SEVERITY_WORD, severityOf } from "../state/approvals";
+import { bySeverity, homeNeedsLine, leftMs, SEVERITY_WORD, severityOf, titleOf } from "../state/approvals";
 import { useAddress, useCaption, useNow, usePending } from "../state/hooks";
 import { summary } from "../state/house";
-import { href } from "../state/route";
+import { href, navigate } from "../state/route";
 import { useDesk } from "../state/runtime";
 
 /** How many of the owner's things Home shows (the rest are one click away in Your things). */
@@ -39,9 +39,24 @@ export function pluginIcon(p: CatalogEntry): IconName {
   return PLUGIN_ICON[p.icon ?? ""] ?? "grid";
 }
 
+const NUMBER = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+
 function Stage() {
   const at = useNow(1000);
-  const c = useCaption(at);
+  const held = useCaption(at);
+  const { pending } = usePending(at);
+  // On Home the waiting list sits right below, so the Lumen stays calm and the line says how many
+  // and which comes first (board "Home: one line"). The pill and flyout keep the held state.
+  const c =
+    held.state === "held"
+      ? {
+          ...held,
+          state: "idle" as const,
+          label: "Standing by",
+          caption: homeNeedsLine(pending, NUMBER),
+          spoken: true,
+        }
+      : held;
   const address = useAddress();
   const status = useDesk((s) => s.status);
   const trouble = status === "signed_out" || status === "unreachable" || status === "certificate_refused";
@@ -81,20 +96,22 @@ function NeedsYou() {
         Needs you
       </h2>
       <ul className="rows panel-flat">
-        {pending.slice(0, HOME_NEEDS).map((a) => {
-          const sev = severityOf(a);
-          return (
-            <li key={a.id} className="row-item">
-              <span className={`sev-glyph sev-${sev}`} aria-hidden="true" />
-              <span className="row-title">{a.summary}</span>
-              <span className={`row-word sev-text-${sev}`}>{SEVERITY_WORD[sev]}</span>
-              <span className="mono dim">{countdown(Date.parse(a.expiresAt) - at)} left</span>
-              <a className="btn" href={href("approvals", a.id)} aria-label={`Review: ${a.summary}`}>
-                Review
-              </a>
-            </li>
-          );
-        })}
+        {bySeverity(pending)
+          .slice(0, HOME_NEEDS)
+          .map((a) => {
+            const sev = severityOf(a);
+            return (
+              <li key={a.id} className="row-item">
+                <span className={`sev-glyph sev-${sev}`} aria-hidden="true" />
+                <span className="row-title">{titleOf(a)}</span>
+                <span className={`row-word sev-text-${sev}`}>{SEVERITY_WORD[sev]}</span>
+                <span className="mono dim">{countdown(leftMs(a, at))} left</span>
+                <a className="btn" href={href("approvals", a.id)} aria-label={`Review: ${titleOf(a)}`}>
+                  Review
+                </a>
+              </li>
+            );
+          })}
       </ul>
       {rest > 0 ? (
         <a className="link small" href={href("approvals")}>
@@ -113,8 +130,14 @@ function Footer({ onConversation }: { onConversation: () => void }) {
   const budget = useCore<Budget>(ROUTES.budget);
   const b = budget.result?.data;
   const s = summary(health.result?.data, b, status === "connected", address);
-  const lastYou = [...lines].reverse().find((l) => l.who === "you");
-  const lastJarvis = [...lines].reverse().find((l) => l.who === "jarvis");
+  const turns = useCore<TurnsPage>(ROUTES.turns);
+  // This window's own last exchange, else the house's last turn with words (core 2026.12.9).
+  const recent = turns.result?.data.turns.find((t) => t.said);
+  const localYou = [...lines].reverse().find((l) => l.who === "you");
+  const localJarvis = [...lines].reverse().find((l) => l.who === "jarvis");
+  const lastYou = localYou ?? (recent?.said ? { text: recent.said } : undefined);
+  const lastJarvis = localYou ? localJarvis : recent?.reply ? { text: recent.reply } : undefined;
+  const open = () => (localYou || !recent ? onConversation() : navigate(href("conversations", recent.id)));
   return (
     <footer className="home-foot small">
       {lastYou ? (
@@ -127,7 +150,7 @@ function Footer({ onConversation }: { onConversation: () => void }) {
             </>
           ) : null}{" "}
           ·{" "}
-          <button type="button" className="link-btn" onClick={onConversation}>
+          <button type="button" className="link-btn" onClick={open}>
             Open conversation
           </button>
         </p>

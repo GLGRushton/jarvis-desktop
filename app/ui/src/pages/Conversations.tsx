@@ -1,87 +1,68 @@
-// Conversations (calm board "clean transcript, Why? on demand"): a short list of threads, and the
-// selected one as a plain transcript. Why, the model and the tools sit behind "Why?" and "Technical
-// details". A member's words stay hers: the core leaves them out (H-05) and the page says so.
+// Conversations (calm board "clean transcript, Why? on demand"): a short list of conversations,
+// and the selected one as a plain transcript. Why, the model and the tools sit behind "Why?" and
+// "Technical details", read from the turn's own page only when asked. A member's words stay hers:
+// the core leaves them out (H-05, `wordsPrivate`) and the page says so.
 
 import { useMemo, useState } from "react";
 import { hhmm, when } from "../clock";
 import { Disclosure, Headline } from "../components/calm";
 import { Icon } from "../components/Icon";
 import { Empty, Loaded, money, StaleNote, seconds } from "../components/ui";
-import { ROUTES } from "../data/routes";
-import type { Turn, TurnsPage } from "../data/types";
+import { ROUTES, turnRoute } from "../data/routes";
+import type { Turn, TurnDetail, TurnsPage } from "../data/types";
 import { useCore } from "../data/useCore";
 import { useAddress, useNow } from "../state/hooks";
 import { href } from "../state/route";
+import { failed, placeWord, type Thread, threadOf, threads, toolsOf, whoWord } from "../state/turns";
 
-export interface Thread {
-  id: string;
-  turns: Turn[];
-  first: Turn;
-  last: Turn;
-}
-
-/** Turns grouped into threads (oldest turn first inside, newest thread first). */
-export function threads(turns: readonly Turn[]): Thread[] {
-  const map = new Map<string, Turn[]>();
-  for (const t of turns) {
-    const id = t.threadId ?? t.traceId;
-    const list = map.get(id) ?? [];
-    list.push(t);
-    map.set(id, list);
-  }
-  const out: Thread[] = [];
-  for (const [id, list] of map) {
-    list.sort((a, b) => a.tsStartMs - b.tsStartMs);
-    const first = list[0];
-    const last = list[list.length - 1];
-    if (first && last) out.push({ id, turns: list, first, last });
-  }
-  return out.sort((a, b) => b.last.tsStartMs - a.last.tsStartMs);
-}
-
-export function whoWord(t: Turn): string {
-  switch (t.principal) {
-    case "owner":
-      return "You";
-    case "household":
-      return "Household";
-    case "unattended":
-      return "Scheduled";
-    default:
-      return "Unknown voice";
-  }
-}
-
-export function placeWord(t: Turn): string {
-  if (t.room) return t.room;
-  if (t.source === "ha_session") return "Phone or desk";
-  if (t.source === "schedule") return "Schedule";
-  return t.source.replace(/_/g, " ");
-}
+export { failed, placeWord, whoWord };
 
 function matches(th: Thread, q: string): boolean {
   if (!q) return true;
   const hay = th.turns
-    .flatMap((t) => [t.transcript, t.reply, t.room, ...(t.tools ?? []).map((x) => x.name)])
+    .flatMap((t) => [t.said, t.reply, placeWord(t)])
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
   return hay.includes(q.toLowerCase());
 }
 
-export function failed(t: Turn): boolean {
-  return t.status === "error" || t.status === "abandoned";
-}
-
-/** Why Jarvis answered the way he did, in one plain sentence. */
-export function whyPlain(t: Turn): string {
-  const tools = (t.tools ?? []).map((k) => k.name.replace(/[._]/g, " "));
+/** Why Jarvis answered the way he did, in one plain sentence, from the turn's own page. */
+export function whyPlain(t: Turn, d?: TurnDetail | null): string {
+  const tools = d ? toolsOf(d).map((k) => k.replace(/^[a-z-]+__/, "").replace(/[._]/g, " ")) : [];
   const used = tools.length ? ` It used ${tools.join(", ")}.` : "";
   const took = t.firstSpeakableMs ? ` First words after ${seconds(t.firstSpeakableMs)}.` : "";
   if (failed(t))
     return `It didn't work: ${t.status === "abandoned" ? "the turn was cut short" : "a step failed"}, so nothing changed.${used}`;
   if (t.lane === "local") return `The house's own assistant answered; no model was needed.${used}${took}`;
-  return `Answered on the ${t.lane} lane${t.winningModel ? ` by ${t.winningModel}` : ""}.${used}${took}`;
+  const model = d?.winner ? ` by ${d.winner}` : "";
+  return `Answered on the ${t.lane} lane${model}.${used}${took}`;
+}
+
+function Why({ t }: { t: Turn }) {
+  const entry = useCore<TurnDetail>(turnRoute(t.id));
+  const d = entry.result?.data ?? null;
+  const tools = d ? toolsOf(d) : [];
+  return (
+    <div className="why small">
+      <p>{whyPlain(t, d)}</p>
+      <Disclosure label="Technical details">
+        <dl className="facts small">
+          <dt>Lane</dt>
+          <dd>{t.lane}</dd>
+          <dt>Model</dt>
+          <dd className="mono">{d ? (d.winner ?? "none (local)") : "…"}</dd>
+          <dt>Tools</dt>
+          <dd className="mono">{d ? tools.join("; ") || "none" : "…"}</dd>
+          <dt>Cost</dt>
+          <dd className="mono">{money(t.costMicroUsd, 4)}</dd>
+        </dl>
+        <a className="link" href={href("activity", t.id)}>
+          What happened, step by step
+        </a>
+      </Disclosure>
+    </div>
+  );
 }
 
 function TurnView({ t }: { t: Turn }) {
@@ -90,7 +71,7 @@ function TurnView({ t }: { t: Turn }) {
   if (t.wordsPrivate) {
     return (
       <li className="turn private">
-        <span className="mono small dim turn-time">{hhmm(t.tsStartMs)}</span>
+        <span className="mono small dim turn-time">{hhmm(t.startedMs)}</span>
         <div className="dim">
           <Icon name="key" size={13} /> Words private · {placeWord(t)}
         </div>
@@ -99,10 +80,16 @@ function TurnView({ t }: { t: Turn }) {
   }
   return (
     <li className="turn">
-      <span className="mono small dim turn-time">{hhmm(t.tsStartMs)}</span>
+      <span className="mono small dim turn-time">{hhmm(t.startedMs)}</span>
       <div className="turn-body">
         <div className="turn-you">
-          {t.transcript ?? <span className="dim">The words were removed after 30 days.</span>}
+          {t.said ?? (
+            <span className="dim">
+              {t.source === "schedule"
+                ? "Nothing was said: Jarvis ran this on a schedule."
+                : "The words were removed after 30 days."}
+            </span>
+          )}
         </div>
         {t.reply ? <div className={`voice turn-reply ${bad ? "struck" : ""}`}>{t.reply}</div> : null}
         <div className="turn-marks small">
@@ -120,28 +107,7 @@ function TurnView({ t }: { t: Turn }) {
             Why?
           </button>
         </div>
-        {why ? (
-          <div className="why small">
-            <p>{whyPlain(t)}</p>
-            <Disclosure label="Technical details">
-              <dl className="facts small">
-                <dt>Lane</dt>
-                <dd>{t.lane}</dd>
-                <dt>Model</dt>
-                <dd className="mono">{t.winningModel ?? "none (local)"}</dd>
-                <dt>Tools</dt>
-                <dd className="mono">
-                  {(t.tools ?? []).map((k) => `${k.name}: ${k.outcome ?? "ok"}`).join("; ") || "none"}
-                </dd>
-                <dt>Cost</dt>
-                <dd className="mono">{money(t.costMicrousd, 4)}</dd>
-              </dl>
-              <a className="link" href={href("activity", t.traceId)}>
-                What happened, step by step
-              </a>
-            </Disclosure>
-          </div>
-        ) : null}
+        {why ? <Why t={t} /> : null}
         {bad ? (
           <div className="correction" role="note">
             <div className="small tone-bad">
@@ -175,13 +141,13 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
   const list = useMemo(() => threads(entry.result?.data.turns ?? []), [entry.result]);
   const matching = list.filter((th) => matches(th, q));
   const shown = all || q ? matching : matching.slice(0, FEW);
-  const current = list.find((th) => th.id === selected) ?? matching[0];
+  const current = threadOf(list, selected) ?? matching[0];
   const now = useNow(60_000);
   const dayStart = new Date(now).setHours(0, 0, 0, 0);
-  const today = (entry.result?.data.turns ?? []).filter((t) => t.tsStartMs >= dayStart);
+  const today = (entry.result?.data.turns ?? []).filter((t) => t.startedMs >= dayStart);
   const groups: { label: string; items: Thread[] }[] = [];
   for (const th of shown) {
-    const label = th.last.tsStartMs >= dayStart ? "Today" : "Earlier";
+    const label = th.last.startedMs >= dayStart ? "Today" : "Earlier";
     const g = groups.find((x) => x.label === label);
     if (g) g.items.push(th);
     else groups.push({ label, items: [th] });
@@ -223,7 +189,7 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
                                     <Icon name="key" size={12} /> {whoWord(t)} · private
                                   </span>
                                 ) : (
-                                  (t.transcript ?? "(words removed)")
+                                  (t.said ?? (t.source === "schedule" ? "Scheduled" : "(words removed)"))
                                 )}
                               </span>
                               {th.turns.some(failed) ? (
@@ -233,7 +199,7 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
                                 </span>
                               ) : null}
                               <span className="small dim pick-meta">
-                                {placeWord(t)} · {when(th.last.tsStartMs, now)}
+                                {placeWord(t)} · {when(th.last.startedMs, now)}
                               </span>
                             </a>
                           </li>
@@ -254,11 +220,7 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
               {current ? (
                 <div className="thread panel-flat">
                   <div className="thread-head">
-                    <h2>
-                      {current.first.wordsPrivate
-                        ? `${whoWord(current.first)}'s words are private`
-                        : (current.first.transcript ?? "Conversation")}
-                    </h2>
+                    <h2>{current.title}</h2>
                     <span className="small dim">
                       {placeWord(current.first)} · {current.turns.length}{" "}
                       {current.turns.length === 1 ? "turn" : "turns"}
@@ -271,7 +233,7 @@ export function ConversationsPage({ selected }: { selected: string | null }) {
                   ) : null}
                   <ol className="turns-list">
                     {current.turns.map((t) => (
-                      <TurnView key={t.traceId} t={t} />
+                      <TurnView key={t.id} t={t} />
                     ))}
                   </ol>
                 </div>

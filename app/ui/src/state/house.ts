@@ -37,12 +37,8 @@ export function checks(h: Health, connected: boolean): Check[] {
   const disk = h.disk ? h.disk.used < h.disk.alertFraction : true;
   return [
     { id: "house", label: "House", ok: connected, ...(connected ? {} : { detail: "Not connected" }) },
-    {
-      id: "core",
-      label: "Jarvis core",
-      ok: (h.heartbeat?.ageS ?? 0) < 300,
-      ...((h.heartbeat?.ageS ?? 0) < 300 ? {} : { detail: "No heartbeat for a while" }),
-    },
+    // The core answered this very read, so it is up; an audit it could not run says so below.
+    { id: "core", label: "Jarvis core", ok: true },
     { id: "safe", label: h.safeMode ? "Safe mode on" : "Safe mode off", ok: !h.safeMode },
     {
       id: "exposure",

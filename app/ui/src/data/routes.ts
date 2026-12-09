@@ -4,8 +4,8 @@
 //
 // If the core renames a route, change it here and nowhere else. Every route must pass the shell's
 // allow-list (`AllowList::default` in crates/core/src/route.rs, decision D21); routes.test.ts
-// checks them against it. Plugins, proposals and memory are not served yet: they answer 404 and
-// the window shows "Not available yet" until they are (decision D27).
+// checks them against it. A route the core does not serve (memory while it is off, an older core
+// without proposals) answers 404, and the window shows "Not available yet" (D27, D62).
 
 const API = "/api/v1";
 
@@ -14,8 +14,10 @@ export const ROUTES = {
   whoami: `${API}/whoami`,
   /** Turn list, newest first; `?before=<ms>` pages. */
   turns: `${API}/turns`,
-  /** Approvals: pending first, then recently decided. A member sees only her own. */
+  /** Approvals: pending first, then recently decided. A member sees only their own. */
   approvals: `${API}/approvals`,
+  /** The facts behind Home's status line: temperature, and for the owner locks and people. */
+  home: `${API}/home`,
   /** Versions, budget rung, safe mode, audits, disk, signals. */
   health: `${API}/health`,
   /** The quick-lane budget with daily, per-model and per-work splits. */
@@ -26,11 +28,13 @@ export const ROUTES = {
   candidates: `${API}/candidates`,
   /** The gap ledger: things Jarvis could not do. */
   gaps: `${API}/gaps`,
-  /** Installed skills and plugins. Not served yet (404). */
+  /** The running plugins and the ones waiting for the owner (owner only; core PR 203). */
   plugins: `${API}/plugins`,
-  /** Self-upgrade proposals and the changelog. Not served yet (404). */
+  /** Self-upgrade proposals and the trial (administrators; core PR 203). */
   proposals: `${API}/proposals`,
-  /** What Jarvis remembers. Not served yet (404). */
+  /** What changed in Jarvis, kept or undone (everyone; core PR 203). */
+  changelog: `${API}/changelog`,
+  /** The signed-in person's own facts. 404 while the core's memory is off. */
   memory: `${API}/memory`,
   /** The plugin UI catalogue (plugin-ui contract, section 6). */
   catalog: "/ui/v1/catalog",
@@ -41,6 +45,11 @@ export function turnRoute(traceId: string): string {
   return `${API}/turn/${encodeURIComponent(traceId)}`;
 }
 
+/** One approval in full: its fixed risk sentences, who asked, whether this person may decide. */
+export function approvalRoute(id: string): string {
+  return `${API}/approvals/${encodeURIComponent(id)}`;
+}
+
 /** The house's own pages, opened in the app with `open_house_page`. Decisions only happen there. */
 export const HOUSE_PAGES = {
   approval: (id: string) => `/approvals/${encodeURIComponent(id)}`,
@@ -49,6 +58,12 @@ export const HOUSE_PAGES = {
   health: "/health",
   turn: (traceId: string) => `/turn/${encodeURIComponent(traceId)}`,
   candidates: "/candidates",
+  /** Upgrades: the plan, the gate's report, Approve and Undo all happen on these pages. */
+  proposals: "/proposals",
+  changelog: "/changelog",
+  /** The owner's plugin page: what runs, and asking for the newest version. */
+  plugins: "/plugins/request",
+  memory: "/memory",
 } as const;
 
 /**
@@ -65,5 +80,7 @@ export function topicOf(route: string): string {
   if (bare.startsWith("approvals")) return "approvals";
   // Budget changes with every turn; the rest have no topic of their own and refresh on `*`.
   if (bare === "budget") return "turns";
+  // Proposals and the changelog have no topic of their own; approvals move with them.
+  if (bare === "proposals" || bare === "changelog") return "approvals";
   return bare.split("/")[0] ?? bare;
 }

@@ -93,6 +93,8 @@ fn run() -> tauri::Result<()> {
             commands::set_wake_word,
             commands::wake_word_attribution,
             commands::core_get,
+            commands::core_act,
+            commands::core_image,
             commands::open_house_page,
             hotkey::get_hotkeys,
             hotkey::set_hotkeys,

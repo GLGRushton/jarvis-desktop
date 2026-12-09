@@ -1,0 +1,2 @@
+# The vendored renderer is checked byte for byte against its SOURCE file: never convert its line endings.
+app/ui/vendor/** -text

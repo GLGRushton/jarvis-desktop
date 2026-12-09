@@ -1,0 +1,5 @@
+# The jarvis-core view renderer, vendored by scripts/export-renderer.ts. Do not edit: export again.
+# tree-sha256 is SHA-256 over sorted lines `<path>\0<sha256 of file>\n`, SOURCE excluded.
+commit 088e468a251430b2d33aac0e196834ef0a33970d
+tree-sha256 d15a7c28e0ef65ccecc0eaa44bd8066b14b7d2d1e4552b5c49ea4a2d5a705c39
+files 32

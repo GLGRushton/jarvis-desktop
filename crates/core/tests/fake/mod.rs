@@ -48,7 +48,10 @@ pub struct Sup {
 /// One HTTP request the ingress server saw.
 #[derive(Debug, Clone)]
 pub struct Hit {
+    pub method: String,
     pub path: String,
+    pub content_type: Option<String>,
+    pub body: Vec<u8>,
     pub cookie: Option<String>,
     pub last_event_id: Option<String>,
 }
@@ -57,6 +60,8 @@ pub struct Hit {
 pub struct Http {
     /// Answers by route (path after the ingress root, with its leading `/`).
     pub routes: HashMap<String, (u16, String)>,
+    /// A content type other than `application/json` for a route's answer.
+    pub types: HashMap<String, String>,
     /// One body per SSE connection, in order; when empty, SSE answers 503.
     pub streams: VecDeque<Vec<&'static str>>,
     pub hits: Vec<Hit>,
@@ -103,6 +108,13 @@ impl FakeHa {
             .unwrap()
             .routes
             .insert(route.into(), (status, body.into()));
+    }
+
+    /// Answer `route` with `body` of the given content type.
+    pub fn typed(&self, route: &str, status: u16, kind: &str, body: &str) {
+        let mut h = self.http.lock().unwrap();
+        h.routes.insert(route.into(), (status, body.into()));
+        h.types.insert(route.into(), kind.into());
     }
 
     pub fn hits(&self) -> Vec<Hit> {
@@ -218,13 +230,12 @@ async fn serve(mut sock: TcpStream, sup: Arc<Mutex<Sup>>, http: Arc<Mutex<Http>>
             Ok(n) => buf.extend_from_slice(&chunk[..n]),
         }
     }
-    let head = String::from_utf8_lossy(&buf).to_string();
+    let end = buf.windows(4).position(|w| w == b"\r\n\r\n").unwrap() + 4;
+    let head = String::from_utf8_lossy(&buf[..end]).to_string();
     let mut lines = head.lines();
-    let path = lines
-        .next()
-        .and_then(|l| l.split(' ').nth(1))
-        .unwrap_or("/")
-        .to_owned();
+    let first = lines.next().unwrap_or("");
+    let method = first.split(' ').next().unwrap_or("GET").to_owned();
+    let path = first.split(' ').nth(1).unwrap_or("/").to_owned();
     let header = |name: &str| {
         head.lines().find_map(|l| {
             let (k, v) = l.split_once(':')?;
@@ -232,8 +243,21 @@ async fn serve(mut sock: TcpStream, sup: Arc<Mutex<Sup>>, http: Arc<Mutex<Http>>
         })
     };
     let cookie = header("cookie");
+    let length: usize = header("content-length")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    let mut body = buf[end..].to_vec();
+    while body.len() < length {
+        match sock.read(&mut chunk).await {
+            Ok(0) | Err(_) => break,
+            Ok(n) => body.extend_from_slice(&chunk[..n]),
+        }
+    }
     let hit = Hit {
+        method,
         path: path.clone(),
+        content_type: header("content-type"),
+        body,
         cookie: cookie.clone(),
         last_event_id: header("last-event-id"),
     };
@@ -270,9 +294,13 @@ async fn serve(mut sock: TcpStream, sup: Arc<Mutex<Sup>>, http: Arc<Mutex<Http>>
         }
         return;
     }
-    let answer = http.lock().unwrap().routes.get(route).cloned();
+    let (answer, kind) = {
+        let h = http.lock().unwrap();
+        (h.routes.get(route).cloned(), h.types.get(route).cloned())
+    };
+    let kind = kind.unwrap_or_else(|| "application/json".into());
     match answer {
-        Some((status, body)) => reply(&mut sock, status, "application/json", &body).await,
+        Some((status, body)) => reply(&mut sock, status, &kind, &body).await,
         None => reply(&mut sock, 404, "text/plain", "404: Not Found").await,
     }
 }

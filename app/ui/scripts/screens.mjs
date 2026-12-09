@@ -35,7 +35,7 @@ for (const s of ["voice", "keys", "appearance", "updates", "about"])
   shots.push([`full-settings-${s}`, "", `/settings/${s}`, MAIN]);
 shots.push(["full-approvals-detail", "", "/approvals/apr_01KCJ8F7", MAIN]);
 shots.push(["full-activity-story", "", "/activity", MAIN]);
-shots.push(["full-things-drawer", "", "/things/shopping", MAIN]);
+shots.push(["full-things-drawer", "", "/things/shopping", MAIN]); // the shopping screen, docked
 shots.push(["full-home-muted", "muted=1", "/home", MAIN]);
 for (const p of ["home", "settings"]) shots.push([`simple-${p}`, "who=member", `/${p}`, MAIN]);
 shots.push(["simple-home-listening", "who=member&voice=listening", "/home", MAIN]);
@@ -53,6 +53,13 @@ shots.push(["light-home", "theme=light", "/home", MAIN]);
 shots.push(["light-approvals", "theme=light", "/approvals", MAIN]);
 shots.push(["light-simple-home", "theme=light&who=member", "/home", MAIN]);
 shots.push(["narrow-home", "", "/home", { width: 960, height: 640 }]);
+// Plugin tiles and docked screens (D-8): the fixture shell's plugins answer as the core's builders do.
+for (const p of ["media", "timers"]) shots.push([`full-things-${p}`, "", `/things/${p}`, MAIN]);
+shots.push(["full-things-shopping-item", "", "/things/shopping", MAIN]);
+shots.push(["full-home-plugins-busy", "plugins=busy", "/home", MAIN]);
+shots.push(["full-things-plugins-busy", "plugins=busy", "/things", MAIN]);
+shots.push(["full-things-plugins-none", "plugins=none", "/things", MAIN]);
+shots.push(["full-things-plugins-broken", "plugins=broken", "/things", MAIN]);
 shots.push(["narrow-activity", "", "/activity", { width: 960, height: 640 }]);
 
 const PILL = { width: 380, height: 96 };
@@ -86,6 +93,10 @@ try {
     if (name === "summon") await page.waitForTimeout(200);
     if (name === "full-activity-story") {
       await page.locator(".line-row").first().click();
+      await page.waitForTimeout(400);
+    }
+    if (name === "full-things-shopping-item") {
+      await page.locator(".plugin-dock .jv-item-tap").first().click();
       await page.waitForTimeout(400);
     }
     await page.screenshot({ path: join(out, `${name}.png`) });

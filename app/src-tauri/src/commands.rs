@@ -105,6 +105,20 @@ pub async fn core_get(
     core_data::get(&app, &route).await
 }
 
+/// A tap on a plugin screen (card D-8): `tap` is `{ref, key, value?}`, the core's signed reference
+/// unchanged, posted to `/ui/v1/act`. Answers the core's `{result, toast?, undo?}`. Errors are the
+/// codes of `core_get`; a body that is not a tap is `route_refused`.
+#[tauri::command]
+pub async fn core_act(app: AppHandle, tap: serde_json::Value) -> Result<serde_json::Value, String> {
+    core_data::act(&app, &tap).await
+}
+
+/// One of a plugin screen's pictures (`/ui/v1/image/...`) as a `data:` URL.
+#[tauri::command]
+pub async fn core_image(app: AppHandle, route: String) -> Result<String, String> {
+    core_data::image(&app, &route).await
+}
+
 /// Open one of the core's own pages (such as `/approvals/<id>`) in a window of its own.
 #[tauri::command]
 pub async fn open_house_page(app: AppHandle, path: String) -> Result<(), String> {

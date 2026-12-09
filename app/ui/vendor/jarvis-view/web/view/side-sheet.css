@@ -1,0 +1,19 @@
+/* A6 on a wide screen (from 900 px, the desktop board's layout): the sheet docks to the right as a
+   side sheet over the docked panel, about the panel's width, the full height, with the scrim over
+   the rest (plugin-ui.md 4.2, "sheet (desktop: side sheet)"). The phone keeps view.css's bottom
+   sheet. Loaded after view.css and desk.css. */
+.jv-scrim-side { justify-content: flex-end; align-items: stretch; }
+.jv-sheet-side {
+  inline-size: min(400px, 100%); max-block-size: none; block-size: 100%;
+  display: flex; flex-direction: column; overflow-y: auto; padding: 0 0 var(--sp-6);
+  border-radius: 0; border-block-start: 0; border-inline-start: 1px solid var(--hairline);
+  box-shadow: -24px 0 48px rgb(0 0 0 / 0.4);
+}
+/* The sub-view's header sits where the docked panel's does, its close at the start. */
+.jv-sheet-side > .jv-head { min-block-size: 72px; padding-block-start: var(--sp-3); }
+.jv-sheet-side > .jv-sheet-title { margin-block-start: var(--sp-6); }
+.jv-sheet-side .jv-actions { padding-inline: var(--sp-5); }
+@media (prefers-reduced-motion: no-preference) {
+  .jv-sheet-side { animation: jv-side-in 180ms ease-out; }
+}
+@keyframes jv-side-in { from { transform: translateX(24px); opacity: 0; } }
